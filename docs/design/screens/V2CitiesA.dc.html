@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="v2.css">
+<title>시별 앨범 (A 권역 색)</title>
+<style>
+  .scroll { position: absolute; top: 103px; bottom: 0; left: 0; right: 0; overflow-y: auto; padding: 0 16px 30px; }
+  .city { display: block; text-decoration: none; color: inherit; background: #fff; border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 14px; }
+  .info { padding: 12px 14px 14px; display: flex; align-items: flex-end; gap: 8px; }
+  .play { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 0; background: var(--forest); color: #fff; font-weight: 700; font-size: 13px; }
+  .cover { position: relative; height: 150px; overflow: hidden; }
+  .cover .rg { position: absolute; right: 14px; bottom: 8px; font: 400 30px/1 'Jua', sans-serif; opacity: .55; }
+  .cover .ph { position: absolute; width: 104px; height: 104px; border-radius: 10px; border: 5px solid #fff; box-shadow: 2px 4px 10px rgba(36,50,44,.25); background: center/cover; }
+  .cover .stk { position: absolute; width: 58px; height: 58px; }
+  .rchip { display: inline-block; font: 800 11px/1.5 'Noto Sans KR', sans-serif; color: #fff; padding: 1px 8px; border-radius: 999px; margin-left: 8px; vertical-align: 6px; }
+</style>
+</head>
+<body>
+<div class="status"><span>9:41</span><i></i></div>
+<div class="appbar"><button class="back" onclick="location.href='V2Album.dc.html'">‹</button><h1>시별 앨범</h1><button class="act">최근 순 ▾</button></div>
+<div class="scroll">
+  <p class="sub" style="margin:0 0 12px">시안 A · 표지 바탕을 추억 앨범 지도의 권역 색으로. 내 사진 + 그 시에 붙인 스티커가 표지에 올라가요 (사진 자리는 예시)</p>
+  <a class="city" href="V2CityAlbum.dc.html"><div class="cover" style="background:#FCE3A6"><span class="rg" style="color:#C99A2E">경기</span>
+      <div class="ph" style="left:16px;top:20px;transform:rotate(-5deg);background-image:url(../img/bench.jpg)"></div>
+      <div class="ph" style="left:108px;top:26px;transform:rotate(4deg);background:#E9E4DA;display:flex;align-items:center;justify-content:center;font-size:26px">📷</div>
+      <img class="stk" src="../img/a18.webp" style="left:214px;top:14px;transform:rotate(-8deg)" alt=""><img class="stk" src="../img/b00.webp" style="left:262px;top:70px;transform:rotate(6deg)" alt=""><img class="stk" src="../img/st2/say_good.svg" style="left:296px;top:8px" alt=""></div>
+    <div class="info" style="border-top:4px solid #FCE3A6"><div class="grow"><div class="jua" style="font-size:26px">수원<span class="rchip" style="background:#C99A2E">경기</span></div><div class="sub">2026.11.20 ~ 11.29 · 내 스티커 3 · 친구 1 · 사진 7</div></div><button class="play" onclick="event.preventDefault();location.href='V2PhotoPlay.dc.html'">▶ 이어 보기</button></div></a>
+  <a class="city" href="V2CityAlbum.dc.html"><div class="cover" style="background:#C9EDE3"><span class="rg" style="color:#2F8A6E">경남</span>
+      <div class="ph" style="left:16px;top:20px;transform:rotate(-5deg);background-image:url(../img/bench.jpg)"></div>
+      <div class="ph" style="left:108px;top:26px;transform:rotate(4deg);background:#E9E4DA;display:flex;align-items:center;justify-content:center;font-size:26px">📷</div>
+      <img class="stk" src="../img/b04.webp" style="left:214px;top:14px;transform:rotate(-8deg)" alt=""><img class="stk" src="../img/st2/snack_icecream.svg" style="left:262px;top:70px;transform:rotate(6deg)" alt=""><img class="stk" src="../img/st2/wx_sun.svg" style="left:296px;top:8px" alt=""></div>
+    <div class="info" style="border-top:4px solid #C9EDE3"><div class="grow"><div class="jua" style="font-size:26px">부산<span class="rchip" style="background:#2F8A6E">경남</span></div><div class="sub">2026.10.03 ~ 10.05 · 내 스티커 5 · 사진 14</div></div><button class="play" onclick="event.preventDefault();location.href='V2PhotoPlay.dc.html'">▶ 이어 보기</button></div></a>
+  <a class="city" href="V2CityAlbum.dc.html"><div class="cover" style="background:#F6B8A8"><span class="rg" style="color:#C0503A">서울</span>
+      <div class="ph" style="left:16px;top:20px;transform:rotate(-5deg);background-image:url(../img/bench.jpg)"></div>
+      <div class="ph" style="left:108px;top:26px;transform:rotate(4deg);background:#E9E4DA;display:flex;align-items:center;justify-content:center;font-size:26px">📷</div>
+      <img class="stk" src="../img/b00.webp" style="left:214px;top:14px;transform:rotate(-8deg)" alt=""><img class="stk" src="../img/st2/snack_coffee.svg" style="left:262px;top:70px;transform:rotate(6deg)" alt=""><img class="stk" src="../img/st2/ani_pigeon.svg" style="left:296px;top:8px" alt=""></div>
+    <div class="info" style="border-top:4px solid #F6B8A8"><div class="grow"><div class="jua" style="font-size:26px">서울<span class="rchip" style="background:#C0503A">서울</span></div><div class="sub">2026.08.14 ~ 11.21 · 내 스티커 12 · 사진 20</div></div><button class="play" onclick="event.preventDefault();location.href='V2PhotoPlay.dc.html'">▶ 이어 보기</button></div></a>
+
+</div>
+</body>
+</html>
