@@ -93,6 +93,7 @@
 
 <nav class="chips" aria-label="바로 가기">
   <div class="wrap">
+    <a href="#v2" style="background:var(--orange);color:#fff;border-color:var(--orange)">★ 2판 프로토타입</a>
     <a href="#system">디자인 시스템</a>
     <a href="#map">만화풍 지도</a>
     <a href="#start">① 시작·회원가입</a>
@@ -104,6 +105,17 @@
 </nav>
 
 <main class="wrap">
+  <section id="v2" aria-labelledby="h-v2">
+    <h2 id="h-v2">★ 2판 프로토타입 · 동네 해금 (2026-11-29)</h2>
+    <p class="sub">산책 대신 동네를 해금하고 스티커로 나만의 지도를 꾸미는 2판. 수정 의견을 받으려고 먼저 그린 시안이에요(지도는 그림, 앱에서는 실제 지도). 화면 안 버튼·스티커는 눌러 볼 수 있어요</p>
+    <ul class="sub" style="margin:-12px 0 20px 18px;line-height:1.8">
+      <li><b>친구가 보낸 스티커</b>: 반투명 + 주황 점 테두리 + 위에 "From. 닉네임" 말풍선. 누르면 친구 사진·글, 버튼은 "직접 가서 내 스티커로 만들기"(50m 안에서 켜짐). 내 도감·칭호 점수에 안 들어감</li>
+      <li><b>랜드마크</b>: 아이콘을 작게(30px), 지도를 멀리 보면(− 버튼) 숨김. 잠긴 동네 이름·From 말풍선도 같이 숨김</li>
+      <li><b>지도 선명도</b>: 지금 앱은 점수에 따라 아주 조금씩 걷혀서 차이가 잘 안 보임 → 칭호 단계마다 확 달라지게 제안 (선명도 화면에서 "지금 앱"과 비교)</li>
+    </ul>
+    <p class="hint">옆으로 밀어서 더 보기 →</p>
+    <div class="row" data-screens="V2Map:2-1 동네 지도 (가까이)|V2MapFar:2-2 동네 지도 (멀리 · 랜드마크 숨김)|V2FriendSticker:2-3 친구가 보낸 스티커|V2MySticker:2-4 내 스티커 (비교)|V2Clarity:2-5 칭호별 지도 선명도|V2Album:2-6 추억 앨범"></div>
+  </section>
   <section id="system" aria-labelledby="h-system">
     <h2 id="h-system">디자인 시스템</h2>
     <p class="sub">시안 39개 화면에서 실제로 쓰인 값을 모았어요. 괄호 안은 앱 코드(lib/theme.dart)의 이름이에요.</p>
@@ -252,7 +264,7 @@
   }
   document.getElementById('fog').addEventListener('change', (e) => mapWin().setFog && mapWin().setFog(e.target.checked));
 
-  const SCREENS_VERSION = '3-friends-themes';
+  const SCREENS_VERSION = '4-v2-proto';
 
   // 화면 카드 만들기 (보일 때 불러온다)
   for (const row of document.querySelectorAll('.row')) {

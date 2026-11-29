@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="v2.css">
+<title>칭호별 지도 선명도</title>
+<style>
+  .scroll { position: absolute; top: 103px; bottom: 0; left: 0; right: 0; overflow-y: auto; padding: 0 16px 30px; }
+  .seg { display: flex; background: var(--sand); border-radius: 999px; padding: 4px; }
+  .seg button { flex: 1; height: 36px; border: 0; border-radius: 999px; background: none; font-weight: 700; color: var(--muted); font-size: 14px; }
+  .seg button.on { background: var(--forest); color: #fff; }
+  .box { position: relative; height: 330px; margin-top: 12px; border-radius: 22px; overflow: hidden; border: 2.5px solid var(--ink); }
+  .box .v2map .mk:not(.dongtag) { display: none; }
+  .tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+  .tiers button { border: 1.5px solid var(--line); background: #fff; border-radius: 14px; padding: 8px 0; font-weight: 800; font-size: 13px; color: var(--muted); }
+  .tiers button small { display: block; font-weight: 500; font-size: 11px; }
+  .tiers button.on { border: 2px solid var(--orange); background: var(--peach); color: var(--orangeText); }
+  input[type=range] { width: 100%; accent-color: var(--orange); margin-top: 14px; }
+  .rule { font-size: 13px; line-height: 1.65; color: var(--muted); }
+  .rule b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="status"><span>9:41</span><i></i></div>
+<div class="appbar"><button class="back">‹</button><h1>칭호별 지도 선명도</h1></div>
+<div class="scroll">
+  <div class="seg"><button class="on" id="bP" onclick="setMode('proposal')">제안 (단계마다 확)</button><button id="bN" onclick="setMode('now')">지금 앱</button></div>
+  <div class="box"><div class="v2map" id="map"></div></div>
+  <div class="row" style="margin-top:12px;justify-content:space-between">
+    <span class="jua" style="font-size:24px" id="title">행궁동 초보</span>
+    <span class="pill" id="pts">0점</span>
+  </div>
+  <input type="range" min="0" max="34" value="0" id="slider" oninput="setPts(+this.value)" aria-label="행궁동 점수">
+  <div class="tiers" id="tiers"></div>
+  <div class="card" style="margin-top:14px">
+    <div class="rule" id="rule"></div>
+  </div>
+</div>
+<script src="v2map.js"></script>
+<script>
+  const hg = V2.DONGS.find((d) => d.id === 'haeng');
+  V2.DONGS.find((d) => d.id === 'maegyo').open = false; // 비교하기 쉽게 행궁동만
+  let mode = 'proposal', pts = 0;
+  const RULE = {
+    proposal: '<b>제안</b> · 칭호가 오를 때마다 지도가 한 단계씩 또렷해져요.<br>초보: 종이를 덮은 듯 뿌옇고 빗금 / 여행자: 반쯤 맑음 / 주민: 거의 맑음 / 토박이: 완전히 선명 + 금빛 테두리(앱에서).<br>점수 = 내가 붙인 스티커 1개 1점 + 들른 날 하루 1점. <b>친구가 보낸 스티커는 0점</b>',
+    now: '<b>지금 앱</b> · 해금하면 짙은 안개가 45%만 걷히고, 점수 30점까지 아주 조금씩 걷혀요. 한두 점으로는 차이가 거의 안 보여요 → 그래서 "진해지는 건지 모르겠다"는 느낌이 들어요.',
+  };
+  const m = { draw() {
+    hg.pts = pts;
+    V2.mount(document.getElementById('map'), { view: { s: 0.66, cx: 410, cy: 420, sx: 176, sy: 165 }, mode });
+    const t = V2.tierOf(pts);
+    document.getElementById('title').textContent = '행궁동 ' + V2.TIERS[t][0];
+    document.getElementById('pts').textContent = pts + '점';
+    document.getElementById('tiers').innerHTML = V2.TIERS.map(([n, need], k) => `<button class="${k === t ? 'on' : ''}" onclick="setPts(${need})">${n}<small>${need}점~</small></button>`).join('');
+    document.getElementById('rule').innerHTML = RULE[mode];
+    document.getElementById('slider').value = pts;
+  } };
+  function setPts(v) { pts = v; m.draw(); }
+  function setMode(v) { mode = v; document.getElementById('bP').classList.toggle('on', v === 'proposal'); document.getElementById('bN').classList.toggle('on', v === 'now'); m.draw(); }
+  m.draw();
+</script>
+</body>
+</html>
