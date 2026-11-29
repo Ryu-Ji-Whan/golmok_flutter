@@ -166,22 +166,26 @@ class Dongs {
   }
 }
 
-/// 추억 앨범의 큼직한 8권역 (tool/build_korea_regions.py 와 같은 색)
+/// 추억 앨범의 권역 (도 단위 9개 + 제주). 광역시는 그 도에 넣는다 (tool/build_regions.py 와 같게)
 class Region {
-  const Region(this.id, this.name, this.color, this.dark);
+  const Region(this.id, this.name, this.color, this.dark, this.label);
   final String id, name;
   final int color, dark; // 0xFFRRGGBB
+  /// 지도에 개수 거품을 세울 자리
+  final LatLng label;
 }
 
 const regions = [
-  Region('seoul', '서울', 0xFFF6B8A8, 0xFFC0503A),
-  Region('gyeonggi', '경기', 0xFFFCE3A6, 0xFFC99A2E),
-  Region('gangwon', '강원', 0xFFBFE3C4, 0xFF3F8A4E),
-  Region('chung', '충청', 0xFFCFE0F5, 0xFF4A74A8),
-  Region('jeolla', '전라', 0xFFE8D3F0, 0xFF8A5AA0),
-  Region('gbuk', '경북', 0xFFFFD6B0, 0xFFC0702E),
-  Region('gnam', '경남', 0xFFC9EDE3, 0xFF2F8A6E),
-  Region('jeju', '제주', 0xFFFBD0DC, 0xFFC04A70),
+  Region('seoul', '서울', 0xFFF6B8A8, 0xFFC0503A, LatLng(37.56, 126.98)),
+  Region('gyeonggi', '경기', 0xFFFCE3A6, 0xFFB8892A, LatLng(37.22, 127.32)),
+  Region('gangwon', '강원', 0xFFBFE3C4, 0xFF3F8A4E, LatLng(37.62, 128.35)),
+  Region('chungbuk', '충북', 0xFFC9E4F0, 0xFF3C7F9A, LatLng(36.78, 127.8)),
+  Region('chungnam', '충남', 0xFFCFD8F7, 0xFF4A60A8, LatLng(36.5, 126.85)),
+  Region('jeonbuk', '전북', 0xFFE9D3F2, 0xFF8A5AA0, LatLng(35.72, 127.1)),
+  Region('jeonnam', '전남', 0xFFF8CFDF, 0xFFB04A74, LatLng(34.88, 126.95)),
+  Region('gbuk', '경북', 0xFFFFD6B0, 0xFFC0702E, LatLng(36.35, 128.75)),
+  Region('gnam', '경남', 0xFFC9EDE3, 0xFF2F8A6E, LatLng(35.32, 128.3)),
+  Region('jeju', '제주', 0xFFFFF0B3, 0xFFA88A1E, LatLng(33.38, 126.55)),
 ];
 
 /// 행정동 코드 앞 두 자리(시도)로 권역 찾기
@@ -191,8 +195,10 @@ Region regionOfCode(String code) {
     '11' => 'seoul',
     '41' || '28' => 'gyeonggi',
     '42' || '51' => 'gangwon',
-    '43' || '44' || '30' || '36' => 'chung',
-    '45' || '52' || '46' || '29' || '12' => 'jeolla',
+    '43' => 'chungbuk',
+    '44' || '30' || '36' => 'chungnam',
+    '45' || '52' => 'jeonbuk',
+    '46' || '29' || '12' => 'jeonnam',
     '47' || '27' => 'gbuk',
     '48' || '26' || '31' => 'gnam',
     '50' => 'jeju',

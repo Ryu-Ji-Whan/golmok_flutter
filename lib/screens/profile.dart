@@ -110,7 +110,7 @@ class ProfileScreen extends StatelessWidget {
         CardBox(
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
             Stat('${s.unlocked.length}곳', '해금한 동네'),
-            Stat('${s.spots.length}개', '스티커'),
+            Stat('${s.spots.where((x) => !x.isGift).length}개', '내 스티커'),
             Stat('${s.landmarksDone.length}개', '랜드마크'),
           ]),
         ),

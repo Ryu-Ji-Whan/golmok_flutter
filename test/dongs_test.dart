@@ -42,7 +42,7 @@ void main() {
     await Dongs.load();
     final gj = Dongs.at(const LatLng(35.1595, 126.8526))!; // 광주 시청 근처
     expect(gj.city, '광주');
-    expect(regionOfCode(gj.code).id, 'jeolla');
+    expect(regionOfCode(gj.code).id, 'jeonnam');
     final ys = Dongs.at(const LatLng(34.7604, 127.6622))!; // 여수
     expect(ys.city, '여수시');
     expect(regionOfCode(Dongs.at(const LatLng(35.1796, 129.0756))!.code).id, 'gnam'); // 부산

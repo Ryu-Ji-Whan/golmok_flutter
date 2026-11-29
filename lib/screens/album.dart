@@ -1,7 +1,9 @@
 import 'dart:async';
-import 'dart:math' as math;
+import 'dart:convert';
+import 'dart:io' show gzip;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import '../data/dongs.dart';
 import '../data/geo.dart';
@@ -9,6 +11,7 @@ import '../data/models.dart';
 import '../data/progress.dart';
 import '../data/store.dart';
 import '../theme.dart';
+import '../widgets/cartoon_map.dart';
 import '../widgets/photo.dart';
 import '../widgets/ui.dart';
 import 'landmark.dart';
@@ -31,21 +34,95 @@ List<CityGroup> cityGroups(AppStore s) {
   return g;
 }
 
-/// 전국 권역 지도 그림(assets/images/korea-regions.webp, tool/build_korea_regions.py)의 좌표 계산
-class _KoreaProj {
-  _KoreaProj(this.imgW, this.ox, this.oy);
-  final double imgW, ox, oy;
-  static const _w = 1001.0, _h = 1089.0, _k = 191.0;
-  static final _cos = math.cos(36.3 * math.pi / 180);
-  double get scale => imgW / _w;
-  double get imgH => _h * scale;
-  Offset of(LatLng p) => Offset((p.lng - 124.5) * _k * _cos * scale + ox, (38.7 - p.lat) * _k * scale + oy);
+/// 추억 앨범 지도용 도 모양 (assets/data/regions.json.gz, tool/build_regions.py). 한 번만 읽는다
+Map<String, dynamic>? _regionRings;
+Future<Map<String, dynamic>> _loadRegionRings() async {
+  if (_regionRings != null) return _regionRings!;
+  final b = await rootBundle.load('assets/data/regions.json.gz');
+  final raw = gzip.decode(b.buffer.asUint8List(b.offsetInBytes, b.lengthInBytes));
+  _regionRings = (jsonDecode(utf8.decode(raw)) as Map<String, dynamic>)['rings'] as Map<String, dynamic>;
+  return _regionRings!;
 }
 
-/// 탭 ② 추억 앨범: 큼직한 8권역 전국 지도 + 다녀온 시 거품 + 획득한 랜드마크
-class AlbumTab extends StatelessWidget {
+String _hex(int argb) => '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+
+/// 탭 ② 추억 앨범: 전국 지도(도 단위로 칠함). 멀리서는 도별 스티커 개수, 가까이는 시별 개수, 더 가까이는 랜드마크
+class AlbumTab extends StatefulWidget {
   const AlbumTab({super.key, required this.active});
   final bool active;
+
+  @override
+  State<AlbumTab> createState() => _AlbumTabState();
+}
+
+class _AlbumTabState extends State<AlbumTab> {
+  final _map = MapHandle();
+
+  @override
+  void didUpdateWidget(AlbumTab old) {
+    super.didUpdateWidget(old);
+    if (widget.active && !old.active) _sync();
+  }
+
+  Future<void> _ready() async {
+    await _map.setFog(false);
+    await _sync();
+    await _map.fitTo(const [LatLng(38.4, 125.9), LatLng(33.2, 129.6)], maxZoom: 7);
+  }
+
+  Future<void> _sync() async {
+    if (!_map.ready) return;
+    final s = StoreScope.read(context);
+    final rings = await _loadRegionRings();
+    final groups = cityGroups(s);
+    final perRegion = <String, int>{};
+    for (final g in groups) {
+      for (final sp in g.spots) {
+        final d = Dongs.byCode(sp.dong) ?? Dongs.at(sp.pos);
+        if (d != null) perRegion.update(regionOfCode(d.code).id, (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+    await _map.setAlbum({
+      'regions': [
+        for (final r in regions)
+          {
+            'id': r.id,
+            'name': r.name,
+            'color': _hex(r.color),
+            'dark': _hex(r.dark),
+            'count': perRegion[r.id] ?? 0,
+            'lng': r.label.lng,
+            'lat': r.label.lat,
+            'rings': rings[r.id] ?? const [],
+          },
+      ],
+      'cities': [
+        for (final g in groups)
+          if (g.city != '그 밖의 곳')
+            {
+              'id': g.city,
+              'name': cityShort(g.city),
+              'count': g.spots.length,
+              'sticker': g.spots.first.stickerId,
+              'lng': g.spots.fold<double>(0, (n, x) => n + x.lng) / g.spots.length,
+              'lat': g.spots.fold<double>(0, (n, x) => n + x.lat) / g.spots.length,
+            },
+      ],
+      'landmarks': [
+        for (final l in landmarks)
+          if (s.landmarksDone.contains(l.id)) {'id': l.id, 'name': l.name, 'art': l.art ?? 'unknown', 'lng': l.pos.lng, 'lat': l.pos.lat},
+      ],
+    });
+  }
+
+  void _onTap(String kind, String id) {
+    if (kind == 'city') {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => CityAlbumScreen(city: id)));
+    } else if (kind == 'landmark') {
+      final l = landmarkById(id);
+      if (l != null) Navigator.of(context).push(MaterialPageRoute(builder: (_) => LandmarkScreen(landmark: l)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,27 +131,31 @@ class AlbumTab extends StatelessWidget {
     final top = MediaQuery.of(context).padding.top;
     final done = landmarks.where((l) => s.landmarksDone.contains(l.id)).length;
     return Scaffold(
-      body: ListView(padding: EdgeInsets.zero, children: [
+      body: ListView(padding: EdgeInsets.zero, physics: const ClampingScrollPhysics(), children: [
         SizedBox(
           height: 560 + top,
           child: Stack(children: [
-            Positioned.fill(child: _KoreaMap(groups: groups, top: top + 44)),
+            Positioned.fill(child: CartoonMap(handle: _map, onReady: _ready, onTap: _onTap)),
+            // 위: 왼쪽 추억 앨범(시별 앨범으로) · 오른쪽 랜드마크 — 같은 크기
             Positioned(
               left: 16,
-              top: top + 10,
-              child: _Pill(
-                label: '📔 추억 앨범',
-                strong: true,
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CityListScreen())),
-              ),
-            ),
-            Positioned(
               right: 16,
               top: top + 10,
-              child: _Pill(
-                label: '🏯 랜드마크 $done/${landmarks.length}',
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LandmarkBookScreen())),
-              ),
+              child: Row(children: [
+                Expanded(
+                  child: _Pill(
+                    label: '📔 추억 앨범',
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CityListScreen())),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _Pill(
+                    label: '🏯 랜드마크 $done/${landmarks.length}',
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LandmarkBookScreen())),
+                  ),
+                ),
+              ]),
             ),
           ]),
         ),
@@ -88,12 +169,11 @@ class AlbumTab extends StatelessWidget {
                 Stat('$done/${landmarks.length}', '랜드마크'),
               ]),
             ),
-            const SizedBox(height: 12),
-            OutlineButton('📔 시별 앨범 보기 (${groups.length}곳)',
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CityListScreen()))),
+            const SizedBox(height: 8),
+            Text('지도를 키우면 시별 개수가, 더 키우면 랜드마크가 보여요', style: TextStyle(fontSize: 12, color: C.muted)),
             if (groups.isEmpty) ...[
               const SizedBox(height: 12),
-              Text('아직 붙인 스티커가 없어요. 동네 지도에서 해금한 동네에 스티커를 붙이면 여기 시별로 모여요.',
+              Text('아직 붙인 스티커가 없어요. 동네 지도에서 해금한 동네에 스티커를 붙이면 여기 모여요.',
                   textAlign: TextAlign.center, style: TextStyle(color: C.muted, height: 1.6)),
             ],
           ]),
@@ -103,11 +183,11 @@ class AlbumTab extends StatelessWidget {
   }
 }
 
+/// 지도 위 버튼 (추억 앨범·랜드마크 같은 모양)
 class _Pill extends StatelessWidget {
-  const _Pill({required this.label, required this.onTap, this.strong = false});
+  const _Pill({required this.label, required this.onTap});
   final String label;
   final VoidCallback onTap;
-  final bool strong;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -117,154 +197,20 @@ class _Pill extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
           onTap: onTap,
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 14, vertical: strong ? 9 : 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(999),
-              border: strong ? Border.all(color: C.forest, width: 2) : null,
-              boxShadow: cardShadow,
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(label, style: TextStyle(fontSize: strong ? 16 : 13, fontWeight: FontWeight.w800, color: C.forest)),
-              Text(' ›', style: TextStyle(fontSize: strong ? 16 : 13, fontWeight: FontWeight.w800, color: C.orange)),
-            ]),
-          ),
-        ),
-      );
-}
-
-/// 전국 지도 + 시 거품 + 랜드마크. 두 손가락으로 크게 볼 수 있다
-class _KoreaMap extends StatelessWidget {
-  const _KoreaMap({required this.groups, required this.top});
-  final List<CityGroup> groups;
-  final double top;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = StoreScope.of(context);
-    return LayoutBuilder(builder: (context, box) {
-      final w = box.maxWidth;
-      final imgW = w * 1.28;
-      final pj = _KoreaProj(imgW, (w - imgW) / 2 + 15, top);
-      // 시 거품: 그 시에 붙인 내 스티커들의 가운데. 겹치면 위로 비켜 선다
-      final placed = <Rect>[];
-      final bubbles = <Widget>[];
-      final lines = <(Offset, Offset)>[];
-      final sorted = groups.where((g) => g.city != '그 밖의 곳').toList()
-        ..sort((a, b) => a.spots.first.lat.compareTo(b.spots.first.lat));
-      for (final g in sorted) {
-        final lat = g.spots.fold<double>(0, (n, x) => n + x.lat) / g.spots.length;
-        final lng = g.spots.fold<double>(0, (n, x) => n + x.lng) / g.spots.length;
-        final pt = pj.of(LatLng(lat, lng));
-        const bw = 104.0, bh = 40.0;
-        var r = Rect.fromLTWH((pt.dx - bw / 2).clamp(4, w - bw - 4), pt.dy - bh - 14, bw, bh);
-        var tries = 0;
-        while (placed.any((p) => p.overlaps(r.inflate(3))) && tries++ < 8) {
-          r = r.translate(0, -(bh + 6));
-        }
-        placed.add(r);
-        lines.add((pt, r.bottomCenter));
-        bubbles.add(Positioned.fromRect(
-          rect: r,
-          child: GestureDetector(
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CityAlbumScreen(city: g.city))),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(4, 2, 8, 2),
-              decoration: BoxDecoration(
-                color: C.white,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: const Color(0xFF24322C), width: 2.5),
-                boxShadow: const [BoxShadow(color: Color(0x4D24322C), offset: Offset(2, 3))],
-              ),
-              child: Row(children: [
-                StickerImg(g.spots.first.stickerId, size: 28),
-                const SizedBox(width: 3),
-                Expanded(
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(cityShort(g.city), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, height: 1.1, color: Color(0xFF24322C))),
-                    Text('스티커 ${g.spots.length}', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, height: 1.1, color: Color(0xFFA4500B))),
-                  ]),
-                ),
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: C.forest, width: 2), boxShadow: cardShadow),
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: label, style: TextStyle(fontWeight: FontWeight.w800, color: C.forest)),
+                TextSpan(text: ' ›', style: TextStyle(fontWeight: FontWeight.w800, color: C.orange)),
               ]),
+              style: const TextStyle(fontSize: 15),
+              maxLines: 1,
             ),
           ),
-        ));
-      }
-      final lms = [
-        for (final l in landmarks)
-          if (s.landmarksDone.contains(l.id)) l,
-      ];
-      return InteractiveViewer(
-        maxScale: 4,
-        child: Container(
-          color: const Color(0xFFCFE9F5),
-          child: Stack(clipBehavior: Clip.hardEdge, children: [
-            Positioned(left: pj.ox, top: pj.oy, width: imgW, height: pj.imgH, child: Image.asset('assets/images/korea-regions.webp', fit: BoxFit.fill)),
-            for (final rg in regions)
-              if (_labelAt[rg.id] != null)
-                Positioned(
-                  left: pj.of(_labelAt[rg.id]!).dx - 20,
-                  top: pj.of(_labelAt[rg.id]!).dy - 10,
-                  child: Text(rg.name, style: jua(15, color: const Color(0x7324322C))),
-                ),
-            for (final l in lms)
-              Positioned(
-                left: pj.of(l.pos).dx - 23,
-                top: pj.of(l.pos).dy - 44,
-                child: GestureDetector(
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LandmarkScreen(landmark: l))),
-                  child: Column(children: [
-                    Image.asset(l.image, width: 46, height: 46),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      decoration: BoxDecoration(color: const Color(0xFFFFE9A8), borderRadius: BorderRadius.circular(999), border: Border.all(color: const Color(0xFF24322C), width: 1.5)),
-                      child: Text(l.name, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Color(0xFF24322C))),
-                    ),
-                  ]),
-                ),
-              ),
-            Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _Leaders(lines)))),
-            ...bubbles,
-          ]),
         ),
       );
-    });
-  }
-
-  static const _labelAt = {
-    'gyeonggi': LatLng(37.75, 127.35),
-    'gangwon': LatLng(37.25, 128.55),
-    'chung': LatLng(36.55, 127.0),
-    'jeolla': LatLng(35.15, 126.95),
-    'gbuk': LatLng(36.3, 128.75),
-    'gnam': LatLng(35.4, 128.15),
-    'jeju': LatLng(33.25, 126.2),
-  };
-}
-
-/// 거품과 실제 자리를 잇는 점선 + 자리 점
-class _Leaders extends CustomPainter {
-  _Leaders(this.lines);
-  final List<(Offset, Offset)> lines;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final ink = Paint()
-      ..color = const Color(0xFF24322C)
-      ..strokeWidth = 2;
-    for (final (a, b) in lines) {
-      final d = b - a;
-      final len = d.distance;
-      for (var t = 0.0; t < len; t += 6) {
-        canvas.drawLine(a + d * (t / len), a + d * (math.min(t + 3, len) / len), ink);
-      }
-      canvas.drawCircle(a, 5, Paint()..color = const Color(0xFFF39A45));
-      canvas.drawCircle(a, 5, ink..style = PaintingStyle.stroke);
-      ink.style = PaintingStyle.fill;
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _Leaders old) => true;
 }
 
 /// 시별 앨범: 다녀온 시마다 하나씩. 표지 바탕은 권역 색, 위에 내 사진과 그 시에 붙인 스티커

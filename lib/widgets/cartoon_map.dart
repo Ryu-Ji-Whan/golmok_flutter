@@ -106,6 +106,9 @@ class MapHandle {
   /// 랜드마크가 반짝 나타나는 효과
   Future<void> popLandmark(String id) => _js('popLandmark', [id]);
 
+  /// 추억 앨범 지도: 도 칠하기 + 도·시 개수 거품 + 랜드마크 (확대 정도에 따라, 겹치면 숨김)
+  Future<void> setAlbum(Map<String, Object> data) => _js('setAlbum', [data]);
+
   /// 추억 앨범: 스티커를 붙인 시들
   Future<void> setCities(List<Map<String, Object>> items) => _js('setCities', [items]);
   Future<void> setPath(List<LatLng> path) => _js('setPath', [path.map((p) => p.toLngLat()).toList()]);

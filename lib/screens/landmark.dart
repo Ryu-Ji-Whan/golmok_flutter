@@ -143,22 +143,15 @@ class LandmarkBookScreen extends StatefulWidget {
 class _LandmarkBookScreenState extends State<LandmarkBookScreen> {
   String _filter = 'all'; // all / done / 권역 id
 
-  static const _chips = [
+  static final _chips = [
     ('all', '전체'),
     ('done', '획득'),
-    ('seoul', '서울'),
-    ('gyeonggi', '경기·인천'),
-    ('gangwon', '강원'),
-    ('chung', '충청'),
-    ('jeolla', '전라'),
-    ('gyeong', '경상'),
-    ('jeju', '제주'),
+    for (final r in regions) (r.id, r.name),
   ];
 
   String _regionOf(Landmark l) {
     final d = Dongs.at(l.pos);
-    final r = d == null ? '' : regionOfCode(d.code).id;
-    return r == 'gbuk' || r == 'gnam' ? 'gyeong' : r;
+    return d == null ? '' : regionOfCode(d.code).id;
   }
 
   @override
