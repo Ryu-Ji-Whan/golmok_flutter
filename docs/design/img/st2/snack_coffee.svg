@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 140 140">
+<defs><filter id="cut" x="-20%" y="-20%" width="140%" height="140%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="6" result="d"/>
+<feOffset in="d" dx="2" dy="3" result="o"/><feFlood flood-color="#24322C" flood-opacity=".18"/><feComposite in2="o" operator="in" result="sh"/>
+<feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/>
+<feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#cut)" stroke="#24322C" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M28 44 L92 44 L86 108 L34 108 Z" fill="#FFFFFF"/><path d="M24 36 L96 36 L94 46 L26 46 Z" fill="#8B5E3C"/>
+<path d="M31 64 L89 64 L87 86 L33 86 Z" fill="#7FBF8E" stroke="none"/><path d="M92 58 q16 4 12 20 q-4 12 -16 8" fill="none" stroke-width="4"/>
+<path d="M48 26 q4 -8 0 -14 M60 24 q4 -8 0 -14 M72 26 q4 -8 0 -14" stroke="#C9C1B5" stroke-width="3" fill="none"/><path d="M49.375 74.85 q2.975 -4.25 5.95 0" fill="none" stroke-width="2.21"/><path d="M64.67500000000001 74.85 q2.975 -4.25 5.95 0" fill="none" stroke-width="2.21"/><ellipse cx="48.1425" cy="78.25" rx="3.4" ry="2.04" fill="#FF9FAE" stroke="none" opacity=".85"/><ellipse cx="71.8575" cy="78.25" rx="3.4" ry="2.04" fill="#FF9FAE" stroke="none" opacity=".85"/><path d="M57.45 77.4 q2.55 2.975 5.1 0" fill="none" stroke-width="2.04"/>
+</g></svg>

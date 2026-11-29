@@ -31,30 +31,35 @@
 </head>
 <body>
 <div class="status"><span>9:41</span><i></i></div>
-<div class="appbar"><button class="back" onclick="location.href='V2Stickers.dc.html'">‹</button><h1>스티커 상점</h1><button class="act">내 구매</button></div>
+<div class="appbar"><button class="back" onclick="location.href='V2Stickers.dc.html'">‹</button><h1>스티커 상점</h1><button class="act">받은 팩</button></div>
 <div class="scroll">
-  <div class="ban"><div class="grow"><div class="sub" style="color:var(--orangeText);font-weight:700">이번 주 새 팩</div><div class="jua" style="font-size:24px">겨울 골목 팩</div><div class="sub">눈 오는 골목 스티커 8종</div></div><img src="../img/a12.webp" alt=""></div>
-  <div class="tabs"><button class="on">전체</button><button>인기</button><button>새로 나옴</button><button>칭호로 얻기</button></div>
-  <div class="pack" onclick="openPack('겨울 골목 팩',['a12','b05','b06','b07','b09','b10','a14','a11'],'1,200원')"><div class="pv"><img src="../img/a12.webp" alt=""><img src="../img/b05.webp" alt=""><img src="../img/b06.webp" alt=""><img src="../img/b07.webp" alt=""></div>
-    <div class="grow"><b>겨울 골목 팩</b><span class="badge">NEW</span><div class="sub">스티커 8종</div></div><button class="price">1,200원</button></div>
-  <div class="pack" onclick="openPack('참새 친구 팩',['a05','a06','a07','a08','a09','a10'],'1,200원')"><div class="pv"><img src="../img/a05.webp" alt=""><img src="../img/a06.webp" alt=""><img src="../img/a07.webp" alt=""><img src="../img/a08.webp" alt=""></div>
-    <div class="grow"><b>참새 친구 팩</b><div class="sub">스티커 6종 · 3종 가지고 있음</div></div><button class="price">1,200원</button></div>
-  <div class="pack"><div class="pv"><img src="../img/a03.webp" alt=""><img src="../img/c02.webp" alt=""><img src="../img/c03.webp" alt=""><img src="../img/c05.webp" alt=""></div>
-    <div class="grow"><b>골목 고양이 팩</b><div class="sub">스티커 4종</div></div><button class="price own">가지고 있음</button></div>
-  <div class="pack"><div class="pv"><img src="../img/b11.webp" alt=""><img src="../img/b12.webp" alt=""></div>
-    <div class="grow"><b>토박이 한정 팩</b><div class="sub">아무 동네나 "토박이"가 되면 무료</div></div><button class="price earn">칭호로 얻기</button></div>
-  <p class="sub" style="margin-top:14px">결제는 아직 연결 전이에요(시안). 칭호로 얻는 스티커는 상점에서도 조건을 보여 줘요</p>
+  <div class="ban"><div class="grow"><div class="sub" style="color:var(--orangeText);font-weight:700">새 스티커 24종 · 모두 무료</div><div class="jua" style="font-size:24px">한마디 팩</div><div class="sub">"여기 좋아!" "또 올래" 장소에 딱</div></div><img src="../img/st2/say_good.svg" alt=""></div>
+  <div class="tabs"><button class="on">전체</button><button>새로 나옴</button><button>받은 팩</button><button>칭호로 얻기</button></div>
+  <div class="pack" onclick="openPack('한마디',['say_good','say_again','say_matjip','say_photo','say_secret','say_sparkle'],'get')"><div class="pv"><img src="../img/st2/say_good.svg" alt=""><img src="../img/st2/say_again.svg" alt=""><img src="../img/st2/say_matjip.svg" alt=""><img src="../img/st2/say_photo.svg" alt=""></div><div class="grow"><b>한마디</b><span class=badge>NEW</span><div class="sub">스티커 6종</div></div><button class="price" onclick="event.stopPropagation();getPack(this)">받기</button></div>
+  <div class="pack" onclick="openPack('골목 간식',['snack_bungeo','snack_tteok','snack_hotteok','snack_icecream','snack_coffee','snack_goguma'],'get')"><div class="pv"><img src="../img/st2/snack_bungeo.svg" alt=""><img src="../img/st2/snack_tteok.svg" alt=""><img src="../img/st2/snack_hotteok.svg" alt=""><img src="../img/st2/snack_icecream.svg" alt=""></div><div class="grow"><b>골목 간식</b><span class=badge>NEW</span><div class="sub">스티커 6종</div></div><button class="price" onclick="event.stopPropagation();getPack(this)">받기</button></div>
+  <div class="pack" onclick="openPack('오늘 날씨',['wx_sun','wx_cloud','wx_rain','wx_snowman','wx_rainbow','wx_moon'],'get')"><div class="pv"><img src="../img/st2/wx_sun.svg" alt=""><img src="../img/st2/wx_cloud.svg" alt=""><img src="../img/st2/wx_rain.svg" alt=""><img src="../img/st2/wx_snowman.svg" alt=""></div><div class="grow"><b>오늘 날씨</b><span class=badge>NEW</span><div class="sub">스티커 6종</div></div><button class="price" onclick="event.stopPropagation();getPack(this)">받기</button></div>
+  <div class="pack" onclick="openPack('동네 친구들',['ani_shiba','ani_loaf','ani_duck','ani_squirrel','ani_hedgehog','ani_pigeon'],'get')"><div class="pv"><img src="../img/st2/ani_shiba.svg" alt=""><img src="../img/st2/ani_loaf.svg" alt=""><img src="../img/st2/ani_duck.svg" alt=""><img src="../img/st2/ani_squirrel.svg" alt=""></div><div class="grow"><b>동네 친구들</b><span class=badge>NEW</span><div class="sub">스티커 6종</div></div><button class="price" onclick="event.stopPropagation();getPack(this)">받기</button></div>
+  <div class="pack" onclick="openPack('골목 고양이',['a03','c02','c03','c05'],'own')"><div class="pv"><img src="../img/a03.webp" alt=""><img src="../img/c02.webp" alt=""><img src="../img/c03.webp" alt=""><img src="../img/c05.webp" alt=""></div><div class="grow"><b>골목 고양이</b><div class="sub">스티커 4종</div></div><button class="price own">받음 ✓</button></div>
+  <div class="pack" onclick="openPack('토박이 한정',['b11','b12'],'earn')"><div class="pv"><img src="../img/b11.webp" alt=""><img src="../img/b12.webp" alt=""></div><div class="grow"><b>토박이 한정</b><div class="sub">아무 동네나 "토박이"가 되면 열려요</div></div><button class="price earn">칭호로 얻기</button></div>
+  <p class="sub" style="margin-top:14px">데모 버전이라 결제 없이 모두 무료로 받아요. 칭호로 얻는 스티커는 조건을 채우면 열려요</p>
 </div>
 <div class="dim" id="dim" onclick="closePack()"></div>
 <div class="sheet" id="sheet"><div class="jua" style="font-size:22px" id="pn"></div><div class="g" id="pg"></div><button class="btn orange" id="pb"></button></div>
 <script>
-  function openPack(n, items, price) {
+  const src = (i) => i.includes('_') ? '../img/st2/' + i + '.svg' : '../img/' + i + '.webp';
+  function getPack(b) { b.className = 'price own'; b.textContent = '받음 ✓'; b.onclick = null; toast(); }
+  function toast() { const t = document.getElementById('toast'); t.style.opacity = 1; setTimeout(() => t.style.opacity = 0, 1600); }
+  function openPack(n, items, state) {
     document.getElementById('pn').textContent = n;
-    document.getElementById('pg').innerHTML = items.map((i) => '<img src="../img/' + i + '.webp" alt="">').join('');
-    document.getElementById('pb').textContent = price + ' 구매하기';
+    document.getElementById('pg').innerHTML = items.map((i) => '<img src="' + src(i) + '" alt="">').join('');
+    const b = document.getElementById('pb');
+    b.className = state === 'get' ? 'btn orange' : 'btn off';
+    b.textContent = state === 'get' ? '⬇ 무료로 받기' : state === 'own' ? '이미 받았어요' : '칭호를 올리면 열려요';
+    b.onclick = state === 'get' ? () => { closePack(); toast(); } : null;
     document.getElementById('sheet').classList.add('on'); document.getElementById('dim').classList.add('on');
   }
   function closePack() { document.getElementById('sheet').classList.remove('on'); document.getElementById('dim').classList.remove('on'); }
 </script>
+<div id="toast" style="position:absolute;left:50%;bottom:40px;transform:translateX(-50%);background:#24322C;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;transition:opacity .3s;z-index:30;white-space:nowrap">보관함에 들어갔어요! 🎉</div>
 </body>
 </html>
