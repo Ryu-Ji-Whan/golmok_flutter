@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../data/models.dart';
 import '../data/remote.dart';
+import '../data/store.dart';
 import '../theme.dart';
 import '../widgets/photo.dart';
 import '../widgets/ui.dart';
@@ -85,6 +86,8 @@ class _SendStickerScreenState extends State<SendStickerScreen> with SingleTicker
       toast(context, err);
       return;
     }
+    await StoreScope.read(context).recordSent(to.id, to.nickname, sp, withPhoto: bytes != null);
+    if (!mounted) return;
     HapticFeedback.lightImpact();
     await _fly.forward();
     if (!mounted) return;

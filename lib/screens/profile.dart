@@ -12,6 +12,7 @@ import '../widgets/sticker_box.dart';
 import '../widgets/ui.dart';
 import 'dong_book.dart';
 import 'friends.dart';
+import 'later.dart';
 import 'map_theme.dart';
 
 /// 부록 · 프로필·설정 (로그아웃·초기화)
@@ -134,6 +135,14 @@ class ProfileScreen extends StatelessWidget {
           title: '지도 테마',
           sub: mapThemes.firstWhere((t) => t.id == s.mapTheme, orElse: () => mapThemes.first).name,
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MapThemeScreen())),
+        ),
+        const SizedBox(height: 8),
+        _MenuRow(
+          icon: Icons.bookmark_border_rounded,
+          title: '나중에 가볼 곳',
+          sub: s.spots.any((x) => x.isGift) ? '친구가 추천한 곳 ${s.spots.where((x) => x.isGift).length}곳 · 시별로 모아 보기' : '친구가 추천한 곳이 여기 모여요',
+          badge: s.spots.where((x) => x.isGift).length,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LaterScreen())),
         ),
         SectionTitle('내 스티커 보관함', trailing: Text('모은 스티커 ${s.owned.length} / ${stickers.length}', style: TextStyle(fontSize: 12, color: C.muted))),
         CardBox(padding: EdgeInsets.zero, child: const StickerBox()),

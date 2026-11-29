@@ -225,3 +225,29 @@ class Coupon {
       );
 }
 
+
+/// 내가 친구에게 보낸(추천한) 스티커 기록 (폰에만, 2026-11-29부터)
+class SentGift {
+  SentGift({required this.id, required this.toId, required this.toName, required this.stickerId, required this.title, required this.lat, required this.lng, required this.withPhoto, required this.at});
+  final String id, toId, toName, stickerId, title;
+  final double lat, lng;
+  final bool withPhoto;
+  final DateTime at;
+
+  Map<String, Object?> toRow() => {
+        'id': id, 'to_id': toId, 'to_name': toName, 'sticker_id': stickerId, 'title': title,
+        'lat': lat, 'lng': lng, 'photo': withPhoto ? 1 : 0, 'at': at.millisecondsSinceEpoch,
+      };
+
+  static SentGift fromRow(Map<String, Object?> r) => SentGift(
+        id: r['id'] as String,
+        toId: r['to_id'] as String,
+        toName: r['to_name'] as String,
+        stickerId: r['sticker_id'] as String,
+        title: r['title'] as String,
+        lat: (r['lat'] as num).toDouble(),
+        lng: (r['lng'] as num).toDouble(),
+        withPhoto: (r['photo'] as int) == 1,
+        at: DateTime.fromMillisecondsSinceEpoch(r['at'] as int),
+      );
+}

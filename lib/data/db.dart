@@ -4,7 +4,7 @@ import 'package:sqflite/sqflite.dart';
 import 'geo.dart';
 import 'models.dart';
 
-/// 폰 안 데이터베이스 (SQLite). 지금 5판 (3: spots.from_name, 4: spots.photos·dong, 5: spots.via)
+/// 폰 안 데이터베이스 (SQLite). 지금 6판 (3: spots.from_name, 4: spots.photos·dong, 5: spots.via, 6: sent 보낸 스티커)
 /// 나중에 서버(예: Supabase)를 붙일 때도 같은 표 구조를 쓰면 된다 → supabase/schema.sql
 class AppDb {
   AppDb._(this._db);
@@ -12,7 +12,7 @@ class AppDb {
 
   static Future<AppDb> open() async {
     final path = p.join(await getDatabasesPath(), 'golmok.db');
-    final db = await openDatabase(path, version: 5, onUpgrade: (db, from, to) async {
+    final db = await openDatabase(path, version: 6, onUpgrade: (db, from, to) async {
       // 2: 밝힌 칸에 '그때 있던 동네'(area)와 밝힌 시각(at)을 같이 저장
       if (from < 2) {
         await db.execute('ALTER TABLE explored ADD COLUMN area TEXT');
@@ -27,6 +27,9 @@ class AppDb {
       }
       // 5: 친구 추천으로 직접 가서 만든 스티커 (추천한 친구 닉네임)
       if (from < 5) await db.execute('ALTER TABLE spots ADD COLUMN via TEXT');
+      // 6: 친구에게 보낸 스티커 기록
+      if (from < 6) await db.execute('''CREATE TABLE IF NOT EXISTS sent (id TEXT PRIMARY KEY, to_id TEXT NOT NULL, to_name TEXT NOT NULL, sticker_id TEXT NOT NULL,
+        title TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL, photo INTEGER NOT NULL, at INTEGER NOT NULL)''');
     }, onCreate: (db, _) async {
       final b = db.batch();
       b.execute('''CREATE TABLE profile (
@@ -53,6 +56,8 @@ class AppDb {
         id TEXT PRIMARY KEY, store_id TEXT NOT NULL, title TEXT NOT NULL,
         issued_at INTEGER NOT NULL, used_at INTEGER)''');
       b.execute('CREATE TABLE kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+      b.execute('''CREATE TABLE IF NOT EXISTS sent (id TEXT PRIMARY KEY, to_id TEXT NOT NULL, to_name TEXT NOT NULL, sticker_id TEXT NOT NULL,
+        title TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL, photo INTEGER NOT NULL, at INTEGER NOT NULL)''');
       await b.commit(noResult: true);
     });
     return AppDb._(db);
@@ -91,6 +96,10 @@ class AppDb {
 
   Future<List<Coupon>> coupons() async =>
       (await _db.query('coupons', orderBy: 'issued_at DESC')).map(Coupon.fromRow).toList();
+
+  Future<List<SentGift>> sent() async => (await _db.query('sent', orderBy: 'at DESC')).map(SentGift.fromRow).toList();
+
+  Future<void> saveSent(SentGift g) => _db.insert('sent', g.toRow(), conflictAlgorithm: ConflictAlgorithm.replace);
 
   Future<String?> kv(String k) async {
     final rows = await _db.query('kv', where: 'k = ?', whereArgs: [k]);
@@ -167,7 +176,7 @@ class AppDb {
   /// 데모 데이터 초기화: 모든 표를 비운다.
   Future<void> wipe() async {
     final b = _db.batch();
-    for (final t in ['profile', 'walks', 'walk_points', 'spots', 'explored', 'marks', 'coupons', 'kv']) {
+    for (final t in ['profile', 'walks', 'walk_points', 'spots', 'explored', 'marks', 'coupons', 'kv', 'sent']) {
       b.delete(t);
     }
     await b.commit(noResult: true);

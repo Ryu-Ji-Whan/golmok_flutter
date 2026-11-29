@@ -90,6 +90,9 @@ class AppStore extends ChangeNotifier {
   int friendRequests = 0;
   DateTime? _inboxAt;
 
+  /// 내가 친구에게 보낸 스티커 (폰에만)
+  List<SentGift> sent = [];
+
   /// 아직 보여 주지 않은 축하 (화면이 하나씩 꺼내 보여 준다)
   final List<Celebration> celebrations = [];
 
@@ -100,6 +103,7 @@ class AppStore extends ChangeNotifier {
     final s = AppStore._(db);
     s.profile = await db.profile();
     s.spots = await db.spots();
+    s.sent = await db.sent();
     s.owned = await db.marks('owned');
     if (s.owned.isEmpty) {
       s.owned = starterStickers.toSet();
@@ -323,6 +327,7 @@ class AppStore extends ChangeNotifier {
     celebrations.clear();
     gifts = [];
     friendRequests = 0;
+    sent = [];
     home = null;
     lastPos = null;
     currentDong = null;
@@ -528,6 +533,25 @@ class AppStore extends ChangeNotifier {
     Remote.saveSpot(sp);
     await Remote.closeGift(g);
     return sp;
+  }
+
+  /// 친구에게 보낸 기록 남기기
+  Future<void> recordSent(String toId, String toName, Spot sp, {bool withPhoto = false}) async {
+    final g = SentGift(id: newId('sent'), toId: toId, toName: toName, stickerId: sp.stickerId, title: sp.title, lat: sp.lat, lng: sp.lng, withPhoto: withPhoto, at: DateTime.now());
+    sent.insert(0, g);
+    await _db.saveSent(g);
+    notifyListeners();
+  }
+
+  /// 나중에 가볼 곳: 아직 안 가 본 친구 스티커를 시별로
+  Map<String, List<Spot>> get laterByCity {
+    final out = <String, List<Spot>>{};
+    for (final sp in spots) {
+      if (!sp.isGift) continue;
+      final city = Dongs.byCode(sp.dong)?.city ?? Dongs.at(sp.pos)?.city ?? '그 밖의 곳';
+      out.putIfAbsent(city, () => []).add(sp);
+    }
+    return out;
   }
 
   Future<void> declineGift(Gift g) async {
