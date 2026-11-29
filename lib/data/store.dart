@@ -71,6 +71,16 @@ class AppStore extends ChangeNotifier {
   /// 미션을 깬 랜드마크
   Set<String> landmarksDone = {};
 
+  /// "오늘 하루 보지 않기"를 누른 날 ('20261130'). 그날은 동네 지도에 랜드마크 미션 버튼을 안 띄운다
+  String? missionHiddenDay;
+  static String _dayKey(DateTime t) => '${t.year}${t.month.toString().padLeft(2, '0')}${t.day.toString().padLeft(2, '0')}';
+  bool get missionsHiddenToday => missionHiddenDay == _dayKey(DateTime.now());
+  Future<void> hideMissionsToday() async {
+    missionHiddenDay = _dayKey(DateTime.now());
+    await _db.setKv('mission_hidden_day', missionHiddenDay!);
+    notifyListeners();
+  }
+
   /// 랜드마크 미션 사진 (id → 'file:photos/…')
   Map<String, String> landmarkPhotos = {};
 
@@ -126,6 +136,7 @@ class AppStore extends ChangeNotifier {
     s.lastPos = s.home;
     if (s.home != null) s.currentDong = Dongs.at(s.home!);
     s.mapTheme = await db.kv('map_theme') ?? 'pastel';
+    s.missionHiddenDay = await db.kv('mission_hidden_day');
     C.use(s.mapTheme);
     await s._loadPackPrefs();
     await GeoAlerts.load(db);

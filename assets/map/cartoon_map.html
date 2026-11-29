@@ -47,6 +47,10 @@
 .pile::after { content: ''; position: absolute; left: 50%; bottom: 0; margin-left: -8px; border: 8px solid transparent; border-bottom: 0; border-top: 11px solid #24322C; }
 .pile-fan { position: relative; width: 66px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 3px solid #24322C; box-shadow: 2px 3px 0 rgba(36,50,44,.35); box-sizing: border-box; overflow: hidden; }
 .pile-fan img { position: absolute; top: 4px; width: 32px; height: 32px; object-fit: contain; margin-left: 2px; }
+.pile-tx { display: block; margin: 3px auto 0; width: max-content; padding: 1px 8px; border-radius: 999px; background: #fff; border: 2px solid #24322C;
+  font: 800 11px/1.3 sans-serif; color: #24322C; white-space: nowrap; }
+.pile-tx b { color: #B07A00; }
+.pile.haslm .pile-fan { border-color: #B07A00; background: #FFF6D8; }
 .pile-count { position: absolute; right: -10px; top: -10px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: #E4572E; color: #FFFFFF;
   border: 2.5px solid #24322C; font: 800 14px/21px sans-serif; text-align: center; box-sizing: border-box; }
 /* 동네 자물쇠·이름표 (2판: 동네 해금) — 바깥 요소는 지도가 자리를 옮기므로 움직임은 안쪽에만 */
@@ -59,10 +63,27 @@
 @keyframes lkwig { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-6deg); } }
 .far .dong { display: none; }
 /* 랜드마크: 입체 그림이 그 자리에 쑥 솟아 선다 (획득한 것만). 움직임은 안쪽 img에만 */
-.lm { padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
-.lm img { width: 54px; height: 54px; display: block; transform-origin: 50% 100%; animation: lmUp .6s cubic-bezier(.3,1.6,.5,1) both; filter: drop-shadow(1px 2px 0 rgba(36,50,44,.25)); }
+.lm { position: relative; isolation: isolate; padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+/* 깬 랜드마크는 웅장하게: 크게 + 발밑 금빛 + 금빛 이름 띠 (2026-11-30 사용자 의견) */
+.lm img { width: 88px; height: 88px; display: block; transform-origin: 50% 100%; animation: lmUp .6s cubic-bezier(.3,1.6,.5,1) both;
+  filter: drop-shadow(0 3px 0 rgba(36,50,44,.25)) drop-shadow(0 0 6px rgba(255,214,102,.8)); transition: width .3s, height .3s; }
+.lm .glow { position: absolute; z-index: -1; left: 50%; bottom: 10px; width: 120px; height: 40px; margin-left: -60px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,205,80,.85), rgba(255,214,102,.35) 60%, rgba(255,214,102,0)); animation: lmGlow 2.4s ease-in-out infinite; transition: width .3s, margin .3s; }
+@keyframes lmGlow { 0%,100% { opacity: .75; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.06); } }
 @keyframes lmUp { from { transform: scaleY(.2); opacity: 0; } to { transform: none; opacity: 1; } }
-.lm .tag { margin-top: -2px; font: 800 10px/1.2 sans-serif; color: #24322C; white-space: nowrap; padding: 1px 6px; border-radius: 999px; background: #FFE9A8; border: 1.5px solid #24322C; }
+.lm .tag { margin-top: -4px; font: 800 12px/1.2 sans-serif; color: #5A3A06; white-space: nowrap; padding: 2px 9px; border-radius: 999px;
+  background: linear-gradient(#FFF1C2, #F7C548); border: 2px solid #24322C; box-shadow: 1px 2px 0 rgba(36,50,44,.35); }
+.lm .tag::before { content: '★ '; color: #E4572E; }
+/* 조금 멀리(동네 몇 개): 작게, 아주 멀리: 그림만 */
+.mid .lm:not(.ab) img { width: 60px; height: 60px; }
+.mid .lm:not(.ab) .glow { width: 84px; margin-left: -42px; }
+.far .lm:not(.ab) img { width: 46px; height: 46px; }
+.far .lm:not(.ab) .tag { display: none; }
+/* 추억 앨범 전체 지도: 랜드마크는 늘 보이고, 도 단위로 볼 땐 작게(이름 없이) */
+.ab.lm img { width: 72px; height: 72px; }
+.ab.lm.small img { width: 42px; height: 42px; }
+.ab.lm.small .glow { width: 60px; margin-left: -30px; bottom: 4px; }
+.ab.lm.small .tag { display: none; }
 /* 친구가 보낸 스티커: 반투명 + 주황 점 테두리 + 위에 From 말풍선 */
 .gift { overflow: visible; }
 .gift .ring { width: 54px; height: 54px; box-sizing: border-box; border-radius: 50%; border: 4px dotted #F39A45; background: rgba(255,255,255,.5); display: flex; align-items: center; justify-content: center; }
@@ -71,7 +92,7 @@
   padding: 2px 8px; font: 700 11px/1.3 sans-serif; color: #A4500B; box-shadow: 2px 2px 0 rgba(36,50,44,.25); transition: opacity .3s; }
 .gift .bub::after { content: ''; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top: 7px solid #24322C; border-bottom: 0; }
 .gift .bub b { color: #24322C; }
-.mid .lm:not(.ab), .mid .gift .bub { opacity: 0; pointer-events: none; }
+.mid .gift .bub { opacity: 0; pointer-events: none; }
 .lm { transition: opacity .3s; }
 .lm .ic { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;
   background: linear-gradient(#FFE9A8, #F7C548); border: 3px solid #24322C; box-shadow: 0 0 0 4px rgba(247,197,72,.45), 2px 3px 0 rgba(36,50,44,.4); }
@@ -700,12 +721,15 @@ function drawLandmarks() {
     el.setAttribute('aria-label', it.name);
     const im = document.createElement('img'); im.src = 'lm/' + (it.art || 'unknown') + '.webp'; im.alt = ''; im.onerror = lmFallback;
     const tx = document.createElement('div'); tx.className = 'tag'; tx.textContent = it.name;
-    el.appendChild(im); el.appendChild(tx);
+    const gl = document.createElement('div'); gl.className = 'glow';
+    el.appendChild(gl); el.appendChild(im); el.appendChild(tx);
     el.addEventListener('click', (e) => { e.stopPropagation(); post({ type: 'tap', kind: 'landmark', id: it.id }); });
     const m = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, 10] }).setLngLat([it.lng, it.lat]).addTo(map);
     m._gid = it.id;
+    m._base = [0, 10];
     return m;
   });
+  layoutSpots();
 }
 
 // ── 추억 앨범 지도 ──
@@ -750,7 +774,8 @@ function applyAlbum() {
     el.type = 'button'; el.className = 'ab lm';
     const im = document.createElement('img'); im.src = 'lm/' + (l.art || 'unknown') + '.webp'; im.alt = ''; im.onerror = lmFallback;
     const tx = document.createElement('div'); tx.className = 'tag'; tx.textContent = l.name;
-    el.appendChild(im); el.appendChild(tx);
+    const gl = document.createElement('div'); gl.className = 'glow';
+    el.appendChild(gl); el.appendChild(im); el.appendChild(tx);
     el.addEventListener('click', (e) => { e.stopPropagation(); post({ type: 'tap', kind: 'landmark', id: l.id }); });
     add(el, [l.lng, l.lat], 'landmark', 100, 'bottom');
   });
@@ -760,9 +785,10 @@ function applyAlbum() {
 function layoutAlbum() {
   if (!album || !map) return;
   const z = map.getZoom();
-  const want = (k) => (k === 'region' ? z < RG_MAX : k === 'city' ? z >= RG_MAX : z >= LM_MIN);
-  // 아주 크게 보면(10.5 이상) 랜드마크를 시 거품보다 먼저 세운다 (같은 자리여도 랜드마크가 숨지 않게)
-  const prio = (m) => (m._kind === 'landmark' && z >= 10.5 ? 5000 : m._prio);
+  // 랜드마크는 중요해서 어느 배율에서나 보이고 가장 먼저 자리를 잡는다 (2026-11-30 사용자 의견). 도 단위로 볼 땐 작게
+  const want = (k) => (k === 'region' ? z < RG_MAX : k === 'city' ? z >= RG_MAX : true);
+  const prio = (m) => (m._kind === 'landmark' ? 5000 : m._prio);
+  albumMarks.forEach((m) => { if (m._kind === 'landmark') m.getElement().classList.toggle('small', z < LM_MIN); });
   const order = albumMarks.filter((m) => want(m._kind)).sort((a, b) => prio(b) - prio(a));
   albumMarks.forEach((m) => { m.getElement().style.visibility = 'hidden'; });
   const placed = [];
@@ -886,7 +912,10 @@ function pileMarker(center, members) {
   const el = document.createElement('button');
   el.type = 'button';
   el.className = 'pile';
-  el.setAttribute('aria-label', '스티커 ' + members.length + '개 묶음, 눌러서 크게 보기');
+  const nLm = members.filter((m) => m.getElement().classList.contains('lm')).length, nSt = members.length - nLm;
+  el.setAttribute('aria-label', '스티커 ' + nSt + '개' + (nLm ? ', 랜드마크 ' + nLm + '개' : '') + ' 묶음, 눌러서 크게 보기');
+  // 랜드마크가 있으면 앞에 세운다
+  members = members.slice().sort((a, b) => b.getElement().classList.contains('lm') - a.getElement().classList.contains('lm'));
   // 묶인 스티커 중 앞의 셋을 작게 겹쳐 보여 주고, 그 위에 개수
   const fan = document.createElement('div');
   fan.className = 'pile-fan';
@@ -897,11 +926,20 @@ function pileMarker(center, members) {
     im.style.left = (k * 13) + 'px';
     fan.appendChild(im);
   });
-  const n = document.createElement('span');
-  n.className = 'pile-count';
-  n.textContent = members.length;
   el.appendChild(fan);
-  el.appendChild(n);
+  if (nLm) {
+    // 스티커와 랜드마크를 따로 센다 (2026-11-30 사용자 의견)
+    el.classList.add('haslm');
+    const tx = document.createElement('span');
+    tx.className = 'pile-tx';
+    tx.innerHTML = (nSt ? '스티커 ' + nSt + ' · ' : '') + '<b>랜드마크 ' + nLm + '</b>';
+    el.appendChild(tx);
+  } else {
+    const n = document.createElement('span');
+    n.className = 'pile-count';
+    n.textContent = nSt;
+    el.appendChild(n);
+  }
   el.addEventListener('click', (e) => {
     e.stopPropagation();
     map.flyTo({ center, zoom: Math.max(SPREAD_ZOOM + 0.5, map.getZoom() + 2), speed: 1.6 });
@@ -909,9 +947,12 @@ function pileMarker(center, members) {
   return new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(center).addTo(map);
 }
 function layoutSpots() {
-  if (!map || !spotMarkers.length) return;
+  if (!map) return;
   // 친구가 보낸 스티커는 내 스티커가 아니라서 묶음(개수)에 넣지 않고 늘 따로 보인다
-  const mine = spotMarkers.filter((m) => !m.getElement().classList.contains('gift'));
+  // 랜드마크는 조금 멀리 볼 때(13.6 미만)만 근처 스티커와 한 묶음이 된다 (묶음에 따로 셈)
+  const lmJoin = map.getZoom() < 13.6;
+  landmarkMarkers.forEach((m) => { m.getElement().style.display = ''; m.setOffset(m._base); });
+  const mine = spotMarkers.filter((m) => !m.getElement().classList.contains('gift')).concat(lmJoin ? landmarkMarkers : []);
   spotMarkers.forEach((m) => { if (m.getElement().classList.contains('gift')) { m.getElement().style.display = ''; m.setOffset([0, 0]); } });
   pileDots.forEach((d) => d.remove());
   pileDots = [];
@@ -934,7 +975,7 @@ function layoutSpots() {
   const spread = map.getZoom() >= SPREAD_ZOOM;
   groups.forEach((g) => {
     const members = g.map((i) => mine[i]);
-    members.forEach((m) => { m.getElement().style.display = ''; m.setOffset([0, 0]); });
+    members.forEach((m) => { m.getElement().style.display = ''; m.setOffset(m._base || [0, 0]); });
     if (g.length === 1) return;
     // 묶인 스티커들의 진짜 자리 가운데
     const lng = members.reduce((a, m) => a + m.getLngLat().lng, 0) / g.length;

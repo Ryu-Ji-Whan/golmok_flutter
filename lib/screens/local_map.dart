@@ -238,6 +238,45 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
         }),
       ));
 
+  /// 미션 버튼 ×: 잠깐 숨기기 / 오늘 하루 보지 않기
+  Future<void> _hideMission(String id) async {
+    final s = StoreScope.of(context);
+    final pick = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: C.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('랜드마크 미션 숨기기', style: jua(19)),
+            const SizedBox(height: 4),
+            Text('숨겨도 랜드마크 도감에서 언제든 할 수 있어요', style: TextStyle(fontSize: 13, color: C.muted)),
+            const SizedBox(height: 8),
+            ListTile(
+              leading: Icon(Icons.visibility_off_outlined, color: C.forest),
+              title: const Text('이번만 숨기기'),
+              subtitle: const Text('이 근처를 벗어났다 다시 오면 또 보여요'),
+              onTap: () => Navigator.pop(ctx, 'once'),
+            ),
+            ListTile(
+              leading: Icon(Icons.today_outlined, color: C.forest),
+              title: const Text('오늘 하루 보지 않기'),
+              subtitle: const Text('내일부터 다시 보여요'),
+              onTap: () => Navigator.pop(ctx, 'today'),
+            ),
+          ]),
+        ),
+      ),
+    );
+    if (!mounted || pick == null) return;
+    if (pick == 'today') {
+      await s.hideMissionsToday();
+    } else {
+      setState(() => _lmHidden = id);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = StoreScope.of(context);
@@ -249,7 +288,7 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
     final near = s.landmarkHere();
     if (near?.id != _lmHidden) _lmHidden = null; // 반경을 벗어나면 숨김 풀림
     // 이미 깬 랜드마크·숨긴 미션은 버튼을 안 띄움 (랜드마크 도감에서는 언제든 볼 수 있음)
-    final lm = near == null || s.landmarksDone.contains(near.id) || near.id == _lmHidden ? null : near;
+    final lm = near == null || s.landmarksDone.contains(near.id) || near.id == _lmHidden || s.missionsHiddenToday ? null : near;
     final top = MediaQuery.of(context).padding.top;
     return Stack(children: [
       Positioned.fill(
@@ -337,7 +376,7 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
               label: '${lm.name} 미션',
               color: const Color(0xFFF7C548),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LandmarkScreen(landmark: lm))),
-              onClose: () => setState(() => _lmHidden = lm.id),
+              onClose: () => _hideMission(lm.id),
             ),
             const SizedBox(height: 10),
           ],
