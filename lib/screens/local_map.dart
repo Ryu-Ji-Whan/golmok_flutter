@@ -81,7 +81,7 @@ class LocalMapTab extends StatefulWidget {
   State<LocalMapTab> createState() => _LocalMapTabState();
 }
 
-class _LocalMapTabState extends State<LocalMapTab> {
+class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
   final _map = MapHandle();
   LatLng? _pick;
   LatLng? _view; // 지도 가운데 (근처 잠긴 동네를 그리려고)
@@ -93,7 +93,14 @@ class _LocalMapTabState extends State<LocalMapTab> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _locate(first: true));
+  }
+
+  // 앱을 내렸다가 다시 열면: 지금 동네를 다시 확인 (새 동네면 자물쇠가 열리고, 아니면 들른 날 +1)
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _locate(first: true);
   }
 
   @override
@@ -108,6 +115,7 @@ class _LocalMapTabState extends State<LocalMapTab> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _store?.removeListener(_onStore);
     super.dispose();
   }

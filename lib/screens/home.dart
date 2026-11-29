@@ -42,10 +42,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final s = StoreScope.read(context);
-    if (state == AppLifecycleState.resumed) {
-      _check(force: true);
-      s.locate(); // 다시 열면 지금 동네를 확인 (들른 날 세기)
-    }
+    if (state == AppLifecycleState.resumed) _check(force: true); // 지금 동네 확인은 동네 지도 탭이 한다
     // 앱을 내리면: 지금 상태로 알림 다시 예약 (곧 오르는 칭호, 잠긴 근처 동네, 랜드마크)
     if (state == AppLifecycleState.paused) Reminders.reschedule(s);
   }

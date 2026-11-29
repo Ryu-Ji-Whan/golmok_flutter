@@ -62,10 +62,12 @@ jobs:
           import re, sys
           p = sys.argv[1]; s = open(p).read()
           s = s.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", 1)
+          # 알림 플러그인이 Android API 37 이상으로 컴파일하라고 함
+          s = re.sub(r"compileSdk = [^\n]+", "compileSdk = 37", s, count=1)
           s += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
           open(p, "w").write(s)
           PY
-          grep -n "Desugar\|desugar" $G
+          grep -n "Desugar\|desugar\|compileSdk" $G
 
       - name: Fixed signing key (앱 업데이트를 덮어 설치할 수 있게)
         env:
