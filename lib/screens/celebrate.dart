@@ -136,7 +136,7 @@ class _CelebrationCardState extends State<_CelebrationCard> with SingleTickerPro
           angle: shake,
           child: Transform.translate(
             offset: Offset(0, -10 * pop),
-            child: Icon(opened ? Icons.lock_open_rounded : Icons.lock_rounded, size: 88, color: opened ? C.orange : C.ink),
+            child: Image.asset('assets/images/lock/${opened ? 'lock-open' : 'lock'}.webp', width: 104, height: 104),
           ),
         ),
       ]);

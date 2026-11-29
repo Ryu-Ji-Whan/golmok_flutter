@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><!-- 성산일출봉: 분화구 봉우리 -->
-<g stroke="#24322C" stroke-width="2.4" stroke-linejoin="round">
-<ellipse cx="60" cy="108" rx="54" ry="8" fill="#8CCBF0" stroke="none"/>
-<path d="M8 104 Q20 60 34 40 Q44 30 60 32 Q78 30 88 40 Q102 60 112 104 Z" fill="#A8C98A"/>
-<path d="M60 32 Q78 30 88 40 Q102 60 112 104 L72 104 Q76 60 60 32" fill="#86AD69" stroke="none"/>
-<path d="M36 42 Q60 52 86 42" fill="#7C6A4C"/>
-<path d="M30 70 L38 58 M48 84 L52 66 M76 80 L80 62 M90 70 L86 56" stroke-width="1.4" opacity=".5"/>
-</g></svg>

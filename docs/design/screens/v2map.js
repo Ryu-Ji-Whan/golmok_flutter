@@ -42,8 +42,7 @@ window.V2 = (function () {
         const clear = 0.45 + 0.55 * Math.min(1, d.pts / 30);
         return `<polygon points="${pstr(d.poly)}" fill="rgb(84,94,88)" fill-opacity="${(0.82 * (1 - clear)).toFixed(2)}"/>`;
       }
-      return `<polygon points="${pstr(d.poly)}" fill="#FFFBF2" fill-opacity="${WASH.proposal[t]}"/>` +
-        (t === 0 ? `<polygon points="${pstr(d.poly)}" fill="url(#hatch)" opacity=".55"/>` : '');
+      return `<polygon points="${pstr(d.poly)}" fill="#FFFBF2" fill-opacity="${WASH.proposal[t]}"/>`;
     };
     return `<svg class="world" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
       <defs>

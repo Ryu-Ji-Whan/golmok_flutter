@@ -132,6 +132,39 @@ jobs:
           p = sys.argv[1]; s = open(p).read()
           s = s.replace("import UIKit", "import UIKit\nimport native_geofence", 1)
           s = s.replace("    return super.application(", "    NativeGeofencePlugin.setPluginRegistrantCallback { registry in\n      GeneratedPluginRegistrant.register(with: registry)\n    }\n    return super.application(", 1)
+          # 랜드마크 조준용 방향: CoreMotion의 보정된 자기장 + 중력을 채널 golmok/heading 으로 (lib/data/heading.dart)
+          s = s.replace("import UIKit", "import UIKit\nimport CoreMotion", 1)
+          s = s.replace("    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)", "    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)\n    if let reg = engineBridge.pluginRegistry.registrar(forPlugin: \"GolmokHeading\") {\n      let ch = FlutterMethodChannel(name: \"golmok/heading\", binaryMessenger: reg.messenger())\n      ch.setMethodCallHandler { call, result in GolmokHeading.shared.handle(call, result: result) }\n    }", 1)
+          s += """
+
+          final class GolmokHeading: NSObject {
+            static let shared = GolmokHeading()
+            private let mm = CMMotionManager()
+            private var last: [Double] = []
+            func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+              switch call.method {
+              case "start":
+                guard mm.isDeviceMotionAvailable,
+                      CMMotionManager.availableAttitudeReferenceFrames().contains(.xMagneticNorthZVertical) else { result(false); return }
+                mm.deviceMotionUpdateInterval = 0.1
+                mm.startDeviceMotionUpdates(using: .xMagneticNorthZVertical, to: OperationQueue.main) { [weak self] m, _ in
+                  guard let m = m else { return }
+                  let f = m.magneticField.field
+                  self?.last = [-m.gravity.x, -m.gravity.y, -m.gravity.z, f.x, f.y, f.z]
+                }
+                result(true)
+              case "sample":
+                result(last.isEmpty ? nil : last)
+              case "stop":
+                mm.stopDeviceMotionUpdates()
+                last = []
+                result(nil)
+              default:
+                result(FlutterMethodNotImplemented)
+              }
+            }
+          }
+          """
           open(p, "w").write(s)
           PY
           cat ios/Runner/AppDelegate.swift

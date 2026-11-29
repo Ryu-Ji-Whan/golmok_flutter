@@ -4,8 +4,8 @@ import '../theme.dart';
 import '../widgets/ui.dart';
 import 'login.dart';
 
-/// ①-1 온보딩 (2026-11-29 다시 짬: 다짜고짜 설명하지 않고 참새가 먼저 인사 → 큰 그림 3장으로 천천히)
-/// 그림: assets/images/onboarding/onboard-{1,2,3}.webp (Codex GPT-6.2-Astra)
+/// ①-1 온보딩 (2026-11-29 다시 짬: 다짜고짜 설명하지 않고 먼저 인사 → 큰 그림 3장으로 천천히)
+/// 그림: assets/images/onboarding/{hello,onboard-1,2,3}.webp (Codex GPT-6.2-Astra, 참새 없이 "지도 꾸미기" 장면 — 사용자 의견)
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -80,7 +80,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _goLogin() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
 }
 
-/// 첫 장: 참새가 먼저 인사 (말풍선)
+/// 첫 장: 먼저 인사 (책상 위에 펼친 동네 지도와 스티커)
 class _Hello extends StatelessWidget {
   const _Hello();
 
@@ -99,9 +99,9 @@ class _Hello extends StatelessWidget {
                 boxShadow: cardShadow,
               ),
               child: Column(children: [
-                Text('안녕! 나는 골목대장 참새야', style: jua(24)),
+                Text('반가워요!', style: jua(26)),
                 const SizedBox(height: 6),
-                Text('우리 동네 골목골목을\n같이 하나씩 열어 볼래?', textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: C.muted, height: 1.5)),
+                Text('오늘부터 우리 동네 지도를\n나만의 스티커로 꾸며 볼까요?', textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: C.muted, height: 1.5)),
               ]),
             ),
           ),
@@ -112,8 +112,7 @@ class _Hello extends StatelessWidget {
             child: _Float(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(32),
-                child: Image.asset('assets/images/onboarding/splash.webp',
-                    width: box.maxWidth * 0.7, height: box.maxWidth * 0.7 * 1.0, fit: BoxFit.cover, alignment: const Alignment(0, 0.55)),
+                child: Image.asset('assets/images/onboarding/hello.webp', width: box.maxWidth * 0.74, height: box.maxWidth * 0.74, fit: BoxFit.cover),
               ),
             ),
           ),

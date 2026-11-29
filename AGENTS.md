@@ -59,7 +59,11 @@
   - 단계마다 새 스티커(1·2·3·4개, `unlockQueue` 순서). 처음 가진 스티커 = 기본 팩 + 환영 팩
   - 서버 저장은 marks 표 재사용: dong(해금)·visit(동@날짜)·tier(동:단계)·landmark. 서버 SQL 변경 없음
 - 지도 안개(2판): 동 단위 캔버스. 잠긴 곳 짙게, 해금한 동은 clear만큼 걷힘, 경계선·자물쇠·이름표(줌 12.6 미만이면 숨김) `setRegions`
-- 랜드마크 미션 `progress.dart` landmarks 10곳: 반경 안에서 **카메라로** 찍으면 성공(금빛 표시). 사진 속 랜드마크 확인(AI)은 아직 안 함
+  - 자물쇠 그림 = Codex (2026-11-29, 이모지 🔒 대신): 지도 `assets/map/lock/lock.webp`·지금 있는 동 `lock-here.webp`, 해금 축하 `assets/images/lock/lock→lock-open.webp`
+  - 내 위치 점은 DOM 표시(`.me-dot`)라 안개 위에 그려짐 (예전 GL 층은 안개에 같이 흐려졌음)
+- 랜드마크 미션 `progress.dart` landmarks (2026-11-29 경희대 국제캠퍼스 정문 `khu_gate` 추가): 반경 안에서 **카메라로** 찍으면 성공 → 지도에 입체 그림이 "세워짐"
+  - 인증 = **위치 + 방향** (2026-11-29 사용자 결정 "2번"): 반경 안 + 25m보다 멀면 `_AimSheet`에서 폰 뒤쪽 카메라가 랜드마크 방향 ±35° 안에 0.6초 있어야 "이 방향으로 찍기"가 켜짐. 센서가 3초 안에 답 없으면 그냥 찍게 함. 사진 속 내용(AI·유사도) 확인은 안 함
+  - 방향 `lib/data/heading.dart`: 안드로이드 sensors_plus, 아이폰은 build.yml이 AppDelegate에 넣는 CoreMotion 채널 `golmok/heading`(보정된 자기장). 자북 보정 -8.5°
 - 알림 `reminders.dart` (flutter_local_notifications, 폰에서 예약): 앱을 내릴 때 다시 예약 — 내일 19:00 / 모레 12:30 / 나흘 뒤 19:00, 곧 오르는 칭호·근처 잠긴 동·랜드마크. 프로필에 "알림 시험 보내기(10초 뒤)"
   - **그 동네에 가면 알림** `geo_alerts.dart` (2026-11-29, native_geofence + permission_handler): 프로필 스위치로 켬(위치 "항상 허용" 필요, kv `geo_alerts`). 앱을 내릴 때 근처 잠긴 동 14곳(동 가운데 350m)·못 깬 랜드마크 5곳(아이폰 구역 20개 제한)에 구역을 깔고, 들어가면 앱이 꺼져 있어도 알림, 한 구역은 한 번만. build.yml이 안드로이드 백그라운드 위치 권한·receiver·service, iOS Always 문구·AppDelegate 등록 코드를 넣음. iOS 빌드는 Swift Package Manager(Podfile 없음)
   - 안드로이드: build.yml이 desugaring·receiver·POST_NOTIFICATIONS를 넣음
@@ -68,8 +72,8 @@
 
 - **2판 시안 반영 (2026-11-29, 디자인 보드 `docs/design/` "★ 2판 프로토타입" = 기준 시안)**
   - 친구에게 받은 스티커: 지도에서 반투명 + 주황 점 테두리 + "From. 닉네임" 말풍선. 누르면 `FriendSpotScreen`(사진·글, 추천하기 없음) → "직접 가서 내 스티커로 만들기"(50m 안에서 켜짐, 만들면 친구 스티커 지우고 내 스티커에 `spots.via` 꼬리표). 점수·도감 목록·추억 앨범·사진 이어 보기에 안 넣음
-  - 선명도: **단계마다 확** (2026-11-29 저녁 사용자 결정): 해금한 동은 안개를 다 걷고 그 위에 종이색(테마 바탕색)을 칭호 단계별로 덮음 — 초보 62%+빗금 / 여행자 42% / 주민 20% / 토박이 0 (`drawFog` WASH, `DongStat.clarity`)
-  - 랜드마크: 입체 그림(지도 `assets/map/lm/*.svg`, 화면 `assets/images/lm/*.webp`, 원본 `docs/design/img/lm/`). **획득한 것만 지도에 선다**, 줌 13.6 미만이면 숨김(From 말풍선도). 목록은 `LandmarkBookScreen`
+  - 선명도: **단계마다 확** (2026-11-29 저녁 사용자 결정): 해금한 동은 안개를 다 걷고 그 위에 종이색(테마 바탕색)을 칭호 단계별로 덮음 — 초보 62%(빗금은 뺌) / 여행자 42% / 주민 20% / 토박이 0 (`drawFog` WASH, `DongStat.clarity`)
+  - 랜드마크: 입체 그림(지도 `assets/map/lm/*.webp`, 화면 `assets/images/lm/*.webp`). 수원화성·첨성대는 Codex 그림(원본 `~/Downloads/golmok-art-codex/landmarks/`), 나머지는 예전 그림 → Codex로 바꿀 차례. `khu_gate`는 아직 물음표 그림(자리만). **획득한 것만 지도에 선다**, 줌 13.6 미만이면 숨김(From 말풍선도). 목록은 `LandmarkBookScreen`
   - 추억 앨범 (2026-11-29 저녁 고침): 만화풍 지도(MapLibre) 위에 **도 단위 10권역**(서울·경기·강원·충북·충남·전북·전남·경북·경남·제주, 광역시는 그 도에) 칠하기(`assets/data/regions.json.gz`, `tool/build_regions.py`, JS `setAlbum`). 줌 7.6 미만 = 도별 내 스티커 개수, 이상 = 시별 개수, 8.7 이상 = 획득 랜드마크. 겹치면 개수 적은 것부터 숨김(`layoutAlbum`). 위 "📔 추억 앨범 ›"(시별 앨범)·"🏯 랜드마크 ›" 같은 크기. 시별 앨범 보기 버튼 없앰 → 시별 앨범(표지 = 권역 색) → 시 앨범 → 사진 이어 보기
   - 동네 지도 묶음 표시(겹친 스티커 개수)·프로필 개수에 친구 스티커 안 셈
   - 2026년 전남·광주 통합(전남광주통합특별시, 코드 12): 광주의 구는 시 "광주", 나머지는 시·군 (`tool/build_dong.py`)
@@ -117,7 +121,7 @@
   - 지도 스타일의 오솔길 층 이름이 'path'라서 내 산책 경로 층은 'route'(같은 이름이면 경로가 안 그려지던 버그 고침)
 - 앱 아이콘 (2026-11-29 바꿈): **초록 대장 모자 쓴 참새** — Codex(GPT-6.2-Astra)가 그린 시안 2번(`~/Downloads/golmok-icons-codex/`, 보드 `docs/design/img/icons4/`). `assets/icon/icon.png` + 안드로이드 적응형 전경 `icon_foreground.png`(72%로 줄이고 가장자리 흐림, 배경 #FEF6EA). 예전 핀 참새는 `sparrow-pin-original.png`
 - 그림 작업은 Codex가 잘함 (사용자 만족): `codex exec -m gpt-6.2-astra -c model_reasoning_effort='"max"' --skip-git-repo-check -s workspace-write -C <폴더> -i <참고그림> < 프롬프트파일` (프롬프트는 stdin으로, `-i`가 뒤 인자를 그림으로 먹음). 참고 그림으로 아이콘 참새를 주면 캐릭터가 유지됨
-- 시작 대기 화면 `splash.dart`(main이 준비하는 동안 최소 1.4초) + 폰 기본 시작 화면 flutter_native_splash(크림 #FEF6EA + 참새, build.yml에서 create). 온보딩(2026-11-29 다시 짬): 참새 인사 말풍선 → 큰 그림 3장(하나·둘·셋), 그림 `assets/images/onboarding/*.webp`(Codex)
+- 시작 대기 화면 `splash.dart`(main이 준비하는 동안 최소 1.4초) + 폰 기본 시작 화면 flutter_native_splash(크림 #FEF6EA + 참새, build.yml에서 create). 온보딩(2026-11-29 다시 짬): 인사 말풍선 + 책상 위 지도 그림(`hello.webp`) → 큰 그림 3장(하나·둘·셋). **참새 말고 "지도를 꾸미는" 장면**(사용자 의견), 그림 `assets/images/onboarding/*.webp`(Codex). 시작 화면 `splash.webp`만 참새
 
 ## 남은 일
 
@@ -132,3 +136,5 @@
 - [ ] 실제 앱 스크린샷으로 README 갤러리 교체
 - [ ] 2판 실기기 확인: 자동 해금·축하, 동 경계 위치, 칭호·새 스티커, 사진 여러 장, 추억 앨범, 랜드마크, 알림(안드로이드 13+ 권한)
 - [ ] 2판에 맞춰 디자인 시안 `docs/design/`·발표 자료 고치기 (지금은 1판 화면)
+- [ ] Codex 사용량 풀리면(2026-11-30 03:25) 랜드마크 입체 그림: **경희대 정문** 먼저, 롯데타워·남산타워·광안대교·성산일출봉 (프롬프트는 수원화성·첨성대와 같은 결)
+- [ ] 나침반 방향 확인 실기기 테스트 (아이폰·안드로이드 각각, 실내 철골 근처는 틀릴 수 있음)

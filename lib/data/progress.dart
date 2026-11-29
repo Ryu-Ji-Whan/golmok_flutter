@@ -98,6 +98,7 @@ const landmarks = [
   Landmark('haeundae', '해운대 해수욕장', '🏖️', LatLng(35.1587, 129.1604), 800, '해운대 바다와 모래사장을 찍어 보세요', area: '부산 해운대'),
   Landmark('cheomseongdae', '첨성대', '⭐', LatLng(35.8347, 129.2190), 500, '첨성대가 다 보이게 찍어 보세요', art: 'cheomseong', area: '경북 경주'),
   Landmark('jeonju_hanok', '전주 한옥마을', '🏘️', LatLng(35.8150, 127.1530), 800, '한옥 지붕이 보이게 찍어 보세요', area: '전북 전주'),
+  Landmark('khu_gate', '경희대 국제캠퍼스 정문', '🎓', LatLng(37.2473, 127.0784), 250, '정문이 다 보이게 정면에서 찍어 보세요', art: 'khu_gate', area: '경기 용인'),
   Landmark('seongsan', '성산일출봉', '⛰️', LatLng(33.4580, 126.9425), 2500, '성산일출봉이 다 보이게 찍어 보세요', art: 'seongsan', area: '제주 서귀포'),
 ];
 

@@ -51,12 +51,11 @@
   border: 2.5px solid #24322C; font: 800 14px/21px sans-serif; text-align: center; box-sizing: border-box; }
 /* 동네 자물쇠·이름표 (2판: 동네 해금) — 바깥 요소는 지도가 자리를 옮기므로 움직임은 안쪽에만 */
 .dong { padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.dong .lk { width: 30px; height: 30px; border-radius: 50%; background: #FFFFFF; border: 2.5px solid #24322C; box-shadow: 2px 2px 0 rgba(36,50,44,.4);
-  display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; }
+.dong .lk { width: 38px; height: 38px; display: block; filter: drop-shadow(0 2px 2px rgba(36,50,44,.35)); }
 .dong .nm { font: 700 11px/1.2 sans-serif; color: #24322C; white-space: nowrap; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.9); border: 1.5px solid #24322C; }
 .dong.open .nm { background: #24322C; color: #FFFFFF; font-size: 12px; }
 .dong.open .nm b { color: #FFE19A; font-weight: 800; }
-.dong.here .lk { animation: lkwig 1.4s ease-in-out infinite; background: #FFE19A; }
+.dong.here .lk { width: 46px; height: 46px; animation: lkwig 1.4s ease-in-out infinite; }
 @keyframes lkwig { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-6deg); } }
 .far .dong { display: none; }
 /* 랜드마크: 입체 그림이 그 자리에 쑥 솟아 선다 (획득한 것만). 움직임은 안쪽 img에만 */
@@ -98,6 +97,11 @@
 .ab-city img { width: 28px; height: 28px; object-fit: contain; }
 .ab-city .t { font: 800 12px/1.15 sans-serif; color: #24322C; white-space: nowrap; text-align: left; }
 .ab-city .t small { display: block; font-size: 10px; color: #A4500B; }
+/* 내 위치 (안개 위) — 움직임은 안쪽 요소에만 */
+.me-dot { width: 40px; height: 40px; pointer-events: none; z-index: 3; }
+.me-dot .halo { position: absolute; inset: 0; border-radius: 50%; background: var(--me); opacity: .22; animation: mePulse 2.4s ease-out infinite; }
+.me-dot .dot { position: absolute; left: 11px; top: 11px; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; background: var(--me); border: 3.5px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+@keyframes mePulse { 0% { transform: scale(.55); opacity: .35; } 100% { transform: scale(1.25); opacity: 0; } }
 </style>
 </head>
 <body>
@@ -595,7 +599,7 @@ function drawFog() {
   const b = map.getBounds();
   const vis = regions.filter((rg) => rg.bb[0] <= b.getEast() && rg.bb[2] >= b.getWest() && rg.bb[1] <= b.getNorth() && rg.bb[3] >= b.getSouth());
   // 해금한 동: 안개를 걷고, 칭호 단계마다 확 달라지게 종이색을 덮는다 (2026-11-29 "단계마다 확")
-  //   초보 = 뿌옇게 + 빗금 / 여행자 = 반쯤 / 주민 = 거의 맑음 / 토박이 = 완전히 선명
+  //   초보 = 뿌옇게 / 여행자 = 반쯤 / 주민 = 거의 맑음 / 토박이 = 완전히 선명 (빗금은 2026-11-29 사용자 의견으로 뺌)
   ctx.globalCompositeOperation = 'destination-out';
   ctx.fillStyle = '#000';
   for (const rg of vis) {
@@ -613,12 +617,6 @@ function drawFog() {
     if (w > 0) {
       ctx.globalAlpha = w;
       ctx.fillStyle = (theme && theme.bg) || '#FFF9ED';
-      regionPath(ctx, rg);
-      ctx.fill('evenodd');
-    }
-    if (rg.tier === 0) {
-      ctx.globalAlpha = 0.5;
-      ctx.fillStyle = hatchPattern(ctx);
       regionPath(ctx, rg);
       ctx.fill('evenodd');
     }
@@ -664,9 +662,10 @@ function drawRegionMarkers() {
     el.className = 'dong' + (rg.open ? ' open' : '') + (rg.here && !rg.open ? ' here' : '');
     el.setAttribute('aria-label', rg.open ? rg.name + ' ' + (rg.label || '') : rg.name + ' 잠김');
     if (!rg.open) {
-      const lk = document.createElement('div');
+      const lk = document.createElement('img');
       lk.className = 'lk';
-      lk.textContent = '🔒';
+      lk.src = 'lock/' + (rg.here ? 'lock-here' : 'lock') + '.webp';
+      lk.alt = '';
       el.appendChild(lk);
     }
     const nm = document.createElement('div');
@@ -689,6 +688,9 @@ function zoomClass() {
 
 // 획득한 랜드마크. items = [{id, name, art, lng, lat}] — art = lm/<art>.svg (입체 그림)
 let landmarkMarkers = [];
+// 그림이 아직 없는 랜드마크는 물음표 그림으로
+function lmFallback() { this.onerror = null; this.src = 'lm/unknown.webp'; }
+
 function drawLandmarks() {
   landmarkMarkers.forEach((m) => m.remove());
   landmarkMarkers = last.landmarks.map((it) => {
@@ -696,7 +698,7 @@ function drawLandmarks() {
     el.type = 'button';
     el.className = 'lm';
     el.setAttribute('aria-label', it.name);
-    const im = document.createElement('img'); im.src = 'lm/' + (it.art || 'unknown') + '.svg'; im.alt = '';
+    const im = document.createElement('img'); im.src = 'lm/' + (it.art || 'unknown') + '.webp'; im.alt = ''; im.onerror = lmFallback;
     const tx = document.createElement('div'); tx.className = 'tag'; tx.textContent = it.name;
     el.appendChild(im); el.appendChild(tx);
     el.addEventListener('click', (e) => { e.stopPropagation(); post({ type: 'tap', kind: 'landmark', id: it.id }); });
@@ -746,7 +748,7 @@ function applyAlbum() {
   album.landmarks.forEach((l) => {
     const el = document.createElement('button');
     el.type = 'button'; el.className = 'ab lm';
-    const im = document.createElement('img'); im.src = 'lm/' + (l.art || 'unknown') + '.svg'; im.alt = '';
+    const im = document.createElement('img'); im.src = 'lm/' + (l.art || 'unknown') + '.webp'; im.alt = ''; im.onerror = lmFallback;
     const tx = document.createElement('div'); tx.className = 'tag'; tx.textContent = l.name;
     el.appendChild(im); el.appendChild(tx);
     el.addEventListener('click', (e) => { e.stopPropagation(); post({ type: 'tap', kind: 'landmark', id: l.id }); });
@@ -820,7 +822,18 @@ function applyTracks() {
     return new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -6] }).setLngLat(t.coords[t.coords.length - 1]).addTo(map);
   });
 }
-function applyMe() { map.getSource('me').setData(last.me ? { type: 'Feature', geometry: { type: 'Point', coordinates: last.me } } : EMPTY); }
+// 내 위치: 지도 그림 안(GL 층)에 그리면 그 위 안개·흐림 막에 같이 흐려진다 → 막 위에 뜨는 표시(Marker)로 그린다
+let meMarker = null;
+function applyMe() {
+  if (!last.me) { if (meMarker) { meMarker.remove(); meMarker = null; } return; }
+  if (!meMarker) {
+    const el = document.createElement('div');
+    el.className = 'me-dot';
+    el.innerHTML = '<span class="halo"></span><span class="dot"></span>';
+    el.style.setProperty('--me', (theme && theme.route && theme.route.me) || ROUTE.me);
+    meMarker = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(last.me).addTo(map);
+  } else meMarker.setLngLat(last.me);
+}
 
 function drawSpots() {
   spotMarkers.forEach((m) => m.remove());
@@ -1097,7 +1110,7 @@ async function makeMap(id) {
   if (map) {
     const c = map.getCenter(); center = [c.lng, c.lat]; zoom = map.getZoom();
     if (kit) kit.dispose();
-    kit = null; spotMarkers = []; decoMarkers = []; pickMarker = null; regionMarkers = []; landmarkMarkers = []; cityMarkers = []; albumMarks = [];
+    kit = null; spotMarkers = []; decoMarkers = []; pickMarker = null; meMarker = null; regionMarkers = []; landmarkMarkers = []; cityMarkers = []; albumMarks = [];
     map.remove(); map = null; fogCanvas = null; fogCtx = null;
   }
   theme = t;
@@ -1135,8 +1148,6 @@ async function makeMap(id) {
     m.addLayer({ id: 'route-casing', type: 'line', source: 'path', layout: round, paint: { 'line-color': R.casing, 'line-width': 9 } });
     // 지도 스타일에 오솔길 층 'path'가 있어서 내 경로 층은 route라고 부른다 (같은 이름이면 경로가 안 그려짐)
     m.addLayer({ id: 'route', type: 'line', source: 'path', layout: round, paint: { 'line-color': R.line, 'line-width': 5 } });
-    m.addLayer({ id: 'me-halo', type: 'circle', source: 'me', paint: { 'circle-radius': 18, 'circle-color': R.me, 'circle-opacity': 0.2 } });
-    m.addLayer({ id: 'me', type: 'circle', source: 'me', paint: { 'circle-radius': 8, 'circle-color': R.me, 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 3 } });
     kit = overlayKit();
     if (t.decorate) { try { t.decorate(kit); } catch (e) {} }
     applyPath(); applyOld(); applyTracks(); applyMe(); drawSpots(); drawDecos(); drawRegionMarkers(); drawLandmarks(); applyCities(); applyAlbum();

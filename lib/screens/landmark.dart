@@ -1,8 +1,12 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart' show ImageSource;
 
 import '../data/dongs.dart';
 import '../data/geo.dart';
+import '../data/heading.dart';
 import '../data/progress.dart';
 import '../data/store.dart';
 import '../theme.dart';
@@ -40,6 +44,21 @@ class _LandmarkScreenState extends State<LandmarkScreen> {
       setState(() => _busy = false);
       toast(context, '${l.name}에서 ${formatDistance(d)} 떨어져 있어요. ${formatDistance(l.radiusM)} 안으로 가서 찍어 주세요');
       return;
+    }
+    // 폰이 랜드마크 쪽을 향하는지 확인 (아주 가까우면 방향이 흔들려서 건너뜀)
+    if (d > 25) {
+      final aimed = await showModalBottomSheet<bool>(
+        context: context,
+        isDismissible: true,
+        backgroundColor: C.white,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(R.sheet))),
+        builder: (_) => _AimSheet(landmark: l, from: s.lastPos!),
+      );
+      if (!mounted) return;
+      if (aimed != true) {
+        setState(() => _busy = false);
+        return;
+      }
     }
     String? photo;
     try {
@@ -272,6 +291,112 @@ class _LandmarkBookScreenState extends State<LandmarkBookScreen> {
           ],
         ),
       ]),
+    );
+  }
+}
+
+/// 찍기 전 조준: 폰(카메라)이 랜드마크 쪽을 향하는지 나침반으로 확인. ±35° 안에 0.6초 머물면 찍기 버튼이 켜진다
+class _AimSheet extends StatefulWidget {
+  const _AimSheet({required this.landmark, required this.from});
+  final Landmark landmark;
+  final LatLng from;
+
+  @override
+  State<_AimSheet> createState() => _AimSheetState();
+}
+
+class _AimSheetState extends State<_AimSheet> {
+  static const tolerance = 35.0;
+  StreamSubscription<double>? _sub;
+  double? _heading;
+  DateTime? _alignedSince;
+  bool _noSensor = false;
+  Timer? _wait;
+
+  late final double _bearing = bearingTo(widget.from, widget.landmark.pos);
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = Heading.stream().listen((h) {
+      if (!mounted) return;
+      final ok = angleDiff(_bearing, h).abs() <= tolerance;
+      setState(() {
+        _heading = h;
+        if (ok) {
+          _alignedSince ??= DateTime.now();
+        } else {
+          _alignedSince = null;
+        }
+      });
+    });
+    // 3초 안에 방향을 못 읽으면 (나침반 없는 폰) 방향 확인 없이 찍게 한다
+    _wait = Timer(const Duration(seconds: 3), () {
+      if (mounted && _heading == null) setState(() => _noSensor = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final h = _heading;
+    final diff = h == null ? null : angleDiff(_bearing, h);
+    final aligned = _alignedSince != null && DateTime.now().difference(_alignedSince!) > const Duration(milliseconds: 600);
+    final ready = aligned || _noSensor;
+    final l = widget.landmark;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('${l.name} 쪽으로 폰을 들어 주세요', textAlign: TextAlign.center, style: jua(22)),
+          const SizedBox(height: 6),
+          Text('카메라가 랜드마크를 향하면 찍기 버튼이 켜져요', style: TextStyle(fontSize: 13, color: C.muted)),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: 150,
+            height: 150,
+            child: Stack(alignment: Alignment.center, children: [
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: ready ? C.mint : C.sand,
+                  border: Border.all(color: ready ? C.leaf : C.line, width: 3),
+                ),
+              ),
+              // 화살표: 랜드마크가 있는 쪽 (위 = 지금 카메라 방향)
+              if (diff != null)
+                Transform.rotate(
+                  angle: diff * math.pi / 180,
+                  child: Icon(Icons.navigation_rounded, size: 84, color: ready ? C.forest : C.orange),
+                )
+              else
+                Icon(_noSensor ? Icons.explore_off_outlined : Icons.explore_outlined, size: 64, color: C.muted),
+              Positioned(bottom: 10, child: Image.asset(l.image, width: 40, height: 40)),
+            ]),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            _noSensor
+                ? '이 폰은 방향을 읽을 수 없어서 방향 확인 없이 찍어요'
+                : diff == null
+                    ? '방향을 읽는 중…'
+                    : ready
+                        ? '좋아요! 지금 방향으로 찍어 주세요'
+                        : (diff > 0 ? '오른쪽으로 ${diff.round()}° 돌아 주세요' : '왼쪽으로 ${(-diff).round()}° 돌아 주세요'),
+            style: TextStyle(fontWeight: FontWeight.w700, color: ready ? C.forest : C.orangeText),
+          ),
+          const SizedBox(height: 16),
+          PrimaryButton(ready ? '이 방향으로 찍기' : '랜드마크 쪽을 향해 주세요', icon: Icons.photo_camera, color: C.orange,
+              onPressed: ready ? () => Navigator.pop(context, true) : null),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text('그만두기', style: TextStyle(color: C.muted))),
+        ]),
+      ),
     );
   }
 }
