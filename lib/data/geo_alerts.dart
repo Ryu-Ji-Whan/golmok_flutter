@@ -22,6 +22,14 @@ class GeoAlerts {
   /// 끄기·다시 깔기가 겹칠 때 예전 작업이 구역을 되살리지 않게 하는 번호
   static int _gen = 0;
 
+  /// 구역 깔기·지우기를 한 줄로 세워 차례대로 (예전 깔기가 새로 깐 구역을 뒤늦게 지우지 않게)
+  static Future<void> _queue = Future.value();
+  static Future<void> _serial(Future<void> Function() job) {
+    final next = _queue.then((_) => job()).catchError((_) {});
+    _queue = next;
+    return next;
+  }
+
   static Future<void> load(AppDb db) async => enabled = await db.kv('geo_alerts') == '1';
 
   /// 켜기: 위치 "항상 허용"을 받아야 켜진다. 켜졌으면 true
@@ -42,10 +50,10 @@ class GeoAlerts {
     enabled = false;
     _gen++;
     await db.setKv('geo_alerts', '0');
-    try {
+    await _serial(() async {
       await ng.NativeGeofenceManager.instance.initialize();
       await ng.NativeGeofenceManager.instance.removeAllGeofences();
-    } catch (_) {}
+    });
   }
 
   /// 지금 상태로 구역을 다시 깐다 (앱을 내릴 때)
@@ -53,6 +61,11 @@ class GeoAlerts {
     if (!enabled) return;
     final gen = ++_gen;
     bool stale() => !enabled || gen != _gen; // 그 사이에 껐거나 새로 깔기 시작함
+    await _serial(() => _lay(s, stale));
+  }
+
+  static Future<void> _lay(AppStore s, bool Function() stale) async {
+    if (stale()) return; // 줄을 서 있는 동안 더 새 요청이 들어왔으면 그쪽이 깐다
     try {
       if (await Geolocator.checkPermission() != LocationPermission.always) return;
       final p = s.lastPos ?? s.home;

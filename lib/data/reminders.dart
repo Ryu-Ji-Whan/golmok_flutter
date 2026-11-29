@@ -53,10 +53,31 @@ class Reminders {
     }
   }
 
-  /// 바로 알림 하나 (지오펜스 등). 띄웠으면 true
-  static Future<bool> showNow(String title, String body) async {
+  /// 지금 알림을 실제로 보여 줄 수 있는지 (설정에서 앱 알림이나 이 채널을 꺼 두면 show가 성공처럼 끝나도 안 보임)
+  static Future<bool> canNotify() async {
     await init();
     if (!_ready) return false;
+    try {
+      final android = _p.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      if (android != null) {
+        if (await android.areNotificationsEnabled() == false) return false;
+        final chans = await android.getNotificationChannels() ?? const [];
+        for (final c in chans) {
+          if (c.id == _channel.channelId && c.importance == Importance.none) return false;
+        }
+        return true;
+      }
+      final ios = _p.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+      if (ios != null) return (await ios.checkPermissions())?.isEnabled ?? false;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// 바로 알림 하나 (지오펜스 등). 실제로 보여 줄 수 있어서 띄웠으면 true
+  static Future<bool> showNow(String title, String body) async {
+    if (!await canNotify()) return false;
     try {
       await _p.show(
         id: DateTime.now().millisecondsSinceEpoch % 100000 + 1000,
