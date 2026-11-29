@@ -41,6 +41,8 @@ const _fixedPacks = [
   Pack('snack', '골목 간식', '스티커 6종', PackKind.free, ['snack_bungeo', 'snack_tteok', 'snack_hotteok', 'snack_icecream', 'snack_coffee', 'snack_goguma'], isNew: true),
   Pack('weather', '오늘 날씨', '스티커 6종', PackKind.free, ['wx_sun', 'wx_cloud', 'wx_rain', 'wx_snowman', 'wx_rainbow', 'wx_moon'], isNew: true),
   Pack('friends', '동네 친구들', '스티커 6종', PackKind.free, ['ani_shiba', 'ani_loaf', 'ani_duck', 'ani_squirrel', 'ani_hedgehog', 'ani_pigeon'], isNew: true),
+  Pack('shops', '골목 가게', '스티커 8종 · 새 그림', PackKind.free, ['shop_bakery', 'shop_flower', 'shop_laundry', 'shop_stationery', 'shop_bookstore', 'shop_cafe', 'shop_market', 'shop_bunsik'], isNew: true),
+  Pack('moments', '동네 순간', '스티커 8종 · 새 그림', PackKind.free, ['moment_sunset', 'moment_rainwindow', 'moment_cherry', 'moment_snowalley', 'moment_catnap', 'moment_bicycle', 'moment_playground', 'moment_bench'], isNew: true),
   Pack('legend', '토박이 한정', '아무 동네나 "토박이"가 되면 열려요', PackKind.legend, ['b11', 'b12'], howToGet: '아무 동네나 토박이 되기'),
 ];
 

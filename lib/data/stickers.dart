@@ -1,6 +1,6 @@
 // 스티커 목록 (Expo 앱 src/lib/stickers.ts 에서 옮김)
 
-enum StickerCategory { cat, sparrow, thing, place, say, snack, weather, animal }
+enum StickerCategory { cat, sparrow, thing, place, say, snack, weather, animal, shop, moment }
 
 const categoryLabel = {
   StickerCategory.cat: '고양이',
@@ -11,6 +11,8 @@ const categoryLabel = {
   StickerCategory.snack: '간식',
   StickerCategory.weather: '날씨',
   StickerCategory.animal: '동네 친구',
+  StickerCategory.shop: '골목 가게',
+  StickerCategory.moment: '동네 순간',
 };
 
 class Sticker {
@@ -102,6 +104,23 @@ const stickers = <String, Sticker>{
   'say_photo': Sticker('say_photo', '인생샷', StickerCategory.say),
   'say_secret': Sticker('say_secret', '쉿 비밀장소', StickerCategory.say),
   'say_sparkle': Sticker('say_sparkle', '반짝반짝', StickerCategory.say),
+  // 2026-11-29 Codex(GPT-6.2-Astra)가 그린 스티커 16종 (원본 ~/Downloads/golmok-art-codex/stickers, 1024 투명 PNG → 320 WebP)
+  'shop_bakery': Sticker('shop_bakery', '빵집', StickerCategory.shop),
+  'shop_flower': Sticker('shop_flower', '꽃집', StickerCategory.shop),
+  'shop_laundry': Sticker('shop_laundry', '빨래방', StickerCategory.shop),
+  'shop_stationery': Sticker('shop_stationery', '문구점', StickerCategory.shop),
+  'shop_bookstore': Sticker('shop_bookstore', '동네 책방', StickerCategory.shop),
+  'shop_cafe': Sticker('shop_cafe', '모퉁이 카페', StickerCategory.shop),
+  'shop_market': Sticker('shop_market', '구멍가게', StickerCategory.shop),
+  'shop_bunsik': Sticker('shop_bunsik', '분식집', StickerCategory.shop),
+  'moment_sunset': Sticker('moment_sunset', '지붕 위 노을', StickerCategory.moment),
+  'moment_rainwindow': Sticker('moment_rainwindow', '비 오는 창가', StickerCategory.moment),
+  'moment_cherry': Sticker('moment_cherry', '벚꽃 골목', StickerCategory.moment),
+  'moment_snowalley': Sticker('moment_snowalley', '눈 오는 골목', StickerCategory.moment),
+  'moment_catnap': Sticker('moment_catnap', '담벼락 낮잠', StickerCategory.moment),
+  'moment_bicycle': Sticker('moment_bicycle', '꽃 자전거', StickerCategory.moment),
+  'moment_playground': Sticker('moment_playground', '놀이터', StickerCategory.moment),
+  'moment_bench': Sticker('moment_bench', '나무 아래 벤치', StickerCategory.moment),
 };
 
 Sticker stickerOf(String id) => stickers[id] ?? stickers['a00']!;

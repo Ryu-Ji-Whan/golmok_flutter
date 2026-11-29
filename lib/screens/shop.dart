@@ -85,11 +85,11 @@ class _ShopScreenState extends State<ShopScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('새 스티커 $freeCount종 · 모두 무료', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: C.orangeText)),
-                Text('한마디 묶음', style: jua(24, color: C.ink)),
-                Text('"여기 좋아!" "또 올래" 장소에 딱', style: TextStyle(fontSize: 12, color: C.muted)),
+                Text('골목 가게 · 동네 순간', style: jua(24, color: C.ink)),
+                Text('빵집·책방·분식집, 노을·벚꽃·눈 오는 골목', style: TextStyle(fontSize: 12, color: C.muted)),
               ]),
             ),
-            const StickerImg('say_good', size: 84),
+            const StickerImg('shop_cafe', size: 84),
           ]),
         ),
         const SizedBox(height: 12),
