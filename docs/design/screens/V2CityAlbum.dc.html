@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="v2.css">
+<title>수원 앨범</title>
+<style>
+  .scroll { position: absolute; top: 103px; bottom: 0; left: 0; right: 0; overflow-y: auto; padding: 0 16px 110px; }
+  .day { display: flex; align-items: center; gap: 8px; margin: 18px 4px 8px; }
+  .day i { width: 12px; height: 12px; border-radius: 50%; background: var(--orange); border: 2px solid var(--ink); }
+  .entry { background: #fff; border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 12px; }
+  .strip { display: flex; gap: 3px; height: 150px; overflow-x: auto; }
+  .strip img { flex: none; width: 150px; height: 150px; object-fit: cover; }
+  .strip img:first-child { width: 220px; }
+  .meta { display: flex; gap: 10px; padding: 10px 12px 12px; align-items: flex-start; }
+  .meta .s { width: 44px; height: 44px; filter: drop-shadow(2px 2px 0 #24322C); flex: none; }
+  .gift .meta .s { filter: none; opacity: .55; border: 3px dotted var(--orange); border-radius: 50%; padding: 3px; background: #fff; }
+  .from { display: inline-block; font-size: 11px; font-weight: 800; color: var(--orangeText); border: 1.5px solid var(--ink); border-radius: 8px; padding: 0 6px; margin-left: 4px; }
+</style>
+</head>
+<body>
+<div class="status"><span>9:41</span><i></i></div>
+<div class="appbar"><button class="back" onclick="location.href='V2Cities.dc.html'">‹</button><h1>수원 앨범</h1><button class="act">처음부터 ⇅</button></div>
+<div class="scroll">
+  <div class="card" style="display:flex;justify-content:space-around;text-align:center;padding:12px">
+    <div><div class="jua" style="font-size:22px;color:var(--forest)">3</div><div class="sub">내 스티커</div></div>
+    <div><div class="jua" style="font-size:22px;color:var(--forest)">7장</div><div class="sub">사진</div></div>
+    <div><div class="jua" style="font-size:22px;color:var(--forest)">2곳</div><div class="sub">동네</div></div>
+    <div><div class="jua" style="font-size:22px;color:var(--forest)">1</div><div class="sub">랜드마크</div></div>
+  </div>
+  <div class="day"><i></i><span class="jua" style="font-size:20px">2026.11.20</span></div>
+  <div class="entry"><div class="strip"><img src="../img/theme-pastel.jpg" alt=""><img src="../img/bench.jpg" alt=""></div>
+    <div class="meta"><img class="s" src="../img/b00.webp" alt=""><div class="grow"><b>화성 옆 단골 카페</b><div class="sub">행궁동 · 15:20 · 사진 2</div><div style="font-size:14px;margin-top:4px">비 오는 날 창가 자리가 최고</div></div></div></div>
+  <div class="day"><i></i><span class="jua" style="font-size:20px">2026.11.24</span></div>
+  <div class="entry"><div class="strip"><img src="../img/theme-watercolor.jpg" alt=""><img src="../img/theme-sakura.jpg" alt=""><img src="../img/theme-sketch.jpg" alt=""></div>
+    <div class="meta"><img class="s" src="../img/a18.webp" alt=""><div class="grow"><b>고양이 낮잠 벤치</b><div class="sub">행궁동 · 11:02 · 사진 3</div></div></div></div>
+  <div class="entry gift"><div class="strip"><img src="../img/bench.jpg" alt=""></div>
+    <div class="meta"><img class="s" src="../img/a13.webp" alt=""><div class="grow"><b>행궁동 골목 끝 작은 카페</b><span class="from">From. 테스트계정</span><div class="sub">친구가 추천한 곳 · 아직 안 가 봄</div></div></div></div>
+  <div class="day"><i></i><span class="jua" style="font-size:20px">2026.11.29</span></div>
+  <div class="entry"><div class="strip"><img src="../img/theme-night.jpg" alt=""></div>
+    <div class="meta"><img class="s" src="../img/b04.webp" alt=""><div class="grow"><b>매교동 정자</b><div class="sub">매교동 · 19:45 · 사진 1</div></div></div></div>
+</div>
+<div class="bottom" style="z-index:5"><button class="btn" onclick="location.href='V2PhotoPlay.dc.html'">▶ 사진 이어 보기 (7장)</button></div>
+</body>
+</html>

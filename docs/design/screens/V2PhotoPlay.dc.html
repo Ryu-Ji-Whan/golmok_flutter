@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="v2.css">
+<title>사진 이어 보기</title>
+<style>
+  body { background: #111; }
+  .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .ph img { width: 100%; max-height: 560px; object-fit: cover; transition: opacity .25s; }
+  .bars { position: absolute; left: 12px; right: 12px; top: 54px; display: flex; gap: 3px; z-index: 3; }
+  .bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); }
+  .bars i.on { background: #fff; }
+  .top { position: absolute; left: 12px; right: 12px; top: 66px; display: flex; align-items: center; justify-content: space-between; color: #fff; z-index: 3; font-weight: 700; }
+  .top button { border: 0; background: rgba(255,255,255,.15); color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; }
+  .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 18px 40px; background: linear-gradient(transparent, rgba(0,0,0,.75)); color: #fff; z-index: 3; }
+  .cap .row { gap: 10px; }
+  .cap img.s { width: 52px; height: 52px; }
+  .cap img.s.gift { opacity: .6; border: 3px dotted #F39A45; border-radius: 50%; padding: 3px; background: rgba(255,255,255,.3); }
+  .next { display: inline-block; margin-bottom: 10px; padding: 4px 10px; border-radius: 999px; background: #F39A45; color: #24322C; font-size: 12px; font-weight: 800; }
+  .tap { position: absolute; top: 110px; bottom: 160px; width: 50%; z-index: 2; }
+  .from { font-size: 11px; font-weight: 800; color: #FFE19A; }
+</style>
+</head>
+<body>
+<div class="status" style="color:#fff;position:relative;z-index:3"><span>9:41</span><i style="border-color:#fff"></i></div>
+<div class="bars" id="bars"></div>
+<div class="top"><span>수원 · <span id="pos">1/7</span></span><span><button id="pp" onclick="toggle()" aria-label="자동 넘기기">▶</button> <button onclick="location.href='V2CityAlbum.dc.html'" aria-label="닫기">✕</button></span></div>
+<div class="ph"><img id="img" src="" alt="기록 사진"></div>
+<div class="tap" style="left:0" onclick="go(-1)"></div><div class="tap" style="right:0" onclick="go(1)"></div>
+<div class="cap"><div id="next"></div><div class="row"><img class="s" id="stk" src="" alt=""><div class="grow"><div class="jua" style="font-size:22px" id="tt"></div><div style="font-size:12px;opacity:.85" id="sub"></div></div></div></div>
+<script>
+  const P = [
+    ['theme-pastel', 'b00', '화성 옆 단골 카페', '2026.11.20 · 행궁동', 0],
+    ['bench', 'b00', '화성 옆 단골 카페', '2026.11.20 · 행궁동', 0],
+    ['theme-watercolor', 'a18', '고양이 낮잠 벤치', '2026.11.24 · 행궁동', 0],
+    ['theme-sakura', 'a18', '고양이 낮잠 벤치', '2026.11.24 · 행궁동', 0],
+    ['theme-sketch', 'a18', '고양이 낮잠 벤치', '2026.11.24 · 행궁동', 0],
+    ['bench', 'a13', '행궁동 골목 끝 작은 카페', '친구 추천 · 행궁동', 1],
+    ['theme-night', 'b04', '매교동 정자', '2026.11.29 · 매교동', 0],
+  ];
+  let i = 0, timer = null;
+  document.getElementById('bars').innerHTML = P.map(() => '<i></i>').join('');
+  function show() {
+    const [ph, st, t, sub, gift] = P[i];
+    document.getElementById('img').src = '../img/' + ph + '.jpg';
+    const s = document.getElementById('stk'); s.src = '../img/' + st + '.webp'; s.className = 's' + (gift ? ' gift' : '');
+    document.getElementById('tt').textContent = t;
+    document.getElementById('sub').innerHTML = sub + (gift ? ' · <span class="from">From. 테스트계정</span>' : '');
+    document.getElementById('pos').textContent = (i + 1) + '/' + P.length;
+    document.querySelectorAll('#bars i').forEach((b, k) => b.classList.toggle('on', k <= i));
+    const changed = i > 0 && P[i - 1][2] !== t;
+    document.getElementById('next').innerHTML = changed ? '<span class="next">📍 다음 장소</span>' : '';
+  }
+  function go(d) { i = Math.max(0, Math.min(P.length - 1, i + d)); show(); }
+  function toggle() {
+    const b = document.getElementById('pp');
+    if (timer) { clearInterval(timer); timer = null; b.textContent = '▶'; return; }
+    b.textContent = '❚❚'; timer = setInterval(() => { if (i >= P.length - 1) return toggle(); go(1); }, 3000);
+  }
+  show();
+</script>
+</body>
+</html>
