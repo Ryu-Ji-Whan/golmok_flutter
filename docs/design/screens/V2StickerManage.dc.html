@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="v2.css">
+<title>스티커 묶음 관리</title>
+<style>
+  .list { padding: 0 16px; }
+  .it { display: flex; align-items: center; gap: 12px; height: 60px; background: #fff; border-bottom: 1px solid var(--lineSoft); touch-action: none; user-select: none; }
+  .it.drag { box-shadow: var(--shadow); border-radius: 14px; position: relative; z-index: 2; background: var(--mint); }
+  .ck { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 800; flex: none; }
+  .ck.on { background: var(--forest); border-color: var(--forest); }
+  .it img { width: 38px; height: 38px; object-fit: contain; }
+  .it .em { width: 38px; text-align: center; font-size: 22px; }
+  .hd { margin-left: auto; font-size: 20px; color: var(--muted); padding: 10px; cursor: grab; }
+</style>
+</head>
+<body>
+<div class="status"><span>9:41</span><i></i></div>
+<div class="appbar"><button class="back" onclick="location.href='V2Stickers.dc.html'">✕</button><h1 style="text-align:center">스티커 묶음 관리</h1><button class="act" onclick="location.href='V2Stickers.dc.html'">완료</button></div>
+<p class="sub" style="padding:0 20px 8px">체크를 끄면 보관함 아이콘 줄에서 숨겨요. ≡를 잡고 끌면 순서가 바뀌어요</p>
+<div class="list" id="list"></div>
+<script src="stickerbox.js"></script>
+<script>
+  let order = PACKS.filter((p) => p.id !== 'recent');
+  const off = new Set(['reward']);
+  const list = document.getElementById('list');
+  function draw() {
+    list.innerHTML = order.map((p, k) => '<div class="it" data-k="' + k + '"><span class="ck' + (off.has(p.id) ? '' : ' on') + '" data-id="' + p.id + '">✓</span>' +
+      (p.icon ? '<span class="em">' + p.icon + '</span>' : '<img src="../img/' + p.items[0] + '.webp" alt="">') +
+      '<div><b style="font-size:15px">' + p.name + '</b><div class="sub">' + p.items.length + '개</div></div><span class="hd" aria-label="순서 바꾸기">≡</span></div>').join('');
+    list.querySelectorAll('.ck').forEach((c) => c.onclick = () => { const id = c.dataset.id; off.has(id) ? off.delete(id) : off.add(id); draw(); });
+    list.querySelectorAll('.hd').forEach((h) => h.onpointerdown = (e) => startDrag(e, +h.parentNode.dataset.k));
+  }
+  function startDrag(e, k) {
+    const row = list.children[k]; row.classList.add('drag');
+    const y0 = e.clientY; let cur = k;
+    const move = (ev) => {
+      const dy = ev.clientY - y0; row.style.transform = 'translateY(' + dy + 'px)';
+      cur = Math.max(0, Math.min(order.length - 1, k + Math.round(dy / 60)));
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+      const [p] = order.splice(k, 1); order.splice(cur, 0, p); draw();
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  }
+  draw();
+</script>
+</body>
+</html>

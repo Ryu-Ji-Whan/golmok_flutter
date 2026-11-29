@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="v2.css">
+<title>스티커 상점</title>
+<style>
+  .scroll { position: absolute; top: 103px; bottom: 0; left: 0; right: 0; overflow-y: auto; padding: 0 16px 30px; }
+  .ban { border-radius: 22px; padding: 18px; background: linear-gradient(120deg, #FDE7D3, #FFE19A); display: flex; align-items: center; gap: 10px; }
+  .ban img { width: 84px; height: 84px; }
+  .tabs { display: flex; gap: 6px; margin: 14px 0 6px; }
+  .tabs button { height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--line); background: #fff; font-weight: 700; font-size: 13px; color: var(--muted); }
+  .tabs button.on { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .pack { display: flex; gap: 12px; align-items: center; background: #fff; border-radius: 18px; box-shadow: var(--shadow); padding: 12px; margin-top: 10px; }
+  .pv { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 76px; height: 76px; background: var(--cream); border-radius: 14px; padding: 4px; flex: none; }
+  .pv img { width: 100%; height: 100%; object-fit: contain; }
+  .price { flex: none; height: 34px; padding: 0 12px; border-radius: 17px; border: 0; background: var(--orange); color: #fff; font-weight: 800; font-size: 13px; }
+  .price.own { background: var(--sand); color: var(--muted); }
+  .price.earn { background: var(--mint); color: var(--forest); }
+  .badge { font-size: 10px; font-weight: 800; color: #fff; background: #E4572E; border-radius: 6px; padding: 1px 5px; margin-left: 4px; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; border-radius: 24px 24px 0 0; padding: 18px 16px 28px; box-shadow: 0 -8px 30px rgba(0,0,0,.18); transform: translateY(110%); transition: transform .3s; }
+  .sheet.on { transform: none; }
+  .dim { position: absolute; inset: 0; background: rgba(36,50,44,.45); z-index: 19; display: none; }
+  .dim.on { display: block; }
+  .sheet .g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0 16px; }
+  .sheet .g img { width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--cream); border-radius: 12px; padding: 6px; }
+</style>
+</head>
+<body>
+<div class="status"><span>9:41</span><i></i></div>
+<div class="appbar"><button class="back" onclick="location.href='V2Stickers.dc.html'">‹</button><h1>스티커 상점</h1><button class="act">내 구매</button></div>
+<div class="scroll">
+  <div class="ban"><div class="grow"><div class="sub" style="color:var(--orangeText);font-weight:700">이번 주 새 팩</div><div class="jua" style="font-size:24px">겨울 골목 팩</div><div class="sub">눈 오는 골목 스티커 8종</div></div><img src="../img/a12.webp" alt=""></div>
+  <div class="tabs"><button class="on">전체</button><button>인기</button><button>새로 나옴</button><button>칭호로 얻기</button></div>
+  <div class="pack" onclick="openPack('겨울 골목 팩',['a12','b05','b06','b07','b09','b10','a14','a11'],'1,200원')"><div class="pv"><img src="../img/a12.webp" alt=""><img src="../img/b05.webp" alt=""><img src="../img/b06.webp" alt=""><img src="../img/b07.webp" alt=""></div>
+    <div class="grow"><b>겨울 골목 팩</b><span class="badge">NEW</span><div class="sub">스티커 8종</div></div><button class="price">1,200원</button></div>
+  <div class="pack" onclick="openPack('참새 친구 팩',['a05','a06','a07','a08','a09','a10'],'1,200원')"><div class="pv"><img src="../img/a05.webp" alt=""><img src="../img/a06.webp" alt=""><img src="../img/a07.webp" alt=""><img src="../img/a08.webp" alt=""></div>
+    <div class="grow"><b>참새 친구 팩</b><div class="sub">스티커 6종 · 3종 가지고 있음</div></div><button class="price">1,200원</button></div>
+  <div class="pack"><div class="pv"><img src="../img/a03.webp" alt=""><img src="../img/c02.webp" alt=""><img src="../img/c03.webp" alt=""><img src="../img/c05.webp" alt=""></div>
+    <div class="grow"><b>골목 고양이 팩</b><div class="sub">스티커 4종</div></div><button class="price own">가지고 있음</button></div>
+  <div class="pack"><div class="pv"><img src="../img/b11.webp" alt=""><img src="../img/b12.webp" alt=""></div>
+    <div class="grow"><b>토박이 한정 팩</b><div class="sub">아무 동네나 "토박이"가 되면 무료</div></div><button class="price earn">칭호로 얻기</button></div>
+  <p class="sub" style="margin-top:14px">결제는 아직 연결 전이에요(시안). 칭호로 얻는 스티커는 상점에서도 조건을 보여 줘요</p>
+</div>
+<div class="dim" id="dim" onclick="closePack()"></div>
+<div class="sheet" id="sheet"><div class="jua" style="font-size:22px" id="pn"></div><div class="g" id="pg"></div><button class="btn orange" id="pb"></button></div>
+<script>
+  function openPack(n, items, price) {
+    document.getElementById('pn').textContent = n;
+    document.getElementById('pg').innerHTML = items.map((i) => '<img src="../img/' + i + '.webp" alt="">').join('');
+    document.getElementById('pb').textContent = price + ' 구매하기';
+    document.getElementById('sheet').classList.add('on'); document.getElementById('dim').classList.add('on');
+  }
+  function closePack() { document.getElementById('sheet').classList.remove('on'); document.getElementById('dim').classList.remove('on'); }
+</script>
+</body>
+</html>

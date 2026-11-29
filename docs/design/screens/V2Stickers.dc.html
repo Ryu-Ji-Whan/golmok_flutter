@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="v2.css">
+<title>프로필 · 스티커 보관함</title>
+<style>
+  .top { padding: 4px 16px 0; }
+  .panel { position: absolute; left: 0; right: 0; bottom: 0; top: 306px; background: #fff; border-radius: 24px 24px 0 0; box-shadow: 0 -6px 20px rgba(36,50,44,.1); overflow-y: auto; }
+  .panel h2 { font-size: 17px; padding: 16px 16px 6px; display: flex; justify-content: space-between; align-items: center; }
+  .panel h2 small { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .callout2 { position: absolute; z-index: 9; background: #24322C; color: #fff; font-size: 11px; line-height: 1.4; padding: 6px 8px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="status"><span>9:41</span><i></i></div>
+<div class="appbar"><button class="back" onclick="location.href='V2Map.dc.html'">‹</button><h1>프로필</h1></div>
+<div class="top">
+  <div class="card row"><div class="av" style="width:60px;height:60px"><img src="../img/c13.webp" alt=""></div><div class="grow"><div class="jua" style="font-size:24px">대장님</div><div class="sub">대표 칭호 · 행궁동 여행자</div></div></div>
+  <div class="card" style="margin-top:10px;display:flex;justify-content:space-around;text-align:center;padding:10px">
+    <div><div class="jua" style="font-size:20px;color:var(--forest)">2곳</div><div class="sub">해금한 동네</div></div>
+    <div><div class="jua" style="font-size:20px;color:var(--forest)">20개</div><div class="sub">붙인 스티커</div></div>
+    <div><div class="jua" style="font-size:20px;color:var(--forest)">2</div><div class="sub">랜드마크</div></div>
+  </div>
+</div>
+<div class="panel">
+  <h2>내 스티커 보관함 <small>모은 스티커 32 / 52</small></h2>
+  <div id="box"></div>
+  <p class="sub" style="padding:0 16px 20px">위 아이콘 줄은 옆으로 밀려요. 맨 오른쪽 🏪 상점은 고정. ⚙️으로 묶음 순서·숨기기. 잠긴 스티커는 열리는 조건이 적혀 있어요</p>
+</div>
+<script src="stickerbox.js"></script>
+<script>mountStickerBox(document.getElementById('box'), { start: 'sparrow' });</script>
+</body>
+</html>

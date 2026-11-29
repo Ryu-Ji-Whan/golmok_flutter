@@ -114,10 +114,11 @@
       <li><b>추억 앨범</b>: 전국 지도를 크게, 8권역(서울·경기·강원·충청·전라·경북·경남·제주)으로 큼직하게. 시별 스티커 거품 + <b>획득한 랜드마크만</b> 서 있음</li>
       <li><b>랜드마크 도감</b>: 랜드마크가 계속 늘어나니 목록은 따로. 획득/미획득(회색·물음표), 권역 필터, 가까운 미션, 거리</li>
       <li><b>지도 선명도</b>: <b>지금 앱 방식으로 결정</b>(11-29) — 해금하면 45% 걷히고 점수 30점까지 조금씩 더 맑아짐</li>
+      <li><b>스티커 보관함</b>(프로필): 카카오톡 이모티콘 창처럼 위에 묶음 아이콘 줄(옆으로 밀림) + <b>맨 오른쪽 🏪 상점 고정</b>, ⚙️ 묶음 관리(숨기기·순서 끌기), 잠긴 스티커는 열리는 조건 표시</li>
       <li><b>시별 앨범</b>: 추억 앨범 왼쪽 위 "📔 추억 앨범 ›"을 누르면 시별 앨범 → 시를 누르면 시간 순 앨범 → "▶ 사진 이어 보기"로 그 시의 사진을 장소가 바뀌어도 계속 넘겨 봄(자동 넘기기 3초)</li>
     </ul>
     <p class="hint">옆으로 밀어서 더 보기 →</p>
-    <div class="row" data-screens="V2Map:2-1 동네 지도 (가까이)|V2MapFar:2-2 동네 지도 (멀리 · 랜드마크 숨김)|V2FriendSticker:2-3 친구가 보낸 스티커|V2MySticker:2-4 내 스티커 (비교)|V2Clarity:2-5 칭호별 지도 선명도|V2Album:2-6 추억 앨범|V2Cities:2-7 시별 앨범|V2CityAlbum:2-8 수원 앨범|V2PhotoPlay:2-9 사진 이어 보기|V2Landmarks:2-10 랜드마크 도감"></div>
+    <div class="row" data-screens="V2Map:2-1 동네 지도 (가까이)|V2MapFar:2-2 동네 지도 (멀리 · 랜드마크 숨김)|V2FriendSticker:2-3 친구가 보낸 스티커|V2MySticker:2-4 내 스티커 (비교)|V2Clarity:2-5 칭호별 지도 선명도|V2Album:2-6 추억 앨범|V2Cities:2-7 시별 앨범|V2CityAlbum:2-8 수원 앨범|V2PhotoPlay:2-9 사진 이어 보기|V2Landmarks:2-10 랜드마크 도감|V2Stickers:2-11 프로필 · 스티커 보관함|V2StickerManage:2-12 스티커 묶음 관리|V2Shop:2-13 스티커 상점"></div>
   </section>
   <section id="system" aria-labelledby="h-system">
     <h2 id="h-system">디자인 시스템</h2>
@@ -267,7 +268,7 @@
   }
   document.getElementById('fog').addEventListener('change', (e) => mapWin().setFog && mapWin().setFog(e.target.checked));
 
-  const SCREENS_VERSION = '7-v2-proto4';
+  const SCREENS_VERSION = '8-v2-proto5';
 
   // 화면 카드 만들기 (보일 때 불러온다)
   for (const row of document.querySelectorAll('.row')) {
