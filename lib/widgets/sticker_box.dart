@@ -126,7 +126,7 @@ class _StickerBoxState extends State<StickerBox> {
     if (!mine) {
       final how = switch (pack?.kind) {
         PackKind.free => '상점에서 받기',
-        PackKind.legend => '토박이 되면',
+        PackKind.legend => '골목대장 되면',
         _ => '칭호 오르면',
       };
       return InkWell(

@@ -30,7 +30,7 @@
   <div class="seg"><button id="bP" class="on" onclick="setMode('proposal')">단계마다 확 (채택)</button><button id="bN" onclick="setMode('now')">예전 방식</button></div>
   <div class="box"><div class="v2map" id="map"></div></div>
   <div class="row" style="margin-top:12px;justify-content:space-between">
-    <span class="jua" style="font-size:24px" id="title">행궁동 초보</span>
+    <span class="jua" style="font-size:24px" id="title">행궁동 신입</span>
     <span class="pill" id="pts">0점</span>
   </div>
   <input type="range" min="0" max="34" value="0" id="slider" oninput="setPts(+this.value)" aria-label="행궁동 점수">
@@ -45,7 +45,7 @@
   V2.DONGS.find((d) => d.id === 'maegyo').open = false; // 비교하기 쉽게 행궁동만
   let mode = 'proposal', pts = 0;
   const RULE = {
-    proposal: '<b>채택 (2026-11-29)</b> · 칭호가 오를 때마다 지도가 한 단계씩 또렷해져요.<br>초보: 종이를 덮은 듯 뿌옇게 / 여행자: 반쯤 맑음 / 주민: 거의 맑음 / 토박이: 완전히 선명.<br>점수 = 내가 붙인 스티커 1개 1점 + 들른 날 하루 1점. <b>친구가 보낸 스티커는 0점</b>',
+    proposal: '<b>채택 (2026-11-29)</b> · 칭호가 오를 때마다 지도가 한 단계씩 또렷해져요.<br>신입: 종이를 덮은 듯 뿌옇게 / 순찰대: 반쯤 맑음 / 부대장: 거의 맑음 / 골목대장: 완전히 선명.<br>점수 = 내가 붙인 스티커 1개 1점 + 들른 날 하루 1점. <b>친구가 보낸 스티커는 0점</b>',
     now: '<b>예전 방식</b> · 해금하면 짙은 안개가 45%만 걷히고, 점수(내 스티커 1개 1점 + 들른 날 하루 1점)가 30점이 될 때까지 조금씩 더 걷혀요. 친구가 보낸 스티커는 0점',
   };
   const m = { draw() {

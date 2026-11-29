@@ -227,7 +227,7 @@ class AppStore extends ChangeNotifier {
       final next = unlockQueue.where((id) => !owned.contains(id) && !got.contains(id)).take(tiers[i].reward);
       got.addAll(next);
     }
-    // 아무 동네나 토박이가 되면 토박이 한정 묶음
+    // 아무 동네나 골목대장이 되면 골목대장 한정 묶음
     if (t >= tiers.length - 1) got.addAll(legendStickers.where((id) => !owned.contains(id) && !got.contains(id)));
     if (got.isNotEmpty) await own(got);
     return got;

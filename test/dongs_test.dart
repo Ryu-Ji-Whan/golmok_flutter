@@ -24,9 +24,9 @@ void main() {
   });
 
   test('칭호 단계와 남은 점수', () {
-    expect(DongStat(code: 'x', stickers: 0, days: 1).tier.name, '초보');
+    expect(DongStat(code: 'x', stickers: 0, days: 1).tier.name, '신입');
     final s = DongStat(code: 'x', stickers: 3, days: 2);
-    expect(s.tier.name, '여행자');
+    expect(s.tier.name, '순찰대');
     expect(s.remaining, 10);
     expect(DongStat(code: 'x', stickers: 30, days: 5).next, isNull);
   });

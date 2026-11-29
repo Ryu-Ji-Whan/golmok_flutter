@@ -620,7 +620,7 @@ function drawFog() {
   const b = map.getBounds();
   const vis = regions.filter((rg) => rg.bb[0] <= b.getEast() && rg.bb[2] >= b.getWest() && rg.bb[1] <= b.getNorth() && rg.bb[3] >= b.getSouth());
   // 해금한 동: 안개를 걷고, 칭호 단계마다 확 달라지게 종이색을 덮는다 (2026-11-29 "단계마다 확")
-  //   초보 = 뿌옇게 / 여행자 = 반쯤 / 주민 = 거의 맑음 / 토박이 = 완전히 선명 (빗금은 2026-11-29 사용자 의견으로 뺌)
+  //   신입 = 뿌옇게 / 순찰대 = 반쯤 / 부대장 = 거의 맑음 / 골목대장 = 완전히 선명 (빗금은 2026-11-29 사용자 의견으로 뺌)
   ctx.globalCompositeOperation = 'destination-out';
   ctx.fillStyle = '#000';
   for (const rg of vis) {
@@ -660,7 +660,7 @@ function drawFog() {
   }
   ctx.setLineDash([]);
 }
-// 초보 동네 빗금 무늬
+// (안 씀) 예전 초보 동네 빗금 무늬
 let _hatch = null;
 function hatchPattern(ctx) {
   if (_hatch) return _hatch;
@@ -1032,7 +1032,7 @@ window.setExplored = () => {};
 window.addExplored = () => {};
 /**
  * 동네(행정동)들. items = [{id, name, label, rings, open, tier, clear, here}] — tier = 칭호 단계 0~3 (선명도)
- * open = 해금, clear = 얼마나 맑은지 0~1, here = 지금 서 있는 동, label = 칭호(예: '여행자')
+ * open = 해금, clear = 얼마나 맑은지 0~1, here = 지금 서 있는 동, label = 칭호(예: '순찰대')
  */
 window.setRegions = (items) => {
   regions = (items || []).map((rg) => {
