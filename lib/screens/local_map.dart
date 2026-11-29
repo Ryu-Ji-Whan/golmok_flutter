@@ -176,6 +176,38 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
     } else if (mounted) {
       await showCelebrations(context); // 들른 날이 늘어서 칭호가 올랐을 수도
     }
+    if (mounted) await _askGeoAlerts();
+  }
+
+  /// 랜드마크 근처 알림을 켤지 한 번만 물어본다 (나중에 프로필에서 바꿀 수 있음)
+  Future<void> _askGeoAlerts() async {
+    final s = StoreScope.read(context);
+    if (!await s.shouldAskGeoAlerts() || !mounted) return;
+    await s.markGeoAsked();
+    final yes = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: C.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 18, 22, 12),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('📸', style: TextStyle(fontSize: 40)),
+            const SizedBox(height: 6),
+            Text('랜드마크 근처에 가면 알려 드릴까요?', style: jua(20), textAlign: TextAlign.center),
+            const SizedBox(height: 6),
+            Text('앱이 꺼져 있어도 미션을 깰 수 있는 곳 가까이 가면 알림이 와요.\n위치를 "항상 허용"으로 바꿔 주셔야 해요.',
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: C.muted, height: 1.5)),
+            const SizedBox(height: 16),
+            PrimaryButton('좋아요, 알려 주세요', onPressed: () => Navigator.pop(ctx, true)),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('나중에 (프로필에서 켤 수 있어요)', style: TextStyle(color: C.muted))),
+          ]),
+        ),
+      ),
+    );
+    if (yes != true || !mounted) return;
+    final ok = await s.setGeoAlerts(landmarks: true);
+    if (mounted) toast(context, ok ? '랜드마크 근처에 가면 알려 드릴게요' : '위치 "항상 허용"과 알림 허용이 있어야 켜져요. 프로필에서 다시 켤 수 있어요');
   }
 
   Future<void> _unlock() async {

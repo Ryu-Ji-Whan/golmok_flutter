@@ -150,12 +150,24 @@ class ProfileScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(4, 4, 12, 12),
           child: Column(children: [
             SwitchListTile(
-              value: s.geoAlertsOn,
+              value: s.geoAlertsLandmarks,
               activeTrackColor: C.leaf,
-              title: const Text('그 동네에 가면 알림', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-              subtitle: const Text('앱이 꺼져 있어도 근처 잠긴 동네·랜드마크에 가면 알려 줘요. 위치를 "항상 허용"해야 해요', style: TextStyle(fontSize: 12)),
+              title: const Text('랜드마크 미션 근처에 가면 알림', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              subtitle: const Text('앱이 꺼져 있어도 아직 못 깬 랜드마크 가까이 가면 알려 줘요', style: TextStyle(fontSize: 12)),
               onChanged: (on) async {
-                final ok = await s.setGeoAlerts(on);
+                final ok = await s.setGeoAlerts(landmarks: on);
+                if (!ok && context.mounted) {
+                  toast(context, '위치 "항상 허용"과 알림 허용이 모두 있어야 켜져요. 설정 → 골목대장에서 바꿀 수 있어요');
+                }
+              },
+            ),
+            SwitchListTile(
+              value: s.geoAlertsDongs,
+              activeTrackColor: C.leaf,
+              title: const Text('잠긴 동네 근처에 가면 알림', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              subtitle: const Text('처음 가 보는 동네에 들어서면 자물쇠를 열라고 알려 줘요. 둘 다 위치를 "항상 허용"해야 해요', style: TextStyle(fontSize: 12)),
+              onChanged: (on) async {
+                final ok = await s.setGeoAlerts(dongs: on);
                 if (!ok && context.mounted) {
                   toast(context, '위치 "항상 허용"과 알림 허용이 모두 있어야 켜져요. 설정 → 골목대장에서 바꿀 수 있어요');
                 }

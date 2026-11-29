@@ -574,19 +574,19 @@ class AppStore extends ChangeNotifier {
   }
 
   // ── 그 자리에 가면 알림 (지오펜스) ──
-  bool get geoAlertsOn => GeoAlerts.enabled;
+  bool get geoAlertsLandmarks => GeoAlerts.lm;
+  bool get geoAlertsDongs => GeoAlerts.dong;
 
   /// 켜기는 위치 "항상 허용"을 받아야 성공(true)
-  Future<bool> setGeoAlerts(bool on) async {
-    var ok = true;
-    if (on) {
-      ok = await GeoAlerts.enable(this, _db);
-    } else {
-      await GeoAlerts.disable(_db);
-    }
+  Future<bool> setGeoAlerts({bool? landmarks, bool? dongs}) async {
+    final ok = await GeoAlerts.set(this, _db, landmarks: landmarks, dongs: dongs);
     notifyListeners();
     return ok;
   }
+
+  /// 랜드마크 근처 알림을 켤지 한 번만 물어봄 (kv `geo_ask`)
+  Future<bool> shouldAskGeoAlerts() async => !GeoAlerts.lm && await _db.kv('geo_ask') == null;
+  Future<void> markGeoAsked() => _db.setKv('geo_ask', '1');
 
   // ── 스티커 ──
   /// 보관함 묶음 순서·숨긴 묶음 (폰에만 저장)

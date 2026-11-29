@@ -68,7 +68,7 @@
   - 인증 = **위치 + 방향** (2026-11-29 사용자 결정 "2번"): 반경 안 + 25m보다 멀면 `_AimSheet`에서 폰 뒤쪽 카메라가 랜드마크 방향 ±35° 안에 0.6초 있어야 "이 방향으로 찍기"가 켜짐. 센서가 3초 안에 답 없으면 그냥 찍게 함. 사진 속 내용(AI·유사도) 확인은 안 함
   - 방향 `lib/data/heading.dart`: 안드로이드 sensors_plus, 아이폰은 build.yml이 AppDelegate에 넣는 CoreMotion 채널 `golmok/heading`(보정된 자기장). 자북 보정 -8.5°
 - 알림 `reminders.dart` (flutter_local_notifications, 폰에서 예약): 앱을 내릴 때 다시 예약 — 내일 19:00 / 모레 12:30 / 나흘 뒤 19:00, 곧 오르는 칭호·근처 잠긴 동·랜드마크. 프로필에 "알림 시험 보내기(10초 뒤)"
-  - **그 동네에 가면 알림** `geo_alerts.dart` (2026-11-29, native_geofence + permission_handler): 프로필 스위치로 켬(위치 "항상 허용" 필요, kv `geo_alerts`). 앱을 내릴 때 근처 잠긴 동 14곳(동 가운데 350m)·못 깬 랜드마크 5곳(아이폰 구역 20개 제한)에 구역을 깔고, 들어가면 앱이 꺼져 있어도 알림, 한 구역은 한 번만. build.yml이 안드로이드 백그라운드 위치 권한·receiver·service, iOS Always 문구·AppDelegate 등록 코드를 넣음. iOS 빌드는 Swift Package Manager(Podfile 없음)
+  - **그 자리에 가면 알림** `geo_alerts.dart` (2026-11-29, native_geofence + permission_handler): 프로필 스위치 **두 개**(2026-11-30 나눔): 랜드마크 미션 근처(kv `geo_alerts_lm`) / 잠긴 동네 근처(`geo_alerts_dong`), 위치 "항상 허용" 필요. 동네 지도에서 위치를 처음 잡은 뒤 "랜드마크 근처에 가면 알려 드릴까요?"를 한 번 물어봄(kv `geo_ask`). 앱을 내릴 때 못 깬 랜드마크(반경+300m, 동네도 켜면 7곳·아니면 19곳)를 먼저, 남는 자리에 잠긴 동(동 가운데 350m)으로 구역을 깔고(아이폰 20개 제한), 들어가면 앱이 꺼져 있어도 알림, 한 구역은 한 번만. build.yml이 안드로이드 백그라운드 위치 권한·receiver·service, iOS Always 문구·AppDelegate 등록 코드를 넣음. iOS 빌드는 Swift Package Manager(Podfile 없음)
   - 안드로이드: build.yml이 desugaring·receiver·POST_NOTIFICATIONS를 넣음
 - 추억 앨범: 스티커를 붙인 시(특별·광역시는 시 전체, 그 밖은 ○○시/군)를 지도에 색칠+거품, 누르면 시간 순 앨범. 스티커 한 곳에 사진 10장까지
 - 공유는 좁게: **친구에게 추천하기**(예전 스티커 보내기)만. 피드·SNS 카드 없음

@@ -13,11 +13,14 @@ import 'store.dart';
 /// 앱이 꺼져 있어도 오는 "그 자리에 가면" 알림 (지오펜스)
 /// - 폰 운영체제가 정해 둔 구역(근처 잠긴 동네 가운데, 아직 못 깬 랜드마크)을 지켜보다가
 ///   들어가면 앱을 잠깐 깨워 알림을 보낸다. 앱이 완전히 꺼져 있어도 된다 (폰 전원이 켜져 있어야 함)
-/// - 위치 권한 "항상 허용"이 있어야 한다. 프로필의 스위치로 켠다 (폰 kv `geo_alerts`)
-/// - 아이폰은 앱 하나에 구역 20개까지라 잠긴 동네 14곳 + 랜드마크 5곳만
+/// - 위치 권한 "항상 허용"이 있어야 한다. 프로필 스위치 두 개로 따로 켠다 (2026-11-30):
+///   랜드마크 미션 근처(kv `geo_alerts_lm`) / 잠긴 동네 근처(kv `geo_alerts_dong`). 예전 하나짜리 `geo_alerts`=1이면 둘 다 켠 것으로
+/// - 아이폰은 앱 하나에 구역 20개까지라 19개만: 랜드마크 먼저(동네도 켜면 7곳, 아니면 19곳), 남는 자리에 잠긴 동네
+/// - 랜드마크는 미션 반경보다 300m 넓게 깔아서 다가가는 중에 알린다
 /// - 한 구역은 한 번 알리면 지운다. 앱을 내릴 때마다 지금 상태로 다시 깐다
 class GeoAlerts {
-  static bool enabled = false;
+  static bool lm = false, dong = false;
+  static bool get enabled => lm || dong;
 
   /// 끄기·다시 깔기가 겹칠 때 예전 작업이 구역을 되살리지 않게 하는 번호
   static int _gen = 0;
@@ -30,30 +33,38 @@ class GeoAlerts {
     return next;
   }
 
-  static Future<void> load(AppDb db) async => enabled = await db.kv('geo_alerts') == '1';
-
-  /// 켜기: 위치 "항상 허용"을 받아야 켜진다. 켜졌으면 true
-  static Future<bool> enable(AppStore s, AppDb db) async {
-    var st = await Permission.locationWhenInUse.request();
-    if (!st.isGranted) return false;
-    st = await Permission.locationAlways.request();
-    if (!st.isGranted) return false;
-    // 알림 권한이 없으면 구역에 들어가도 알릴 수 없으니 켜지 않는다
-    if (!await Reminders.askPermission()) return false;
-    enabled = true;
-    await db.setKv('geo_alerts', '1');
-    await refresh(s);
-    return true;
+  static Future<void> load(AppDb db) async {
+    final old = await db.kv('geo_alerts') == '1';
+    final l = await db.kv('geo_alerts_lm'), d = await db.kv('geo_alerts_dong');
+    lm = l == null ? old : l == '1';
+    dong = d == null ? old : d == '1';
   }
 
-  static Future<void> disable(AppDb db) async {
-    enabled = false;
-    _gen++;
-    await db.setKv('geo_alerts', '0');
-    await _serial(() async {
-      await ng.NativeGeofenceManager.instance.initialize();
-      await ng.NativeGeofenceManager.instance.removeAllGeofences();
-    });
+  /// 켜고 끄기. 새로 켤 때는 위치 "항상 허용"·알림 허용을 받아야 성공(true)
+  static Future<bool> set(AppStore s, AppDb db, {bool? landmarks, bool? dongs}) async {
+    final nl = landmarks ?? lm, nd = dongs ?? dong;
+    if ((nl && !lm) || (nd && !dong)) {
+      var st = await Permission.locationWhenInUse.request();
+      if (!st.isGranted) return false;
+      st = await Permission.locationAlways.request();
+      if (!st.isGranted) return false;
+      // 알림 권한이 없으면 구역에 들어가도 알릴 수 없으니 켜지 않는다
+      if (!await Reminders.askPermission()) return false;
+    }
+    lm = nl;
+    dong = nd;
+    await db.setKv('geo_alerts_lm', lm ? '1' : '0');
+    await db.setKv('geo_alerts_dong', dong ? '1' : '0');
+    if (enabled) {
+      await refresh(s);
+    } else {
+      _gen++;
+      await _serial(() async {
+        await ng.NativeGeofenceManager.instance.initialize();
+        await ng.NativeGeofenceManager.instance.removeAllGeofences();
+      });
+    }
+    return true;
   }
 
   /// 지금 상태로 구역을 다시 깐다 (앱을 내릴 때)
@@ -73,18 +84,24 @@ class GeoAlerts {
       final m = ng.NativeGeofenceManager.instance;
       await m.initialize();
       await m.removeAllGeofences();
-      final here = s.currentDong?.code;
-      final locked = Dongs.near(p, 4).where((d) => !s.isUnlocked(d.code) && d.code != here).toList()
-        ..sort((a, b) => distanceM(p, a.center).compareTo(distanceM(p, b.center)));
-      for (final d in locked.take(14)) {
-        if (stale()) break;
-        await m.createGeofence(_fence('dong|${d.code}|${d.name}', d.center, 350), onGeofence);
+      var room = 19;
+      if (lm) {
+        final lms = landmarks.where((l) => !s.landmarksDone.contains(l.id) && distanceM(p, l.pos) < 150000).toList()
+          ..sort((a, b) => distanceM(p, a.pos).compareTo(distanceM(p, b.pos)));
+        for (final l in lms.take(dong ? 7 : 19)) {
+          if (stale()) break;
+          await m.createGeofence(_fence('lm|${l.id}|${l.name}', l.pos, (l.radiusM + 300).clamp(400, 2000).toDouble()), onGeofence);
+          room--;
+        }
       }
-      final lms = landmarks.where((l) => !s.landmarksDone.contains(l.id) && distanceM(p, l.pos) < 80000).toList()
-        ..sort((a, b) => distanceM(p, a.pos).compareTo(distanceM(p, b.pos)));
-      for (final l in lms.take(5)) {
-        if (stale()) break;
-        await m.createGeofence(_fence('lm|${l.id}|${l.name}', l.pos, l.radiusM.clamp(200, 2000).toDouble()), onGeofence);
+      if (dong) {
+        final here = s.currentDong?.code;
+        final locked = Dongs.near(p, 4).where((d) => !s.isUnlocked(d.code) && d.code != here).toList()
+          ..sort((a, b) => distanceM(p, a.center).compareTo(distanceM(p, b.center)));
+        for (final d in locked.take(room)) {
+          if (stale()) break;
+          await m.createGeofence(_fence('dong|${d.code}|${d.name}', d.center, 350), onGeofence);
+        }
       }
       // 까는 도중에 껐으면 이미 깐 구역도 지운다
       if (!enabled) await m.removeAllGeofences();
@@ -110,7 +127,7 @@ Future<void> onGeofence(ng.GeofenceCallbackParams params) async {
     final name = parts[2];
     final shown = parts[0] == 'dong'
         ? await Reminders.showNow('🔒 $name 근처예요!', '지금 골목대장을 켜면 ${eulReul(name)} 해금할 수 있어요')
-        : await Reminders.showNow('📸 $name 근처예요!', '${iGa(name)} 다 보이게 사진을 찍으면 내 지도에 $name 생겨요');
+        : await Reminders.showNow('📸 랜드마크 미션: $name 근처예요!', '${iGa(name)} 다 보이게 사진을 찍으면 내 지도에 $name 세워져요');
     if (!shown) continue; // 못 띄웠으면 구역을 남겨 다음에 다시 알린다
     try {
       await ng.NativeGeofenceManager.instance.removeGeofenceById(g.id); // 한 번만 알린다
