@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><!-- E. 동네 열쇠: 손잡이가 지도 핀 모양인 금빛 열쇠 -->
+<rect width="1024" height="1024" fill="#24322C"/>
+<g stroke="#24322C" stroke-width="22" stroke-linejoin="round" transform="rotate(-35 512 512)">
+<path d="M512 120 Q330 140 330 320 Q330 450 512 600 Q694 450 694 320 Q694 140 512 120 Z" fill="#F7C548" stroke="#FFF9ED" stroke-width="34"/>
+<path d="M512 120 Q330 140 330 320 Q330 450 512 600 Q694 450 694 320 Q694 140 512 120 Z" fill="#F7C548"/>
+<circle cx="512" cy="320" r="80" fill="#BFE3C4"/>
+<path d="M470 300 l30 -40 l30 40 l40 -10 l-20 60 h-80 z" fill="#0E5A3C" stroke-width="10"/>
+<rect x="482" y="590" width="60" height="320" fill="#F7C548" stroke="#FFF9ED" stroke-width="20"/>
+<rect x="482" y="590" width="60" height="320" fill="#F7C548"/>
+<path d="M542 760 h70 v50 h-70 M542 850 h100 v50 h-100" fill="#F7C548"/>
+</g></svg>

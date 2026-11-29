@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><!-- D. 참새 대장: 깃발 든 참새 + 대장 모자 -->
+<defs><radialGradient id="bg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#FFE19A"/><stop offset="1" stop-color="#F7B04A"/></radialGradient></defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<g stroke="#24322C" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+<path d="M700 160 V700" fill="none" stroke-width="26"/>
+<path d="M700 170 L900 230 L700 300 Z" fill="#0E5A3C"/>
+<ellipse cx="480" cy="640" rx="250" ry="230" fill="#C98850"/>
+<path d="M300 700 Q480 860 660 700 Q640 820 480 830 Q320 820 300 700 Z" fill="#FFF1DC" stroke-width="16"/>
+<path d="M650 560 Q760 520 700 440" fill="#C98850"/>
+<ellipse cx="410" cy="590" rx="24" ry="32" fill="#24322C" stroke="none"/><ellipse cx="560" cy="590" rx="24" ry="32" fill="#24322C" stroke="none"/>
+<circle cx="418" cy="578" r="8" fill="#fff" stroke="none"/><circle cx="568" cy="578" r="8" fill="#fff" stroke="none"/>
+<path d="M455 650 L515 650 L485 692 Z" fill="#F7C548" stroke-width="14"/>
+<ellipse cx="360" cy="660" rx="34" ry="20" fill="#FF9FAE" stroke="none"/><ellipse cx="610" cy="660" rx="34" ry="20" fill="#FF9FAE" stroke="none"/>
+<path d="M300 430 Q480 330 660 430 L640 470 Q480 400 320 470 Z" fill="#0E5A3C"/>
+<path d="M330 430 Q480 250 630 430" fill="#2F8A61"/>
+<circle cx="480" cy="345" r="26" fill="#F7C548" stroke-width="14"/>
+</g></svg>

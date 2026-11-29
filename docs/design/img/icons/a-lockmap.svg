@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><!-- A. 자물쇠 지도: 접힌 동네 지도 위에 열린 자물쇠 -->
+<rect width="1024" height="1024" fill="#FFF9ED"/>
+<g stroke="#24322C" stroke-width="22" stroke-linejoin="round">
+<path d="M170 300 L380 230 L640 300 L854 230 L854 760 L640 830 L380 760 L170 830 Z" fill="#BFE3C4"/>
+<path d="M380 230 L380 760 M640 300 L640 830" fill="none"/>
+<path d="M380 230 L640 300 L640 830 L380 760 Z" fill="#FCE3A6"/>
+<path d="M854 230 L854 760 L640 830 L640 300 Z" fill="#F6B8A8"/>
+<path d="M230 520 Q330 470 400 560 T 620 520 T 820 600" fill="none" stroke="#FFFFFF" stroke-width="30"/>
+<path d="M230 520 Q330 470 400 560 T 620 520 T 820 600" fill="none" stroke-width="10" stroke-dasharray="1 0" opacity=".25"/>
+<path d="M420 470 V380 Q420 300 512 300 Q604 300 604 380 V400" fill="none" stroke-width="40" stroke-linecap="round" transform="rotate(-18 604 400)"/>
+<rect x="380" y="460" width="264" height="230" rx="44" fill="#F7C548"/>
+<circle cx="512" cy="560" r="34" fill="#24322C"/><path d="M500 580 L490 640 L534 640 L524 580 Z" fill="#24322C"/>
+</g></svg>

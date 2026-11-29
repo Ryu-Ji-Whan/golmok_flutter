@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><!-- B. 스티커 핀: 칼선 흰 테두리 스티커 모양 핀 안에 참새 얼굴 -->
+<rect width="1024" height="1024" fill="#0E5A3C"/>
+<g stroke="#24322C" stroke-width="22" stroke-linejoin="round">
+<path d="M512 900 Q300 640 290 470 Q280 230 512 200 Q744 230 734 470 Q724 640 512 900 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="70"/>
+<path d="M512 900 Q300 640 290 470 Q280 230 512 200 Q744 230 734 470 Q724 640 512 900 Z" fill="#F39A45"/>
+<circle cx="512" cy="450" r="170" fill="#C98850"/>
+<path d="M370 520 Q512 640 654 520 Q620 610 512 620 Q404 610 370 520 Z" fill="#FFF1DC" stroke-width="14"/>
+<ellipse cx="452" cy="430" rx="18" ry="24" fill="#24322C" stroke="none"/><ellipse cx="572" cy="430" rx="18" ry="24" fill="#24322C" stroke="none"/>
+<circle cx="458" cy="422" r="6" fill="#fff" stroke="none"/><circle cx="578" cy="422" r="6" fill="#fff" stroke="none"/>
+<path d="M492 480 L532 480 L512 512 Z" fill="#F7C548" stroke-width="12"/>
+<ellipse cx="410" cy="480" rx="26" ry="15" fill="#FF9FAE" stroke="none"/><ellipse cx="614" cy="480" rx="26" ry="15" fill="#FF9FAE" stroke="none"/>
+</g></svg>

@@ -8,43 +8,46 @@
 <link rel="stylesheet" href="v2.css">
 <title>추억 앨범</title>
 <style>
-  .scroll { position: absolute; top: 47px; bottom: 84px; left: 0; right: 0; overflow-y: auto; }
-  .head { position: absolute; left: 16px; right: 16px; top: 8px; z-index: 3; display: flex; justify-content: space-between; align-items: center; }
-  .kmap { position: relative; height: 600px; overflow: hidden; background: #CFE9F5; }
-  .kmap > img.base { position: absolute; left: -40px; top: 46px; width: 500px; }
-  .bubble { position: absolute; z-index: 3; display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 4px; background: #fff; border: 2.5px solid var(--ink); border-radius: 999px; font-weight: 800; font-size: 13px; box-shadow: 2px 3px 0 rgba(36,50,44,.3); z-index: 2; }
-  .bubble img { width: 28px; height: 28px; }
-  .bubble small { display: block; font-size: 10px; color: var(--orangeText); }
-  .alm { position: absolute; width: 0; height: 0; z-index: 1; }
-  .alm img { position: absolute; left: -24px; top: -46px; width: 48px; height: 48px; transform-origin: 50% 100%; animation: lmUp .6s cubic-bezier(.3,1.6,.5,1) both; }
-  .alm span { position: absolute; left: 0; top: 2px; transform: translateX(-50%); white-space: nowrap; font: 800 10px/1.2 'Noto Sans KR', sans-serif; padding: 1px 6px; border-radius: 999px; background: #FFE9A8; border: 1.5px solid var(--ink); }
-  .alm.todo img { filter: grayscale(1) brightness(1.15); opacity: .5; }
-  .alm.todo span { background: #fff; color: var(--muted); }
-  .rg { position: absolute; font: 400 15px 'Jua', sans-serif; color: rgba(36,50,44,.45); }
-  .legend { position: absolute; right: 12px; bottom: 12px; background: rgba(255,255,255,.92); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--muted); line-height: 1.6; }
-  .city { display: flex; gap: 14px; align-items: center; }
-  .stack { position: relative; width: 84px; height: 84px; flex: none; }
-  .stack img { position: absolute; width: 70px; height: 70px; object-fit: cover; border-radius: 10px; border: 3px solid #fff; box-shadow: var(--shadow); }
+  .mapbox { position: absolute; left: 0; right: 0; top: 0; height: 600px; overflow: hidden; background: #CFE9F5; }
+  .layer { position: absolute; inset: 0; transition: opacity .4s; }
+  .layer img.base { position: absolute; opacity: .9; }
+  .rg { position: absolute; transform: translate(-50%,-50%); display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 2.5px solid #24322C; box-shadow: 2px 3px 0 rgba(36,50,44,.3); font: 400 14px 'Jua', sans-serif; white-space: nowrap; }
+  .rg span { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #E4572E; color: #fff; font: 800 13px/18px sans-serif; text-align: center; border: 2px solid #24322C; }
+  .rg.zero { opacity: .75; box-shadow: none; border-width: 1.5px; font-size: 12px; padding: 2px 8px; }
+  .cb { position: absolute; transform: translate(-50%,-100%); padding-bottom: 9px; }
+  .cb::after { content: ''; position: absolute; left: 50%; bottom: 0; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top: 10px solid #24322C; }
+  .cb .bx { display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 4px; border-radius: 999px; background: #fff; border: 2.5px solid #24322C; box-shadow: 2px 3px 0 rgba(36,50,44,.3); font: 800 12px/1.15 sans-serif; white-space: nowrap; }
+  .cb img { width: 28px; height: 28px; }
+  .cb small { display: block; font-size: 10px; color: #A4500B; }
+  .lmk { position: absolute; transform: translate(-50%,-100%); text-align: center; }
+  .lmk img { width: 50px; height: 50px; display: block; margin: 0 auto -2px; }
+  .lmk span { font: 800 10px sans-serif; padding: 1px 6px; border-radius: 999px; background: #FFE9A8; border: 1.5px solid #24322C; }
+  .pills { position: absolute; left: 16px; right: 16px; top: 57px; display: flex; gap: 10px; z-index: 5; }
+  .pills a { flex: 1; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #fff; border: 2px solid var(--forest); box-shadow: var(--shadow); text-decoration: none; font-weight: 800; color: var(--forest); font-size: 15px; }
+  .pills a b { color: var(--orange); margin-left: 3px; }
+  .zoom { top: 490px; bottom: auto; }
+  .below { position: absolute; left: 16px; right: 16px; top: 612px; }
 </style>
 </head>
 <body>
-<div class="status"><span>9:41</span><i></i></div>
-<div class="scroll">
-  <div class="kmap">
-    <img class="base" src="../img/korea-regions.svg" alt="전국 권역 지도">
-    <span class="rg" style="left:271px;top:184px">강원</span><span class="rg" style="left:152px;top:251px">충청</span><span class="rg" style="left:148px;top:385px">전라</span><span class="rg" style="left:287px;top:275px">경북</span><span class="rg" style="left:241px;top:361px">경남</span><span class="rg" style="left:91px;top:566px">제주</span><span class="rg" style="left:179px;top:137px">경기</span><div class="alm" style="left:137px;top:154px"><img src="../img/lm/namsan.svg" alt="N서울타워"><span>N서울타워</span></div><div class="alm" style="left:157px;top:189px"><img src="../img/lm/hwaseong.svg" alt="수원화성"><span>수원화성</span></div><svg width="390" height="600" style="position:absolute;left:0;top:0;z-index:2;pointer-events:none"><line x1="151" y1="155" x2="46" y2="133" stroke="#24322C" stroke-width="2" stroke-dasharray="3 3"/><circle cx="151" cy="155" r="5" fill="#F39A45" stroke="#24322C" stroke-width="2"/><line x1="155" y1="182" x2="50" y2="218" stroke="#24322C" stroke-width="2" stroke-dasharray="3 3"/><circle cx="155" cy="182" r="5" fill="#F39A45" stroke="#24322C" stroke-width="2"/><line x1="311" y1="382" x2="256" y2="450" stroke="#24322C" stroke-width="2" stroke-dasharray="3 3"/><circle cx="311" cy="382" r="5" fill="#F39A45" stroke="#24322C" stroke-width="2"/></svg><div class="bubble" style="left:1px;top:115px"><img src="../img/b00.webp" alt=""><div>서울<small>스티커 12</small></div></div><div class="bubble" style="left:5px;top:200px"><img src="../img/a18.webp" alt=""><div>수원<small>스티커 3</small></div></div><div class="bubble" style="left:211px;top:432px"><img src="../img/b04.webp" alt=""><div>부산<small>스티커 5</small></div></div><a class="legend" href="V2Landmarks.dc.html" style="text-decoration:none;font-size:13px;font-weight:800;color:var(--forest);padding:8px 12px;box-shadow:var(--shadow)">🏯 랜드마크 도감 2/48 ›</a>
-  </div>
-  <div style="padding:0 16px 20px">
-    <div class="card" style="margin-top:12px;display:flex;justify-content:space-around;text-align:center">
-      <div><div class="jua" style="font-size:24px;color:var(--forest)">3곳</div><div class="sub">다녀온 시</div></div>
-      <div><div class="jua" style="font-size:24px;color:var(--forest)">20개</div><div class="sub">내 스티커</div></div>
-      <div><div class="jua" style="font-size:24px;color:var(--forest)">2/48</div><div class="sub">랜드마크</div></div>
-    </div>
-    <a href="V2CitiesA.dc.html" class="btn outline sm" style="margin-top:12px;text-decoration:none">📔 시별 앨범 보기 (3곳)</a>
-  </div>
+<div class="status" style="position:relative;z-index:6"><span>9:41</span><i></i></div>
+<div class="mapbox">
+  <div class="layer" id="far"><img class="base" src="../img/korea-regions.svg" style="left:-70px;top:70px;width:520px" alt="전국 지도"><div class="rg" style="left:128px;top:183px;background:#F6B8A8">서울<span>12</span></div><div class="rg" style="left:156px;top:217px;background:#FCE3A6">경기<span>7</span></div><div class="rg zero" style="left:238px;top:177px;background:#BFE3C4">강원</div><div class="rg zero" style="left:194px;top:261px;background:#C9E4F0">충북</div><div class="rg zero" style="left:118px;top:288px;background:#CFD8F7">충남</div><div class="rg zero" style="left:138px;top:366px;background:#E9D3F2">전북</div><div class="rg zero" style="left:126px;top:449px;background:#F8CFDF">전남</div><div class="rg zero" style="left:270px;top:303px;background:#FFD6B0">경북</div><div class="rg" style="left:234px;top:405px;background:#C9EDE3">경남<span>5</span></div><div class="rg zero" style="left:94px;top:598px;background:#FFF0B3">제주</div></div>
+  <div class="layer" id="near" style="opacity:0"><img class="base" src="../img/korea-regions.svg" style="left:-400px;top:-60px;width:1500px" alt=""><div class="cb" style="left:172px;top:266px"><div class="bx"><img src="../img/b00.webp" alt=""><div>서울<small>스티커 12</small></div></div></div><div class="cb" style="left:166px;top:383px"><div class="bx"><img src="../img/a18.webp" alt=""><div>수원<small>스티커 3</small></div></div></div><div class="cb" style="left:237px;top:300px"><div class="bx"><img src="../img/st2/snack_coffee.svg" alt=""><div>성남<small>스티커 2</small></div></div></div><div class="cb" style="left:270px;top:398px"><div class="bx"><img src="../img/st2/wx_sun.svg" alt=""><div>용인<small>스티커 2</small></div></div></div><div class="lmk" style="left:114px;top:309px"><img src="../img/lm/namsan.svg" alt=""><span>N서울타워</span></div><div class="lmk" style="left:109px;top:404px"><img src="../img/lm/hwaseong.svg" alt=""><span>수원화성</span></div></div>
 </div>
-<div class="head" style="top:55px"><a class="pillbtn" href="V2CitiesA.dc.html" style="font-size:16px;text-decoration:none;border:2px solid var(--forest)">📔 추억 앨범 <span style="color:var(--orange)">›</span></a><span class="pillbtn">2026 ▾</span></div>
+<div class="pills"><a href="V2CitiesA.dc.html">📔 추억 앨범<b>›</b></a><a href="V2Landmarks.dc.html">🏯 랜드마크 2/10<b>›</b></a></div>
+<div class="zoom"><button onclick="z(1)" aria-label="키우기">+</button><button onclick="z(0)" aria-label="줄이기">−</button></div>
+<div class="below">
+  <div class="card" style="display:flex;justify-content:space-around;text-align:center;padding:12px">
+    <div><div class="jua" style="font-size:22px;color:var(--forest)">5곳</div><div class="sub">다녀온 시</div></div>
+    <div><div class="jua" style="font-size:22px;color:var(--forest)">24개</div><div class="sub">내 스티커</div></div>
+    <div><div class="jua" style="font-size:22px;color:var(--forest)">2/10</div><div class="sub">랜드마크</div></div>
+  </div>
+  <p class="sub" style="text-align:center;margin-top:8px">멀리 = 도별 개수 · + 누르면 시별 개수와 랜드마크 (겹치면 숨김)</p>
+</div>
 <nav class="tabbar" data-on="album"></nav>
 <script src="tabbar2.js"></script>
+<script>function z(n){document.getElementById('far').style.opacity=n?0:1;document.getElementById('near').style.opacity=n?1:0;}
+if(location.hash==='#near')z(1);</script>
 </body>
 </html>

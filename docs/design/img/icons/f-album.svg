@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><!-- F. 지도 앨범: 지도 표지 책 + 스티커 -->
+<rect width="1024" height="1024" fill="#BFE3C4"/>
+<g stroke="#24322C" stroke-width="22" stroke-linejoin="round">
+<rect x="230" y="180" width="560" height="680" rx="40" fill="#0E5A3C"/>
+<rect x="270" y="220" width="480" height="600" rx="24" fill="#FFF9ED"/>
+<path d="M270 420 Q400 380 470 470 T 750 430" fill="none" stroke="#F39A45" stroke-width="26"/>
+<path d="M330 220 V820 M560 220 V820" fill="none" stroke-width="10" opacity=".2"/>
+<path d="M230 260 h-40 M230 360 h-40 M230 460 h-40 M230 560 h-40 M230 660 h-40 M230 760 h-40" stroke-width="26" stroke-linecap="round"/>
+</g>
+<g transform="translate(470 520)"><path d="M30 40 Q30 10 60 10 L250 10 Q280 10 280 40 L280 170 Q280 200 250 200 L120 200 L70 250 L80 200 L60 200 Q30 200 30 170 Z" fill="#fff" stroke="#fff" stroke-width="44" stroke-linejoin="round"/><path d="M30 40 Q30 10 60 10 L250 10 Q280 10 280 40 L280 170 Q280 200 250 200 L120 200 L70 250 L80 200 L60 200 Q30 200 30 170 Z" fill="#FFE19A" stroke="#24322C" stroke-width="14" stroke-linejoin="round"/><text x="155" y="132" text-anchor="middle" font-family="Jua, sans-serif" font-size="74" fill="#24322C">여기!</text></g>
+<g transform="translate(300 250)"><path d="M90 230 Q10 140 8 90 Q4 10 90 6 Q176 10 172 90 Q170 140 90 230 Z" fill="#fff" stroke="#fff" stroke-width="36" stroke-linejoin="round"/><path d="M90 230 Q10 140 8 90 Q4 10 90 6 Q176 10 172 90 Q170 140 90 230 Z" fill="#2F8A61" stroke="#24322C" stroke-width="12" stroke-linejoin="round"/><circle cx="90" cy="88" r="38" fill="#FFF9ED" stroke="#24322C" stroke-width="10"/></g>
+</svg>

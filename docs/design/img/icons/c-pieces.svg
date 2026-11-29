@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><!-- C. 동네 조각: 파스텔 동네 조각들, 한 조각만 열려 빛남 -->
+<rect width="1024" height="1024" fill="#FFF9ED"/>
+<g stroke="#24322C" stroke-width="20" stroke-linejoin="round">
+<path d="M150 180 L460 150 L500 430 L190 480 Z" fill="#D7D2C6"/>
+<path d="M460 150 L860 200 L830 470 L500 430 Z" fill="#D7D2C6"/>
+<path d="M190 480 L500 430 L540 760 L170 820 Z" fill="#D7D2C6"/>
+<path d="M500 430 L830 470 L870 840 L540 760 Z" fill="#FCE3A6"/>
+<g fill="none" stroke-width="14" opacity=".35"><path d="M240 300 h120 M220 380 h180 M560 280 h200 M260 640 h160"/></g>
+<rect x="290" y="250" width="70" height="60" rx="16" fill="#fff" stroke-width="12"/>
+<rect x="620" y="250" width="70" height="60" rx="16" fill="#fff" stroke-width="12"/>
+<rect x="300" y="590" width="70" height="60" rx="16" fill="#fff" stroke-width="12"/>
+</g>
+<g stroke="#24322C" stroke-width="12"><path d="M305 250 v-26 a20 20 0 0 1 40 0 v26 M635 250 v-26 a20 20 0 0 1 40 0 v26 M315 590 v-26 a20 20 0 0 1 40 0 v26" fill="none"/></g>
+<g transform="translate(590 520) scale(1.15)"><path d="M100 180 Q10 120 12 70 Q14 20 58 22 Q86 24 100 52 Q114 24 142 22 Q186 20 188 70 Q190 120 100 180 Z" fill="#fff" stroke="#fff" stroke-width="40" stroke-linejoin="round"/><path d="M100 180 Q10 120 12 70 Q14 20 58 22 Q86 24 100 52 Q114 24 142 22 Q186 20 188 70 Q190 120 100 180 Z" fill="#FF8FA3" stroke="#24322C" stroke-width="12" stroke-linejoin="round"/><ellipse cx="72" cy="88" rx="9" ry="12" fill="#24322C"/><ellipse cx="128" cy="88" rx="9" ry="12" fill="#24322C"/><path d="M88 112 q12 12 24 0" fill="none" stroke="#24322C" stroke-width="8" stroke-linecap="round"/></g>
+<g fill="#FFD45E" stroke="#24322C" stroke-width="10"><path d="M880 400 l14 32 l34 4 l-26 22 l8 34 l-30 -18 l-30 18 l8 -34 l-26 -22 l34 -4 z"/></g>
+</svg>

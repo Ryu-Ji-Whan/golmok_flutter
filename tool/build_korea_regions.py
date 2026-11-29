@@ -1,18 +1,20 @@
-"""행정동 경계 → 전국 권역 지도 SVG (추억 앨범 시안용, 큼직한 8권역)
+"""행정동 경계 → 전국 권역 지도 SVG (추억 앨범 시안용, 도 단위 10권역)
 쓰는 법: python3 -I tool/build_korea_regions.py HangJeongDong_verYYYYMMDD.geojson docs/design/img/korea-regions.svg
 권역 경계선은 SVG 필터(권역 채우기를 살짝 줄여 사이로 잉크색이 보이게)로 그린다.
 """
 import json, math, sys
 
-REGIONS = [  # (id, 이름, 색, 시도 이름 앞부분들)
+REGIONS = [  # (id, 이름, 색, 시도 이름 앞부분들) — 앱 lib/data/dongs.dart regions 와 같은 색
     ('seoul', '서울', '#F6B8A8', ['서울']),
-    ('gyeonggi', '경기·인천', '#FCE3A6', ['경기', '인천']),
+    ('gyeonggi', '경기', '#FCE3A6', ['경기', '인천']),
     ('gangwon', '강원', '#BFE3C4', ['강원']),
-    ('chung', '충청', '#CFE0F5', ['충청', '충북', '충남', '대전', '세종']),
-    ('jeolla', '전라', '#E8D3F0', ['전라', '전북', '전남', '광주']),
+    ('chungbuk', '충북', '#C9E4F0', ['충청북', '충북']),
+    ('chungnam', '충남', '#CFD8F7', ['충청남', '충남', '대전', '세종']),
+    ('jeonbuk', '전북', '#E9D3F2', ['전북', '전라북']),
+    ('jeonnam', '전남', '#F8CFDF', ['전라남', '전남', '광주']),
     ('gbuk', '경북', '#FFD6B0', ['경상북', '대구']),
     ('gnam', '경남', '#C9EDE3', ['경상남', '부산', '울산']),
-    ('jeju', '제주', '#FBD0DC', ['제주']),
+    ('jeju', '제주', '#FFF0B3', ['제주']),
 ]
 LON0, LAT0, K = 124.5, 38.7, 191.0
 COS = math.cos(math.radians(36.3))
