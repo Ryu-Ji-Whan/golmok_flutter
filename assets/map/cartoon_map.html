@@ -1091,7 +1091,9 @@ async function makeMap(id) {
     m.addSource('tracks', { type: 'geojson', data: EMPTY });
     m.addSource('cities', { type: 'geojson', data: EMPTY });
     m.addSource('album', { type: 'geojson', data: EMPTY });
-    m.addLayer({ id: 'album-fill', type: 'fill', source: 'album', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.55, 'fill-outline-color': ['get', 'color'] } });
+    // 도 색칠은 지도 글씨(지명·길 이름) 아래에 깐다 — 위에 깔면 글씨가 가려진다
+    const firstLabel = (m.getStyle().layers.find((l) => l.type === 'symbol') || {}).id;
+    m.addLayer({ id: 'album-fill', type: 'fill', source: 'album', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.55, 'fill-outline-color': ['get', 'color'] } }, firstLabel);
     m.addLayer({ id: 'cities-fill', type: 'fill', source: 'cities', paint: { 'fill-color': R.me, 'fill-opacity': 0.32 } });
     m.addLayer({ id: 'cities-line', type: 'line', source: 'cities', paint: { 'line-color': R.casing, 'line-width': 1, 'line-opacity': 0.25 } });
     setupFogCanvas();
