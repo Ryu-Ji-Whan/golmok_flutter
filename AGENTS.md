@@ -13,6 +13,13 @@
 - 서버: Supabase `lib/data/remote.dart`, URL·공개 키 `lib/config.dart`
 - 동네 이름: OpenStreetMap Nominatim `lib/data/places.dart` (1초 1회 규칙, 실패 시 30초 쉼)
 
+## 작업 방식: 구현 = Claude, 리뷰 = Codex (2026-11-29 사용자 요청, Orca)
+
+- 이 저장소는 Orca 프로젝트로 등록됨 (repo id `dfca6606-b17b-4fc0-ae7d-89baef790533`). Claude가 `main`에서 구현하고, 큰 변경 뒤에는 **Codex를 새 worktree에서 리뷰어로** 돌린다 (같은 모델이 쓰고 검사하면 자기 코드를 감싸게 됨)
+- 리뷰 맡기기: `orca orchestration worker-start --spec-file <리뷰 지시.md> --agent codex --worktree new-top-level --repo id:dfca6606-b17b-4fc0-ae7d-89baef790533 --name <이름> --base-branch main` → worktree는 `~/orca/workspaces/golmok_flutter/<이름>` (저장소 밖이라 .gitignore 필요 없음). Codex는 고치지 않고 보고만(읽기 전용 지시), 맞는 지적만 Claude가 main에서 고침. 끝나면 결과를 기다렸다가 받음(폴링 금지, Orca가 깨움)
+- 리뷰 범위는 커밋 범위(`<시작>^..HEAD`)와 경로로 좁혀 준다. 보고는 한국어, 심각도·파일:줄·실패 상황·고칠 방법
+- 비밀값(.env 등)이 없는 저장소라 `.worktreeinclude`는 필요 없음
+
 ## 빌드·배포 (이 맥에는 Xcode 없음 → 앱 빌드는 GitHub Actions)
 
 - 맥에 Flutter 3.50.0 stable 설치됨 (`~/development/flutter`, PATH는 `~/.zshrc`). push 전에 `flutter analyze`로 오류 검사 (info는 무시 가능, error 0이어야 함)
