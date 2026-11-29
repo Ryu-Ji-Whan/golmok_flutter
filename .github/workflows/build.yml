@@ -89,6 +89,7 @@ jobs:
         run: |
           flutter pub get
           dart run flutter_launcher_icons
+          dart run flutter_native_splash:create
 
       - name: Analyze & test (경고만, 빌드는 계속)
         run: |
@@ -149,6 +150,7 @@ jobs:
         run: |
           flutter pub get
           dart run flutter_launcher_icons
+          dart run flutter_native_splash:create
 
       - name: Build app (no signing)
         run: flutter build ios --release --no-codesign

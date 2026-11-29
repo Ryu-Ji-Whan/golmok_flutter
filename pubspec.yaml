@@ -29,15 +29,16 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^4.0.0
   flutter_launcher_icons: ^0.14.3   # 앱 아이콘 (빌드할 때 assets/icon/icon.png 로 만든다)
+  flutter_native_splash: ^2.4.8
 
-# 앱 아이콘: 초록 지도 핀 속 참새 (원본 assets/icon/sparrow-pin-original.png)
+# 앱 아이콘: 초록 대장 모자 쓴 참새 (2026-11-29 Codex GPT-6.2-Astra 시안 2번, 예전 핀 참새는 sparrow-pin-original.png)
 flutter_launcher_icons:
   android: true
   ios: true
   image_path: assets/icon/icon.png
   remove_alpha_ios: true
-  # 안드로이드 적응형 아이콘: 크림색 바탕 + 가운데를 조금 줄인 핀 (폰마다 동그랗게 잘려도 핀이 안 잘림)
-  adaptive_icon_background: "#FDF6E6"
+  # 안드로이드 적응형 아이콘: 그림 바탕색 + 가운데를 72%로 줄이고 가장자리를 흐린 참새 (폰마다 동그랗게 잘려도 안 잘림)
+  adaptive_icon_background: "#FEF6EA"
   adaptive_icon_foreground: assets/icon/icon_foreground.png
   min_sdk_android: 21
 
@@ -49,8 +50,17 @@ flutter:
     - assets/map/lm/            # 지도에 세우는 랜드마크 입체 그림 (SVG)
     - assets/images/
     - assets/images/lm/         # 랜드마크 그림 (앱 화면용 WebP)
+    - assets/images/onboarding/ # 대기 화면·온보딩 그림 (Codex GPT-6.2-Astra)
     - assets/data/          # 전국 행정동 경계 (tool/build_dong.py 로 만듦)
   fonts:
     - family: Jua
       fonts:
         - asset: assets/fonts/Jua-Regular.ttf
+
+# 앱을 여는 순간(플러터가 뜨기 전) 기본 화면: 흰 화면 대신 크림색 + 참새 (빌드할 때 dart run flutter_native_splash:create)
+flutter_native_splash:
+  color: "#FEF6EA"
+  image: assets/icon/splash_logo.png
+  android_12:
+    color: "#FEF6EA"
+    image: assets/icon/splash_logo.png
