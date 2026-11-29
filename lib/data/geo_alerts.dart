@@ -1,0 +1,96 @@
+import 'package:geolocator/geolocator.dart';
+import 'package:native_geofence/native_geofence.dart' as ng;
+import 'package:permission_handler/permission_handler.dart';
+
+import '../widgets/map_layers.dart' show iGa, eulReul;
+import 'db.dart';
+import 'dongs.dart';
+import 'geo.dart';
+import 'progress.dart';
+import 'reminders.dart';
+import 'store.dart';
+
+/// 앱이 꺼져 있어도 오는 "그 자리에 가면" 알림 (지오펜스)
+/// - 폰 운영체제가 정해 둔 구역(근처 잠긴 동네 가운데, 아직 못 깬 랜드마크)을 지켜보다가
+///   들어가면 앱을 잠깐 깨워 알림을 보낸다. 앱이 완전히 꺼져 있어도 된다 (폰 전원이 켜져 있어야 함)
+/// - 위치 권한 "항상 허용"이 있어야 한다. 프로필의 스위치로 켠다 (폰 kv `geo_alerts`)
+/// - 아이폰은 앱 하나에 구역 20개까지라 잠긴 동네 14곳 + 랜드마크 5곳만
+/// - 한 구역은 한 번 알리면 지운다. 앱을 내릴 때마다 지금 상태로 다시 깐다
+class GeoAlerts {
+  static bool enabled = false;
+
+  static Future<void> load(AppDb db) async => enabled = await db.kv('geo_alerts') == '1';
+
+  /// 켜기: 위치 "항상 허용"을 받아야 켜진다. 켜졌으면 true
+  static Future<bool> enable(AppStore s, AppDb db) async {
+    var st = await Permission.locationWhenInUse.request();
+    if (!st.isGranted) return false;
+    st = await Permission.locationAlways.request();
+    if (!st.isGranted) return false;
+    await Reminders.askPermission();
+    enabled = true;
+    await db.setKv('geo_alerts', '1');
+    await refresh(s);
+    return true;
+  }
+
+  static Future<void> disable(AppDb db) async {
+    enabled = false;
+    await db.setKv('geo_alerts', '0');
+    try {
+      await ng.NativeGeofenceManager.instance.initialize();
+      await ng.NativeGeofenceManager.instance.removeAllGeofences();
+    } catch (_) {}
+  }
+
+  /// 지금 상태로 구역을 다시 깐다 (앱을 내릴 때)
+  static Future<void> refresh(AppStore s) async {
+    if (!enabled) return;
+    try {
+      if (await Geolocator.checkPermission() != LocationPermission.always) return;
+      final p = s.lastPos ?? s.home;
+      if (p == null) return;
+      final m = ng.NativeGeofenceManager.instance;
+      await m.initialize();
+      await m.removeAllGeofences();
+      final here = s.currentDong?.code;
+      final locked = Dongs.near(p, 4).where((d) => !s.isUnlocked(d.code) && d.code != here).toList()
+        ..sort((a, b) => distanceM(p, a.center).compareTo(distanceM(p, b.center)));
+      for (final d in locked.take(14)) {
+        await m.createGeofence(_fence('dong|${d.code}|${d.name}', d.center, 350), onGeofence);
+      }
+      final lms = landmarks.where((l) => !s.landmarksDone.contains(l.id) && distanceM(p, l.pos) < 80000).toList()
+        ..sort((a, b) => distanceM(p, a.pos).compareTo(distanceM(p, b.pos)));
+      for (final l in lms.take(5)) {
+        await m.createGeofence(_fence('lm|${l.id}|${l.name}', l.pos, l.radiusM.clamp(200, 2000).toDouble()), onGeofence);
+      }
+    } catch (_) {}
+  }
+
+  static ng.Geofence _fence(String id, LatLng at, double r) => ng.Geofence(
+        id: id,
+        location: ng.Location(latitude: at.lat, longitude: at.lng),
+        radiusMeters: r,
+        triggers: const {ng.GeofenceEvent.enter},
+        iosSettings: const ng.IosGeofenceSettings(initialTrigger: false),
+        androidSettings: const ng.AndroidGeofenceSettings(initialTriggers: {}),
+      );
+}
+
+/// 구역에 들어갔을 때 (앱이 꺼져 있으면 폰이 앱을 잠깐 깨워서 부른다)
+@pragma('vm:entry-point')
+Future<void> onGeofence(ng.GeofenceCallbackParams params) async {
+  for (final g in params.geofences) {
+    final parts = g.id.split('|');
+    if (parts.length < 3) continue;
+    final name = parts[2];
+    if (parts[0] == 'dong') {
+      await Reminders.showNow('🔒 $name 근처예요!', '지금 골목대장을 켜면 ${eulReul(name)} 해금할 수 있어요');
+    } else {
+      await Reminders.showNow('📸 $name 근처예요!', '${iGa(name)} 다 보이게 사진을 찍으면 내 지도에 $name 생겨요');
+    }
+    try {
+      await ng.NativeGeofenceManager.instance.removeGeofenceById(g.id); // 한 번만 알린다
+    } catch (_) {}
+  }
+}

@@ -50,6 +50,36 @@ class Reminders {
     } catch (_) {}
   }
 
+  /// 바로 알림 하나 (지오펜스 등)
+  static Future<void> showNow(String title, String body) async {
+    await init();
+    if (!_ready) return;
+    try {
+      await _p.show(
+        id: DateTime.now().millisecondsSinceEpoch % 100000 + 1000,
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(android: _channel, iOS: DarwinNotificationDetails()),
+      );
+    } catch (_) {}
+  }
+
+  /// 시험: 10초 뒤 알림 하나 (앱을 내리거나 꺼도 오는지 보려고)
+  static Future<void> testIn10s() async {
+    await askPermission();
+    if (!_ready) return;
+    try {
+      await _p.zonedSchedule(
+        id: 99,
+        scheduledDate: tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10)),
+        title: '골목대장 알림 시험 🔔',
+        body: '알림이 잘 와요! 앱이 꺼져 있어도 이렇게 와요',
+        notificationDetails: const NotificationDetails(android: _channel, iOS: DarwinNotificationDetails()),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    } catch (_) {}
+  }
+
   /// 지금 상태로 보낼 말 (중요한 순서)
   static List<(String, String)> messages(AppStore s) {
     final out = <(String, String)>[];
@@ -96,7 +126,9 @@ class Reminders {
     await init();
     if (!_ready) return;
     try {
-      await _p.cancelAll();
+      for (final id in [100, 101, 102]) {
+        await _p.cancel(id: id);
+      }
       final msgs = messages(s);
       final now = tz.TZDateTime.now(tz.local);
       final slots = [(1, 19, 0), (2, 12, 30), (4, 19, 0)];

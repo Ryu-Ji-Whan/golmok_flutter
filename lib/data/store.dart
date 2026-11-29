@@ -7,6 +7,7 @@ import 'package:geolocator/geolocator.dart';
 import 'content.dart';
 import 'db.dart';
 import 'dongs.dart';
+import 'geo_alerts.dart';
 import 'geo.dart';
 import 'models.dart';
 import 'progress.dart';
@@ -127,6 +128,7 @@ class AppStore extends ChangeNotifier {
     s.mapTheme = await db.kv('map_theme') ?? 'pastel';
     C.use(s.mapTheme);
     await s._loadPackPrefs();
+    await GeoAlerts.load(db);
     await s._fillDongs();
     return s;
   }
@@ -558,6 +560,21 @@ class AppStore extends ChangeNotifier {
     gifts.removeWhere((x) => x.id == g.id);
     notifyListeners();
     await Remote.closeGift(g);
+  }
+
+  // ── 그 자리에 가면 알림 (지오펜스) ──
+  bool get geoAlertsOn => GeoAlerts.enabled;
+
+  /// 켜기는 위치 "항상 허용"을 받아야 성공(true)
+  Future<bool> setGeoAlerts(bool on) async {
+    var ok = true;
+    if (on) {
+      ok = await GeoAlerts.enable(this, _db);
+    } else {
+      await GeoAlerts.disable(_db);
+    }
+    notifyListeners();
+    return ok;
   }
 
   // ── 스티커 ──

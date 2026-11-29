@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../data/geo_alerts.dart';
 import '../data/reminders.dart';
 import '../data/store.dart';
 
@@ -44,7 +45,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     final s = StoreScope.read(context);
     if (state == AppLifecycleState.resumed) _check(force: true); // 지금 동네 확인은 동네 지도 탭이 한다
     // 앱을 내리면: 지금 상태로 알림 다시 예약 (곧 오르는 칭호, 잠긴 근처 동네, 랜드마크)
-    if (state == AppLifecycleState.paused) Reminders.reschedule(s);
+    if (state == AppLifecycleState.paused) {
+      Reminders.reschedule(s);
+      GeoAlerts.refresh(s); // 앱이 꺼져 있어도 근처 잠긴 동네·랜드마크에 가면 알림
+    }
   }
 
   void _check({bool force = false}) {

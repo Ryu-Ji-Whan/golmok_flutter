@@ -11,6 +11,7 @@ import '../widgets/cartoon_map.dart' show mapThemes;
 import '../widgets/sticker_box.dart';
 import '../widgets/ui.dart';
 import 'dong_book.dart';
+import '../data/reminders.dart';
 import 'friends.dart';
 import 'later.dart';
 import 'map_theme.dart';
@@ -143,6 +144,31 @@ class ProfileScreen extends StatelessWidget {
           sub: s.spots.any((x) => x.isGift) ? '친구가 추천한 곳 ${s.spots.where((x) => x.isGift).length}곳 · 시별로 모아 보기' : '친구가 추천한 곳이 여기 모여요',
           badge: s.spots.where((x) => x.isGift).length,
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LaterScreen())),
+        ),
+        const SizedBox(height: 8),
+        CardBox(
+          padding: const EdgeInsets.fromLTRB(4, 4, 12, 12),
+          child: Column(children: [
+            SwitchListTile(
+              value: s.geoAlertsOn,
+              activeTrackColor: C.leaf,
+              title: const Text('그 동네에 가면 알림', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              subtitle: const Text('앱이 꺼져 있어도 근처 잠긴 동네·랜드마크에 가면 알려 줘요. 위치를 "항상 허용"해야 해요', style: TextStyle(fontSize: 12)),
+              onChanged: (on) async {
+                final ok = await s.setGeoAlerts(on);
+                if (!ok && context.mounted) {
+                  toast(context, '위치 권한을 "항상 허용"으로 바꿔야 켜져요. 설정 → 골목대장 → 위치에서 바꿀 수 있어요');
+                }
+              },
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: OutlineButton('알림 시험 보내기 (10초 뒤)', icon: Icons.notifications_active_outlined, height: 46, onPressed: () async {
+                await Reminders.testIn10s();
+                if (context.mounted) toast(context, '10초 뒤에 알림이 와요. 앱을 내리거나 꺼 봐도 돼요');
+              }),
+            ),
+          ]),
         ),
         SectionTitle('내 스티커 보관함', trailing: Text('모은 스티커 ${s.owned.length} / ${stickers.length}', style: TextStyle(fontSize: 12, color: C.muted))),
         CardBox(padding: EdgeInsets.zero, child: const StickerBox()),

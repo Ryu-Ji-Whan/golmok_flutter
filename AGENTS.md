@@ -52,7 +52,8 @@
   - 서버 저장은 marks 표 재사용: dong(해금)·visit(동@날짜)·tier(동:단계)·landmark. 서버 SQL 변경 없음
 - 지도 안개(2판): 동 단위 캔버스. 잠긴 곳 짙게, 해금한 동은 clear만큼 걷힘, 경계선·자물쇠·이름표(줌 12.6 미만이면 숨김) `setRegions`
 - 랜드마크 미션 `progress.dart` landmarks 10곳: 반경 안에서 **카메라로** 찍으면 성공(금빛 표시). 사진 속 랜드마크 확인(AI)은 아직 안 함
-- 알림 `reminders.dart` (flutter_local_notifications, 폰에서 예약): 앱을 내릴 때 다시 예약 — 내일 19:00 / 모레 12:30 / 나흘 뒤 19:00, 곧 오르는 칭호·근처 잠긴 동·랜드마크. 위치로 깨우는 진짜 백그라운드 알림은 아직
+- 알림 `reminders.dart` (flutter_local_notifications, 폰에서 예약): 앱을 내릴 때 다시 예약 — 내일 19:00 / 모레 12:30 / 나흘 뒤 19:00, 곧 오르는 칭호·근처 잠긴 동·랜드마크. 프로필에 "알림 시험 보내기(10초 뒤)"
+  - **그 동네에 가면 알림** `geo_alerts.dart` (2026-11-29, native_geofence + permission_handler): 프로필 스위치로 켬(위치 "항상 허용" 필요, kv `geo_alerts`). 앱을 내릴 때 근처 잠긴 동 14곳(동 가운데 350m)·못 깬 랜드마크 5곳(아이폰 구역 20개 제한)에 구역을 깔고, 들어가면 앱이 꺼져 있어도 알림, 한 구역은 한 번만. build.yml이 안드로이드 백그라운드 위치 권한·receiver·service, iOS Always 문구·AppDelegate 등록 코드를 넣음. iOS 빌드는 Swift Package Manager(Podfile 없음)
   - 안드로이드: build.yml이 desugaring·receiver·POST_NOTIFICATIONS를 넣음
 - 추억 앨범: 스티커를 붙인 시(특별·광역시는 시 전체, 그 밖은 ○○시/군)를 지도에 색칠+거품, 누르면 시간 순 앨범. 스티커 한 곳에 사진 10장까지
 - 공유는 좁게: **친구에게 추천하기**(예전 스티커 보내기)만. 피드·SNS 카드 없음
