@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<!-- 2. 참새 대장 (셀화 느낌) -->
+<defs>
+  <filter id="hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0.10 0"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="#FFE7C2"/>
+<circle cx="512" cy="560" r="400" fill="#FFDDB0"/>
+<rect width="1024" height="1024" filter="url(#paper)"/>
+<g filter="url(#hand)" stroke="#6B4F3A" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="512" cy="600" rx="300" ry="280" fill="#B9845A"/>
+  <path d="M700 380 C800 470 820 620 760 730 C800 600 760 470 640 360 Z" fill="#A06E46" stroke="none"/>
+  <path d="M250 640 C262 530 370 486 512 486 C654 486 762 530 774 640 C764 780 650 860 512 860 C374 860 260 780 250 640 Z" fill="#FFF3DF"/>
+  <path d="M700 560 C760 620 760 720 690 800 C740 700 730 630 680 570 Z" fill="#F2E0C2" stroke="none"/>
+  <ellipse cx="318" cy="650" rx="34" ry="44" fill="#5A4636" stroke="none"/><ellipse cx="706" cy="650" rx="34" ry="44" fill="#5A4636" stroke="none"/>
+  <ellipse cx="420" cy="612" rx="30" ry="40" fill="#3A2C24" stroke="none"/><ellipse cx="604" cy="612" rx="30" ry="40" fill="#3A2C24" stroke="none"/>
+  <circle cx="430" cy="598" r="11" fill="#FFFFFF" stroke="none"/><circle cx="614" cy="598" r="11" fill="#FFFFFF" stroke="none"/>
+  <ellipse cx="372" cy="700" rx="40" ry="20" fill="#FFB0A8" stroke="none" opacity=".9"/><ellipse cx="652" cy="700" rx="40" ry="20" fill="#FFB0A8" stroke="none" opacity=".9"/>
+  <path d="M482 676 Q512 656 542 676 Q532 712 512 720 Q492 712 482 676 Z" fill="#FFC65C" stroke-width="12"/>
+  <path d="M300 410 Q512 300 724 410 L708 452 Q512 380 316 452 Z" fill="#4E9B73"/>
+  <path d="M330 404 C350 270 430 210 512 210 C594 210 674 270 694 404 Q512 350 330 404 Z" fill="#6BB58C"/>
+  <path d="M600 222 C660 260 690 330 694 404 Q650 390 610 384 C630 330 630 270 600 222 Z" fill="#5AA27B" stroke="none"/>
+  <circle cx="512" cy="306" r="44" fill="#FFF3DF" stroke-width="12"/>
+  <path d="M512 340 C504 326 484 310 484 292 C484 276 496 264 512 264 C528 264 540 276 540 292 C540 310 520 326 512 340 Z" fill="#F7A867" stroke="none"/>
+</g>
+</svg>

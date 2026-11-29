@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<!-- 4. 스티커 묶음 (셀화 느낌) -->
+<defs>
+  <filter id="hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0.10 0"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="#D8EEF3"/>
+<circle cx="830" cy="190" r="90" fill="#FFF3C8"/>
+<rect width="1024" height="1024" filter="url(#paper)"/>
+<g filter="url(#hand)" stroke-linejoin="round" stroke-linecap="round">
+  <g transform="translate(280 720) rotate(-14)">
+    <path d="M0 -140 L42 -46 L140 -38 L64 28 L88 130 L0 76 L-88 130 L-64 28 L-140 -38 L-42 -46 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="40"/>
+    <path d="M0 -140 L42 -46 L140 -38 L64 28 L88 130 L0 76 L-88 130 L-64 28 L-140 -38 L-42 -46 Z" fill="#FFE08A" stroke="#6B4F3A" stroke-width="12"/>
+    <path d="M0 76 L88 130 L64 28 L140 -38 L42 -46 L0 -140 L20 40 Z" fill="#F7CC63"/>
+    <ellipse cx="-24" cy="0" rx="10" ry="13" fill="#3A2C24"/><ellipse cx="24" cy="0" rx="10" ry="13" fill="#3A2C24"/>
+  </g>
+  <g transform="translate(752 712) rotate(12)">
+    <path d="M0 104 C-94 44 -110 -8 -100 -46 C-90 -88 -34 -98 0 -54 C34 -98 90 -88 100 -46 C110 -8 94 44 0 104 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="38"/>
+    <path d="M0 104 C-94 44 -110 -8 -100 -46 C-90 -88 -34 -98 0 -54 C34 -98 90 -88 100 -46 C110 -8 94 44 0 104 Z" fill="#FF9DAA" stroke="#6B4F3A" stroke-width="12"/>
+  </g>
+  <g transform="translate(512 470) scale(.86)">
+    <path d="M0 330 C-40 260 -230 110 -230 -60 C-230 -190 -127 -290 0 -290 C127 -290 230 -190 230 -60 C230 110 40 260 0 330 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="56"/>
+    <path d="M0 330 C-40 260 -230 110 -230 -60 C-230 -190 -127 -290 0 -290 C127 -290 230 -190 230 -60 C230 110 40 260 0 330 Z" fill="#FFB27A" stroke="#6B4F3A" stroke-width="16"/>
+    <path d="M100 -260 C190 -210 230 -130 226 -50 C220 100 60 250 0 330 C80 200 170 60 150 -80 C140 -160 120 -220 100 -260 Z" fill="#F59C63"/>
+    <circle cx="0" cy="-60" r="128" fill="#FFF3DF" stroke="#6B4F3A" stroke-width="14"/>
+    <ellipse cx="-44" cy="-72" rx="18" ry="24" fill="#3A2C24"/><ellipse cx="44" cy="-72" rx="18" ry="24" fill="#3A2C24"/>
+    <circle cx="-38" cy="-80" r="7" fill="#FFFFFF"/><circle cx="50" cy="-80" r="7" fill="#FFFFFF"/>
+    <ellipse cx="-82" cy="-28" rx="22" ry="12" fill="#FFB0A8"/><ellipse cx="82" cy="-28" rx="22" ry="12" fill="#FFB0A8"/>
+    <path d="M-20 -34 Q0 -48 20 -34 Q12 -8 0 -2 Q-12 -8 -20 -34 Z" fill="#FFC65C" stroke="#6B4F3A" stroke-width="8"/>
+  </g>
+</g>
+</svg>

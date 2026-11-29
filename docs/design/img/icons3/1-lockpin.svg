@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<!-- 1. 자물쇠 핀 (셀화 느낌) -->
+<defs>
+  <filter id="hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0.10 0"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="#CDEBD6"/>
+<path d="M0 700 Q260 640 520 700 T1024 680 V1024 H0 Z" fill="#B7E0C4"/>
+<g fill="#FFFFFF" opacity=".55"><path d="M120 250 q40 -40 90 -10 q40 -30 80 10 q30 0 30 30 h-220 q-10 -30 20 -30 z"/><path d="M700 170 q30 -30 70 -8 q30 -20 60 8 q24 0 24 24 h-170 q-8 -24 16 -24 z"/></g>
+<rect width="1024" height="1024" filter="url(#paper)"/>
+<ellipse cx="512" cy="910" rx="140" ry="28" fill="#8FC3A0"/>
+<g transform="translate(512 540) scale(1.12) translate(-512 -540)"><g filter="url(#hand)" stroke="#6B4F3A" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M512 870 C472 790 268 630 268 450 C268 310 378 200 512 200 C646 200 756 310 756 450 C756 630 552 790 512 870 Z" fill="#FFF6E4"/>
+  <path d="M512 870 C552 790 756 630 756 450 C756 340 690 250 600 214 C680 280 700 380 680 470 C650 610 560 740 512 870 Z" fill="#F3E2C3" stroke="none"/>
+  <path d="M430 440 V370 C430 318 466 284 512 284 C558 284 594 318 594 370 V384" fill="none" stroke-width="44" transform="rotate(-20 594 384)"/>
+  <path d="M430 440 V370 C430 318 466 284 512 284 C558 284 594 318 594 370 V384" fill="none" stroke="#C9D3D9" stroke-width="20" transform="rotate(-20 594 384)"/>
+  <rect x="390" y="420" width="244" height="210" rx="56" fill="#FFD77A"/>
+  <path d="M560 424 H578 C608 424 634 450 634 480 V574 C634 604 608 630 578 630 H500 C560 600 580 520 560 424 Z" fill="#F4BE5A" stroke="none"/>
+  <path d="M512 498 a26 26 0 0 1 16 46 l8 44 h-48 l8 -44 a26 26 0 0 1 16 -46 z" fill="#8A5A2E" stroke="none"/>
+</g>
+</g>
+</svg>
