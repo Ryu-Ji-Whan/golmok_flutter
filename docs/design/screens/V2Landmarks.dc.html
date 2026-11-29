@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="v2.css">
+<title>랜드마크 도감</title>
+<style>
+  .scroll { position: absolute; top: 103px; bottom: 0; left: 0; right: 0; overflow-y: auto; padding: 0 16px 30px; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 12px 0 4px; }
+  .chips button { flex: none; height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--line); background: #fff; font-weight: 700; font-size: 13px; color: var(--muted); }
+  .chips button.on { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .lcard { background: #fff; border-radius: 18px; box-shadow: var(--shadow); padding: 10px 12px 12px; }
+  .lcard .art { height: 96px; border-radius: 14px; background: linear-gradient(#FFF4D6, #FFE9A8); display: flex; align-items: flex-end; justify-content: center; }
+  .lcard .art img { width: 92px; height: 92px; }
+  .lcard.todo .art { background: var(--sand); }
+  .lcard.todo .art img { filter: grayscale(1) brightness(1.2); opacity: .5; }
+  .lcard .nm { font-weight: 800; font-size: 15px; margin-top: 8px; }
+  .lcard .rg { font-size: 12px; color: var(--muted); }
+  .lcard .st { font-size: 12px; margin-top: 6px; line-height: 1.4; color: var(--forest); font-weight: 700; }
+  .lcard.todo .st { color: var(--orangeText); }
+  .lcard .ds { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .near { display: flex; gap: 12px; align-items: center; background: var(--peach); border-radius: 18px; padding: 12px; margin-top: 12px; }
+  .near img { width: 64px; height: 64px; filter: grayscale(1) brightness(1.2); opacity: .6; }
+</style>
+</head>
+<body>
+<div class="status"><span>9:41</span><i></i></div>
+<div class="appbar"><button class="back" onclick="location.href='V2Album.dc.html'">‹</button><h1>랜드마크 도감</h1></div>
+<div class="scroll">
+  <div class="card" style="display:flex;align-items:center;gap:14px">
+    <div class="grow"><div class="sub">모은 랜드마크</div><div class="jua" style="font-size:30px;color:var(--forest)">2 <span style="font-size:18px;color:var(--muted)">/ 48</span></div>
+      <div class="bar" style="margin-top:6px"><i style="width:4%"></i></div></div>
+    <img src="../img/lm/hwaseong.svg" style="width:64px;height:64px" alt="">
+  </div>
+  <div class="near"><img src="../img/lm/lotte.svg" alt=""><div class="grow"><div style="font-weight:800">가장 가까운 미션 · 롯데월드타워</div><div class="sub" style="color:var(--orangeText)">여기서 38km · 2km 안에서 꼭대기까지 다 보이게 찍으면 획득</div></div></div>
+  <div class="chips"><button class="on">전체</button><button>획득 2</button><button>서울</button><button>경기·인천</button><button>강원</button><button>충청</button><button>전라</button><button>경상</button><button>제주</button></div>
+  <div class="sub" style="margin-top:6px">랜드마크는 계속 늘어나요 · 획득한 것만 지도에 서요 · 가까운 순</div>
+  <div class="grid"><div class="lcard"><div class="art"><img src="../img/lm/hwaseong.svg" alt=""></div>
+      <div class="nm">수원화성</div><div class="rg">경기 수원</div>
+      <div class="st">✅ 2026.11.24 획득</div></div><div class="lcard"><div class="art"><img src="../img/lm/namsan.svg" alt=""></div>
+      <div class="nm">N서울타워</div><div class="rg">서울 용산</div>
+      <div class="st">✅ 2026.11.21 획득</div></div><div class="lcard todo"><div class="art"><img src="../img/lm/lotte.svg" alt=""></div>
+      <div class="nm">롯데월드타워</div><div class="rg">서울 송파</div>
+      <div class="st">📸 꼭대기까지 다 보이게 찍기</div><div class="ds">여기서 38km</div></div><div class="lcard todo"><div class="art"><img src="../img/lm/unknown.svg" alt=""></div>
+      <div class="nm">광화문</div><div class="rg">서울 종로</div>
+      <div class="st">📸 광화문 현판이 보이게 찍기</div><div class="ds">여기서 31km</div></div><div class="lcard todo"><div class="art"><img src="../img/lm/unknown.svg" alt=""></div>
+      <div class="nm">63빌딩</div><div class="rg">서울 영등포</div>
+      <div class="st">📸 건물 전체가 보이게 찍기</div><div class="ds">여기서 33km</div></div><div class="lcard todo"><div class="art"><img src="../img/lm/unknown.svg" alt=""></div>
+      <div class="nm">월미도 대관람차</div><div class="rg">인천 중구</div>
+      <div class="st">📸 대관람차가 보이게 찍기</div><div class="ds">여기서 46km</div></div><div class="lcard todo"><div class="art"><img src="../img/lm/cheomseong.svg" alt=""></div>
+      <div class="nm">첨성대</div><div class="rg">경북 경주</div>
+      <div class="st">📸 첨성대 전체를 찍기</div><div class="ds">여기서 244km</div></div><div class="lcard todo"><div class="art"><img src="../img/lm/gwangan.svg" alt=""></div>
+      <div class="nm">광안대교</div><div class="rg">부산 수영</div>
+      <div class="st">📸 다리 주탑 두 개가 보이게</div><div class="ds">여기서 322km</div></div><div class="lcard todo"><div class="art"><img src="../img/lm/unknown.svg" alt=""></div>
+      <div class="nm">감천문화마을</div><div class="rg">부산 사하</div>
+      <div class="st">📸 알록달록 지붕이 보이게</div><div class="ds">여기서 318km</div></div><div class="lcard todo"><div class="art"><img src="../img/lm/seongsan.svg" alt=""></div>
+      <div class="nm">성산일출봉</div><div class="rg">제주 서귀포</div>
+      <div class="st">📸 봉우리 전체가 보이게</div><div class="ds">여기서 468km</div></div></div>
+</div>
+</body>
+</html>
