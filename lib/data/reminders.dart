@@ -47,7 +47,8 @@ class Reminders {
     try {
       final a = await _p.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
       final i = await _p.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()?.requestPermissions(alert: true, badge: true, sound: true);
-      return a ?? i ?? true;
+      // 권한을 받아도 설정에서 이 알림 종류(채널)만 꺼 둘 수 있으니 실제로 보여 줄 수 있는지까지 확인
+      return (a ?? i ?? true) && await canNotify();
     } catch (_) {
       return false;
     }
