@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<!-- 5. 지도 수첩: 동네 지도가 그려진 추억 수첩 + 핀 스티커 + 리본 책갈피 (셀화 느낌) -->
+<defs>
+  <filter id="hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0.10 0"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="#FFD9CC"/>
+<circle cx="200" cy="200" r="120" fill="#FFE6DC"/>
+<rect width="1024" height="1024" filter="url(#paper)"/>
+<ellipse cx="530" cy="880" rx="300" ry="34" fill="#F2BFAE"/>
+<g filter="url(#hand)" stroke="#6B4F3A" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+  <g transform="rotate(-6 512 520)">
+    <rect x="250" y="190" width="520" height="640" rx="44" fill="#6BB58C"/>
+    <path d="M700 190 H726 C750 190 770 210 770 234 V786 C770 810 750 830 726 830 H640 C700 760 720 600 700 190 Z" fill="#5AA27B" stroke="none"/>
+    <rect x="300" y="240" width="420" height="540" rx="26" fill="#FFF6E4"/>
+    <path d="M300 420 Q400 380 470 440 T 720 410" fill="none" stroke="#F7B27A" stroke-width="22"/>
+    <path d="M300 600 Q420 560 520 620 T 720 590" fill="none" stroke="#BFE6C9" stroke-width="22"/>
+    <path d="M440 240 V780 M600 240 V780" fill="none" stroke="#E8DCC4" stroke-width="10"/>
+    <path d="M250 300 h-36 M250 420 h-36 M250 540 h-36 M250 660 h-36 M250 780 h-36" stroke-width="22"/>
+    <path d="M640 180 V320 L670 296 L700 320 V180 Z" fill="#FF9DAA"/>
+  </g>
+</g>
+<g transform="translate(560 560) rotate(8)" filter="url(#hand)" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M0 190 C-24 150 -130 70 -130 -30 C-130 -104 -72 -160 0 -160 C72 -160 130 -104 130 -30 C130 70 24 150 0 190 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="40"/>
+  <path d="M0 190 C-24 150 -130 70 -130 -30 C-130 -104 -72 -160 0 -160 C72 -160 130 -104 130 -30 C130 70 24 150 0 190 Z" fill="#FFB27A" stroke="#6B4F3A" stroke-width="14"/>
+  <path d="M60 -146 C110 -116 132 -70 130 -30 C126 60 40 140 0 190 C50 110 100 30 90 -50 C84 -96 74 -126 60 -146 Z" fill="#F59C63"/>
+  <circle cx="0" cy="-34" r="66" fill="#FFF3DF" stroke="#6B4F3A" stroke-width="12"/>
+  <ellipse cx="-22" cy="-40" rx="10" ry="13" fill="#3A2C24"/><ellipse cx="22" cy="-40" rx="10" ry="13" fill="#3A2C24"/>
+  <path d="M-10 -14 Q0 -6 10 -14" fill="none" stroke="#3A2C24" stroke-width="7"/>
+</g>
+</svg>
