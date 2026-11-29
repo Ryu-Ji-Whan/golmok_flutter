@@ -8,11 +8,20 @@
 <link rel="stylesheet" href="v2.css">
 <title>추억 앨범</title>
 <style>
-  .scroll { position: absolute; top: 103px; bottom: 84px; left: 0; right: 0; overflow-y: auto; padding: 0 16px 20px; }
-  .kmap { position: relative; height: 250px; border-radius: 22px; border: 2.5px solid var(--ink); overflow: hidden; background: #CFE9F5; }
-  .bubble { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 4px; background: #fff; border: 2.5px solid var(--ink); border-radius: 999px; font-weight: 800; font-size: 13px; box-shadow: 2px 3px 0 rgba(36,50,44,.3); }
+  .scroll { position: absolute; top: 47px; bottom: 84px; left: 0; right: 0; overflow-y: auto; }
+  .head { position: absolute; left: 16px; right: 16px; top: 8px; z-index: 3; display: flex; justify-content: space-between; align-items: center; }
+  .kmap { position: relative; height: 600px; overflow: hidden; background: #CFE9F5; }
+  .kmap > img.base { position: absolute; left: -40px; top: 46px; width: 500px; }
+  .bubble { position: absolute; z-index: 3; display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 4px; background: #fff; border: 2.5px solid var(--ink); border-radius: 999px; font-weight: 800; font-size: 13px; box-shadow: 2px 3px 0 rgba(36,50,44,.3); z-index: 2; }
   .bubble img { width: 28px; height: 28px; }
   .bubble small { display: block; font-size: 10px; color: var(--orangeText); }
+  .alm { position: absolute; width: 0; height: 0; z-index: 1; }
+  .alm img { position: absolute; left: -24px; top: -46px; width: 48px; height: 48px; transform-origin: 50% 100%; animation: lmUp .6s cubic-bezier(.3,1.6,.5,1) both; }
+  .alm span { position: absolute; left: 0; top: 2px; transform: translateX(-50%); white-space: nowrap; font: 800 10px/1.2 'Noto Sans KR', sans-serif; padding: 1px 6px; border-radius: 999px; background: #FFE9A8; border: 1.5px solid var(--ink); }
+  .alm.todo img { filter: grayscale(1) brightness(1.15); opacity: .5; }
+  .alm.todo span { background: #fff; color: var(--muted); }
+  .rg { position: absolute; font: 400 15px 'Jua', sans-serif; color: rgba(36,50,44,.45); }
+  .legend { position: absolute; right: 12px; bottom: 12px; background: rgba(255,255,255,.92); border-radius: 12px; padding: 6px 10px; font-size: 11px; color: var(--muted); line-height: 1.6; }
   .city { display: flex; gap: 14px; align-items: center; }
   .stack { position: relative; width: 84px; height: 84px; flex: none; }
   .stack img { position: absolute; width: 70px; height: 70px; object-fit: cover; border-radius: 10px; border: 3px solid #fff; box-shadow: var(--shadow); }
@@ -20,24 +29,22 @@
 </head>
 <body>
 <div class="status"><span>9:41</span><i></i></div>
-<div class="appbar"><h1 style="padding-left:12px">추억 앨범</h1></div>
 <div class="scroll">
   <div class="kmap">
-    <svg viewBox="0 0 390 250" width="390" height="250" style="position:absolute;inset:0"><path d="M150 10 C 120 40, 110 90, 130 130 S 120 200, 150 240 L 260 240 C 290 200, 300 150, 280 110 S 250 30, 230 10 Z" fill="#FFF9ED" stroke="#24322C" stroke-width="2.5"/>
-      <path d="M160 70 l30 -8 l14 22 l-20 18 l-26 -6 Z" fill="#F39A45" fill-opacity=".45" stroke="#24322C" stroke-width="1"/><path d="M168 108 l22 -4 l8 16 l-18 10 l-14 -8 Z" fill="#F39A45" fill-opacity=".45" stroke="#24322C" stroke-width="1"/><path d="M250 196 l18 -6 l10 16 l-16 12 l-14 -8 Z" fill="#F39A45" fill-opacity=".45" stroke="#24322C" stroke-width="1"/></svg>
-    <div class="bubble" style="left:178px;top:66px"><img src="../img/b00.webp" alt=""><div>서울<small>스티커 12</small></div></div>
-    <div class="bubble" style="left:184px;top:120px"><img src="../img/a18.webp" alt=""><div>수원<small>스티커 3</small></div></div>
-    <div class="bubble" style="left:262px;top:200px"><img src="../img/b04.webp" alt=""><div>부산<small>스티커 5</small></div></div>
+    <img class="base" src="../img/korea-regions.svg" alt="전국 권역 지도">
+    <span class="rg" style="left:271px;top:184px">강원</span><span class="rg" style="left:152px;top:251px">충청</span><span class="rg" style="left:148px;top:385px">전라</span><span class="rg" style="left:287px;top:275px">경북</span><span class="rg" style="left:241px;top:361px">경남</span><span class="rg" style="left:91px;top:566px">제주</span><span class="rg" style="left:179px;top:137px">경기</span><div class="alm todo" style="left:176px;top:161px"><img src="../img/lm/lotte.svg" alt="롯데월드타워"></div><div class="alm" style="left:137px;top:154px"><img src="../img/lm/namsan.svg" alt="N서울타워"><span>N서울타워</span></div><div class="alm" style="left:157px;top:189px"><img src="../img/lm/hwaseong.svg" alt="수원화성"><span>수원화성</span></div><div class="alm todo" style="left:323px;top:319px"><img src="../img/lm/cheomseong.svg" alt="첨성대"></div><div class="alm todo" style="left:322px;top:389px"><img src="../img/lm/gwangan.svg" alt="광안대교"></div><div class="alm todo" style="left:148px;top:546px"><img src="../img/lm/seongsan.svg" alt="성산일출봉"></div><svg width="390" height="600" style="position:absolute;left:0;top:0;z-index:2;pointer-events:none"><line x1="151" y1="155" x2="46" y2="133" stroke="#24322C" stroke-width="2" stroke-dasharray="3 3"/><circle cx="151" cy="155" r="5" fill="#F39A45" stroke="#24322C" stroke-width="2"/><line x1="155" y1="182" x2="50" y2="218" stroke="#24322C" stroke-width="2" stroke-dasharray="3 3"/><circle cx="155" cy="182" r="5" fill="#F39A45" stroke="#24322C" stroke-width="2"/><line x1="311" y1="382" x2="256" y2="450" stroke="#24322C" stroke-width="2" stroke-dasharray="3 3"/><circle cx="311" cy="382" r="5" fill="#F39A45" stroke="#24322C" stroke-width="2"/></svg><div class="bubble" style="left:1px;top:115px"><img src="../img/b00.webp" alt=""><div>서울<small>스티커 12</small></div></div><div class="bubble" style="left:5px;top:200px"><img src="../img/a18.webp" alt=""><div>수원<small>스티커 3</small></div></div><div class="bubble" style="left:211px;top:432px"><img src="../img/b04.webp" alt=""><div>부산<small>스티커 5</small></div></div><div class="legend">🏯 색 있는 랜드마크 = 미션 성공 · 회색 = 아직</div>
   </div>
-  <div class="card" style="margin-top:12px;display:flex;justify-content:space-around;text-align:center">
-    <div><div class="jua" style="font-size:24px;color:var(--forest)">3곳</div><div class="sub">다녀온 시</div></div>
-    <div><div class="jua" style="font-size:24px;color:var(--forest)">20개</div><div class="sub">내 스티커</div></div>
-    <div><div class="jua" style="font-size:24px;color:var(--forest)">41장</div><div class="sub">사진</div></div>
+  <div style="padding:0 16px 20px">
+    <div class="card" style="margin-top:12px;display:flex;justify-content:space-around;text-align:center">
+      <div><div class="jua" style="font-size:24px;color:var(--forest)">3곳</div><div class="sub">다녀온 시</div></div>
+      <div><div class="jua" style="font-size:24px;color:var(--forest)">20개</div><div class="sub">내 스티커</div></div>
+      <div><div class="jua" style="font-size:24px;color:var(--forest)">2/6</div><div class="sub">랜드마크</div></div>
+    </div>
+    <div class="sec">시별 앨범</div>
+    <div class="card city"><div class="stack"><img src="../img/theme-pastel.jpg" style="left:10px;top:8px" alt=""><img src="../img/bench.jpg" style="left:0;top:0" alt=""></div><div class="grow"><div class="jua" style="font-size:24px">수원</div><div class="sub">내 스티커 3 · 친구 추천 1 · 사진 7</div><div class="sub">2026.11.20 ~ 11.29</div></div><span>›</span></div>
   </div>
-  <div class="sec">시별 앨범</div>
-  <div class="card city"><div class="stack"><img src="../img/theme-pastel.jpg" style="left:10px;top:8px" alt=""><img src="../img/bench.jpg" style="left:0;top:0" alt=""></div><div class="grow"><div class="jua" style="font-size:24px">수원</div><div class="sub">내 스티커 3 · 친구 추천 1 · 사진 7</div><div class="sub">2026.11.20 ~ 11.29</div></div><span>›</span></div>
-  <p class="sub" style="margin-top:10px">친구가 보낸 스티커는 앨범에 점선 스티커로 함께 보이고, 숫자는 따로 세요.</p>
 </div>
+<div class="head" style="top:55px"><span class="pillbtn" style="font-size:16px">📔 추억 앨범</span><span class="pillbtn">2026 ▾</span></div>
 <nav class="tabbar" data-on="album"></nav>
 <script src="tabbar2.js"></script>
 </body>

@@ -70,14 +70,14 @@ window.V2 = (function () {
     { kind: 'mine', x: 650, y: 650, sticker: 'b04', href: 'V2MySticker.dc.html' },
     { kind: 'gift', x: 340, y: 470, sticker: 'a13', from: '테스트계정', href: 'V2FriendSticker.dc.html' },
     { kind: 'gift', x: 680, y: 320, sticker: 'a17', from: '골목참새', href: 'V2FriendSticker.dc.html' },
-    { kind: 'lm', x: 300, y: 262, emoji: '🏯', name: '수원화성' },
+    { kind: 'lm', x: 300, y: 262, art: 'hwaseong', name: '수원화성' },
     { kind: 'me', x: 420, y: 420 },
   ];
 
   function markerHTML(m) {
     if (m.kind === 'mine') return `<a class="mk mine" href="${m.href}"><img src="../img/${m.sticker}.webp" alt="내 스티커"></a>`;
     if (m.kind === 'gift') return `<a class="mk gift" href="${m.href}" aria-label="${m.from}님이 보낸 스티커"><div class="bub">From. <b>${m.from}</b></div><div class="ring"><img src="../img/${m.sticker}.webp" alt=""></div></a>`;
-    if (m.kind === 'lm') return `<div class="mk lm"><div class="ic">${m.emoji}</div><div class="tx">${m.name}</div></div>`;
+    if (m.kind === 'lm') return `<div class="mk lm"><img src="../img/lm/${m.art}.svg" alt=""><div class="tx">${m.name}</div></div>`;
     if (m.kind === 'me') return `<div class="mk"><div class="me"></div></div>`;
     return '';
   }

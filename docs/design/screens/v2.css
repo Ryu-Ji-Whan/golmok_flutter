@@ -17,10 +17,12 @@
 .dongtag .nm { left: 0; top: 4px; transform: translateX(-50%); white-space: nowrap; font: 700 11px/1.2 'Noto Sans KR', sans-serif; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.92); border: 1.5px solid #24322C; }
 .dongtag.open .nm { top: -12px; background: #24322C; color: #fff; font-size: 12px; }
 .dongtag.open .nm b { color: #FFE19A; }
-/* 랜드마크: 작게 (아이콘 30px, 이름은 짧은 꼬리표) */
-.lm .ic { left: -15px; top: -34px; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px;
-  background: linear-gradient(#FFE9A8, #F7C548); border: 2.5px solid #24322C; box-shadow: 0 0 0 3px rgba(247,197,72,.4); }
-.lm .tx { left: 0; top: -2px; transform: translateX(-50%); white-space: nowrap; font: 800 10px/1.2 'Noto Sans KR', sans-serif; padding: 1px 6px; border-radius: 999px; background: #fff; border: 1.5px solid #24322C; }
+/* 랜드마크: 입체 그림이 땅에 딱 서 있게 (발밑이 그 자리), 이름은 작은 꼬리표 */
+.lm img { left: -27px; top: -56px; width: 54px; height: 54px; filter: drop-shadow(1px 2px 0 rgba(36,50,44,.25)); transform-origin: 50% 100%; animation: lmUp .6s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes lmUp { from { transform: scaleY(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.lm .tx { left: 0; top: 0; transform: translateX(-50%); white-space: nowrap; font: 800 10px/1.2 'Noto Sans KR', sans-serif; padding: 1px 6px; border-radius: 999px; background: #FFE9A8; border: 1.5px solid #24322C; }
+.lm.todo img { filter: grayscale(1) brightness(1.15); opacity: .55; }
+.lm.todo .tx { background: #fff; color: var(--muted); }
 /* 멀리서 보면 숨기는 것들 */
 .far .lm, .far .dongtag:not(.open) .nm, .far .gift .bub { opacity: 0; pointer-events: none; }
 .lm, .dongtag .nm, .gift .bub { transition: opacity .3s; }
