@@ -86,6 +86,9 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
   LatLng? _pick;
   LatLng? _view; // 지도 가운데 (근처 잠긴 동네를 그리려고)
   bool _locating = false;
+
+  /// 숨긴 랜드마크 미션 (그 반경을 벗어났다 다시 오면 또 보임)
+  String? _lmHidden;
   bool _unlocking = false;
   String? _drawnFor; // 마지막으로 지도에 올린 상태 (같으면 다시 안 보냄)
   AppStore? _store;
@@ -243,7 +246,10 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
     final hereOpen = here != null && s.isUnlocked(here.code);
     final st = hereOpen ? s.statOf(here.code) : null;
     final hereName = here?.name ?? '';
-    final lm = s.landmarkHere();
+    final near = s.landmarkHere();
+    if (near?.id != _lmHidden) _lmHidden = null; // 반경을 벗어나면 숨김 풀림
+    // 이미 깬 랜드마크·숨긴 미션은 버튼을 안 띄움 (랜드마크 도감에서는 언제든 볼 수 있음)
+    final lm = near == null || s.landmarksDone.contains(near.id) || near.id == _lmHidden ? null : near;
     final top = MediaQuery.of(context).padding.top;
     return Stack(children: [
       Positioned.fill(
@@ -331,6 +337,7 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
               label: '${lm.name} 미션',
               color: const Color(0xFFF7C548),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LandmarkScreen(landmark: lm))),
+              onClose: () => setState(() => _lmHidden = lm.id),
             ),
             const SizedBox(height: 10),
           ],
@@ -409,8 +416,9 @@ class _LockedCard extends StatelessWidget {
 
 /// 지도 위 흰 알약 버튼
 class _RoundBtn extends StatelessWidget {
-  const _RoundBtn({required this.icon, required this.label, required this.onTap, this.color});
+  const _RoundBtn({required this.icon, required this.label, required this.onTap, this.color, this.onClose});
   final IconData icon;
+  final VoidCallback? onClose;
   final String label;
   final VoidCallback onTap;
   final Color? color;
@@ -430,6 +438,18 @@ class _RoundBtn extends StatelessWidget {
               Icon(icon, size: 18, color: C.forest),
               const SizedBox(width: 6),
               Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: C.forest)),
+              if (onClose != null) ...[
+                const SizedBox(width: 4),
+                // 숨기기 (×)
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onClose,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Icon(Icons.close_rounded, size: 18, color: C.forest.withValues(alpha: 0.7)),
+                  ),
+                ),
+              ],
             ]),
           ),
         ),

@@ -62,6 +62,7 @@
   - 자물쇠 그림 = Codex (2026-11-29, 이모지 🔒 대신): 지도 `assets/map/lock/lock.webp`·지금 있는 동 `lock-here.webp`, 해금 축하 `assets/images/lock/lock→lock-open.webp`
   - 내 위치 점은 DOM 표시(`.me-dot`)라 안개 위에 그려짐 (예전 GL 층은 안개에 같이 흐려졌음)
 - 랜드마크 미션 `progress.dart` landmarks (2026-11-29 경희대 국제캠퍼스 정문 `khu_gate` 추가): 반경 안에서 **카메라로** 찍으면 성공 → 지도에 입체 그림이 "세워짐"
+  - 동네 지도 오른쪽 "○○ 미션" 버튼: 반경 안에서만, **이미 깬 곳은 안 뜸**, ×로 숨김(반경을 벗어났다 다시 오면 또 뜸, 2026-11-30 사용자 의견). 도감에서는 언제든
   - 인증 = **위치 + 방향** (2026-11-29 사용자 결정 "2번"): 반경 안 + 25m보다 멀면 `_AimSheet`에서 폰 뒤쪽 카메라가 랜드마크 방향 ±35° 안에 0.6초 있어야 "이 방향으로 찍기"가 켜짐. 센서가 3초 안에 답 없으면 그냥 찍게 함. 사진 속 내용(AI·유사도) 확인은 안 함
   - 방향 `lib/data/heading.dart`: 안드로이드 sensors_plus, 아이폰은 build.yml이 AppDelegate에 넣는 CoreMotion 채널 `golmok/heading`(보정된 자기장). 자북 보정 -8.5°
 - 알림 `reminders.dart` (flutter_local_notifications, 폰에서 예약): 앱을 내릴 때 다시 예약 — 내일 19:00 / 모레 12:30 / 나흘 뒤 19:00, 곧 오르는 칭호·근처 잠긴 동·랜드마크. 프로필에 "알림 시험 보내기(10초 뒤)"
