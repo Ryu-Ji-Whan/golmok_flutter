@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../data/dongs.dart';
 import '../data/places.dart';
 import '../data/store.dart';
 import '../theme.dart';
@@ -48,7 +49,9 @@ class _AreaPickerState extends State<AreaPicker> {
       if (r != LocateResult.ok && mounted) toast(context, '위치를 켜면 지금 있는 동네를 찾아 드려요');
     }
     final p = s.lastPos;
-    final place = p == null ? null : await Places.reverse(p.lat, p.lng);
+    // 지금 위치의 동네는 폰 안의 행정동 경계로 찾는다 (좌표를 바깥 지도 서버에 보내지 않음)
+    final d = p == null ? null : Dongs.at(p);
+    final place = d == null ? null : Place([d.city, d.gu, d.name].where((x) => x.isNotEmpty).join(' '), d.center.lat, d.center.lng);
     if (!mounted) return;
     setState(() {
       _locating = false;

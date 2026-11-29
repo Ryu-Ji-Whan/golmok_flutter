@@ -57,6 +57,10 @@ class AlbumTab extends StatefulWidget {
 
 class _AlbumTabState extends State<AlbumTab> {
   final _map = MapHandle();
+  String? _drawn; // 지도에 올린 기록 상태 (바뀌면 다시 올린다)
+
+  String _signature(AppStore s) =>
+      '${s.spots.length}|${s.spots.isEmpty ? '' : s.spots.first.id}|${s.landmarksDone.length}|${s.spots.where((x) => !x.isGift).length}';
 
   @override
   void didUpdateWidget(AlbumTab old) {
@@ -73,6 +77,7 @@ class _AlbumTabState extends State<AlbumTab> {
   Future<void> _sync() async {
     if (!_map.ready) return;
     final s = StoreScope.read(context);
+    _drawn = _signature(s);
     final rings = await _loadRegionRings();
     final groups = cityGroups(s);
     final perRegion = <String, int>{};
@@ -130,6 +135,11 @@ class _AlbumTabState extends State<AlbumTab> {
     final groups = cityGroups(s);
     final top = MediaQuery.of(context).padding.top;
     final done = landmarks.where((l) => s.landmarksDone.contains(l.id)).length;
+    // 기록을 지우거나 붙여서 바뀌었으면 지도도 다시 (시 앨범에서 마지막 스티커를 지우고 돌아온 경우 등)
+    if (_drawn != null && _drawn != _signature(s)) {
+      _drawn = _signature(s);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
+    }
     return Scaffold(
       body: ListView(padding: EdgeInsets.zero, physics: const ClampingScrollPhysics(), children: [
         SizedBox(

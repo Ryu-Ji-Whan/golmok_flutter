@@ -40,20 +40,23 @@ class Reminders {
     } catch (_) {}
   }
 
-  /// 알림 권한 묻기 (처음 한 번)
-  static Future<void> askPermission() async {
+  /// 알림 권한 묻기. 허용됐으면 true (거부하면 false — 켰다고 표시하지 않으려고)
+  static Future<bool> askPermission() async {
     await init();
-    if (!_ready) return;
+    if (!_ready) return false;
     try {
-      await _p.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
-      await _p.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()?.requestPermissions(alert: true, badge: true, sound: true);
-    } catch (_) {}
+      final a = await _p.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
+      final i = await _p.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()?.requestPermissions(alert: true, badge: true, sound: true);
+      return a ?? i ?? true;
+    } catch (_) {
+      return false;
+    }
   }
 
-  /// 바로 알림 하나 (지오펜스 등)
-  static Future<void> showNow(String title, String body) async {
+  /// 바로 알림 하나 (지오펜스 등). 띄웠으면 true
+  static Future<bool> showNow(String title, String body) async {
     await init();
-    if (!_ready) return;
+    if (!_ready) return false;
     try {
       await _p.show(
         id: DateTime.now().millisecondsSinceEpoch % 100000 + 1000,
@@ -61,13 +64,15 @@ class Reminders {
         body: body,
         notificationDetails: const NotificationDetails(android: _channel, iOS: DarwinNotificationDetails()),
       );
-    } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
-  /// 시험: 10초 뒤 알림 하나 (앱을 내리거나 꺼도 오는지 보려고)
-  static Future<void> testIn10s() async {
-    await askPermission();
-    if (!_ready) return;
+  /// 시험: 10초 뒤 알림 하나 (앱을 내리거나 꺼도 오는지 보려고). 예약했으면 true, 권한이 없거나 실패하면 false
+  static Future<bool> testIn10s() async {
+    if (!await askPermission()) return false;
     try {
       await _p.zonedSchedule(
         id: 99,
@@ -77,7 +82,10 @@ class Reminders {
         notificationDetails: const NotificationDetails(android: _channel, iOS: DarwinNotificationDetails()),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
-    } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// 지금 상태로 보낼 말 (중요한 순서)

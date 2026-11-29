@@ -19,6 +19,9 @@ import 'store.dart';
 class GeoAlerts {
   static bool enabled = false;
 
+  /// 끄기·다시 깔기가 겹칠 때 예전 작업이 구역을 되살리지 않게 하는 번호
+  static int _gen = 0;
+
   static Future<void> load(AppDb db) async => enabled = await db.kv('geo_alerts') == '1';
 
   /// 켜기: 위치 "항상 허용"을 받아야 켜진다. 켜졌으면 true
@@ -27,7 +30,8 @@ class GeoAlerts {
     if (!st.isGranted) return false;
     st = await Permission.locationAlways.request();
     if (!st.isGranted) return false;
-    await Reminders.askPermission();
+    // 알림 권한이 없으면 구역에 들어가도 알릴 수 없으니 켜지 않는다
+    if (!await Reminders.askPermission()) return false;
     enabled = true;
     await db.setKv('geo_alerts', '1');
     await refresh(s);
@@ -36,6 +40,7 @@ class GeoAlerts {
 
   static Future<void> disable(AppDb db) async {
     enabled = false;
+    _gen++;
     await db.setKv('geo_alerts', '0');
     try {
       await ng.NativeGeofenceManager.instance.initialize();
@@ -46,6 +51,8 @@ class GeoAlerts {
   /// 지금 상태로 구역을 다시 깐다 (앱을 내릴 때)
   static Future<void> refresh(AppStore s) async {
     if (!enabled) return;
+    final gen = ++_gen;
+    bool stale() => !enabled || gen != _gen; // 그 사이에 껐거나 새로 깔기 시작함
     try {
       if (await Geolocator.checkPermission() != LocationPermission.always) return;
       final p = s.lastPos ?? s.home;
@@ -57,13 +64,17 @@ class GeoAlerts {
       final locked = Dongs.near(p, 4).where((d) => !s.isUnlocked(d.code) && d.code != here).toList()
         ..sort((a, b) => distanceM(p, a.center).compareTo(distanceM(p, b.center)));
       for (final d in locked.take(14)) {
+        if (stale()) break;
         await m.createGeofence(_fence('dong|${d.code}|${d.name}', d.center, 350), onGeofence);
       }
       final lms = landmarks.where((l) => !s.landmarksDone.contains(l.id) && distanceM(p, l.pos) < 80000).toList()
         ..sort((a, b) => distanceM(p, a.pos).compareTo(distanceM(p, b.pos)));
       for (final l in lms.take(5)) {
+        if (stale()) break;
         await m.createGeofence(_fence('lm|${l.id}|${l.name}', l.pos, l.radiusM.clamp(200, 2000).toDouble()), onGeofence);
       }
+      // 까는 도중에 껐으면 이미 깐 구역도 지운다
+      if (!enabled) await m.removeAllGeofences();
     } catch (_) {}
   }
 
@@ -84,11 +95,10 @@ Future<void> onGeofence(ng.GeofenceCallbackParams params) async {
     final parts = g.id.split('|');
     if (parts.length < 3) continue;
     final name = parts[2];
-    if (parts[0] == 'dong') {
-      await Reminders.showNow('🔒 $name 근처예요!', '지금 골목대장을 켜면 ${eulReul(name)} 해금할 수 있어요');
-    } else {
-      await Reminders.showNow('📸 $name 근처예요!', '${iGa(name)} 다 보이게 사진을 찍으면 내 지도에 $name 생겨요');
-    }
+    final shown = parts[0] == 'dong'
+        ? await Reminders.showNow('🔒 $name 근처예요!', '지금 골목대장을 켜면 ${eulReul(name)} 해금할 수 있어요')
+        : await Reminders.showNow('📸 $name 근처예요!', '${iGa(name)} 다 보이게 사진을 찍으면 내 지도에 $name 생겨요');
+    if (!shown) continue; // 못 띄웠으면 구역을 남겨 다음에 다시 알린다
     try {
       await ng.NativeGeofenceManager.instance.removeGeofenceById(g.id); // 한 번만 알린다
     } catch (_) {}

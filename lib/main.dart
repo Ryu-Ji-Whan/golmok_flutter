@@ -26,6 +26,7 @@ class _Boot extends StatefulWidget {
 
 class _BootState extends State<_Boot> {
   AppStore? _store;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -34,20 +35,33 @@ class _BootState extends State<_Boot> {
   }
 
   Future<void> _prepare() async {
+    if (_failed) setState(() => _failed = false);
     final wait = Future<void>.delayed(const Duration(milliseconds: 1400));
-    await Photos.init(); // 기록 사진이 들어 있는 앱 폴더 위치
-    await Dongs.load(); // 전국 행정동 경계 (동네 해금)
-    await Remote.init(); // 서버(Supabase) 연결. 키가 없거나 오프라인이면 폰 DB만 쓴다.
-    final store = await AppStore.load(); // 폰 안 데이터베이스에서 기록을 불러온다
-    await wait;
-    if (mounted) setState(() => _store = store);
+    try {
+      await Photos.init(); // 기록 사진이 들어 있는 앱 폴더 위치
+      await Dongs.load(); // 전국 행정동 경계 (동네 해금)
+      await Remote.init(); // 서버(Supabase) 연결. 키가 없거나 오프라인이면 폰 DB만 쓴다.
+      final store = await AppStore.load(); // 폰 안 데이터베이스에서 기록을 불러온다
+      await wait;
+      if (mounted) setState(() => _store = store);
+    } catch (e) {
+      debugPrint('시작 준비 실패: $e');
+      if (mounted) setState(() => _failed = true);
+    }
   }
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
         duration: const Duration(milliseconds: 500),
         child: _store == null
-            ? const MaterialApp(debugShowCheckedModeBanner: false, home: Scaffold(body: SplashView()))
+            ? MaterialApp(
+                debugShowCheckedModeBanner: false,
+                home: Scaffold(
+                  body: _failed
+                      ? SplashView(message: '준비하다 문제가 생겼어요', onRetry: _prepare)
+                      : const SplashView(),
+                ),
+              )
             : GolmokApp(store: _store!),
       );
 }

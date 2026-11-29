@@ -157,15 +157,17 @@ class ProfileScreen extends StatelessWidget {
               onChanged: (on) async {
                 final ok = await s.setGeoAlerts(on);
                 if (!ok && context.mounted) {
-                  toast(context, '위치 권한을 "항상 허용"으로 바꿔야 켜져요. 설정 → 골목대장 → 위치에서 바꿀 수 있어요');
+                  toast(context, '위치 "항상 허용"과 알림 허용이 모두 있어야 켜져요. 설정 → 골목대장에서 바꿀 수 있어요');
                 }
               },
             ),
             Padding(
               padding: const EdgeInsets.only(left: 12),
               child: OutlineButton('알림 시험 보내기 (10초 뒤)', icon: Icons.notifications_active_outlined, height: 46, onPressed: () async {
-                await Reminders.testIn10s();
-                if (context.mounted) toast(context, '10초 뒤에 알림이 와요. 앱을 내리거나 꺼 봐도 돼요');
+                final ok = await Reminders.testIn10s();
+                if (context.mounted) {
+                  toast(context, ok ? '10초 뒤에 알림이 와요. 앱을 내리거나 꺼 봐도 돼요' : '알림이 꺼져 있어요. 설정 → 골목대장 → 알림에서 켜 주세요');
+                }
               }),
             ),
           ]),
