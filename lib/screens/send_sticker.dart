@@ -98,7 +98,7 @@ class _SendStickerScreenState extends State<SendStickerScreen> with SingleTicker
   Widget build(BuildContext context) {
     final sp = widget.spot;
     return Scaffold(
-      appBar: AppBar(title: const Text('친구에게 스티커 보내기')),
+      appBar: AppBar(title: const Text('친구에게 추천하기')),
       body: Column(children: [
         // 보낼 스티커 (보내면 날아간다)
         SizedBox(
@@ -173,7 +173,7 @@ class _SendStickerScreenState extends State<SendStickerScreen> with SingleTicker
     return Column(children: [
       Padding(
         padding: EdgeInsets.fromLTRB(20, 4, 20, 6),
-        child: Text('누구에게 보낼까요? 이 기록의 정확한 위치·스티커·제목·메모가 가요. 걸은 길은 가지 않아요.',
+        child: Text('누구에게 추천할까요? 이 장소의 정확한 위치·스티커·이름·메모가 한 번에 가요.',
             style: TextStyle(fontSize: 13, color: C.muted, height: 1.5)),
       ),
       if (_hasPhoto)

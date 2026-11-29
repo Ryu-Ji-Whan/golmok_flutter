@@ -182,7 +182,7 @@ class _PhotoEditScreenState extends State<PhotoEditScreen> {
 
   Future<void> _share() => _run(() async {
         final path = await _renderToTemp();
-        final err = path == null ? '공유하지 못했어요. 다시 해 주세요' : await ImageOut.share(path, text: '#골목대장 #골목산책');
+        final err = path == null ? '공유하지 못했어요. 다시 해 주세요' : await ImageOut.share(path, text: '#골목대장 #나만의지도');
         if (err != null && mounted) toast(context, err);
       });
 
@@ -210,7 +210,7 @@ class _PhotoEditScreenState extends State<PhotoEditScreen> {
   @override
   Widget build(BuildContext context) {
     final s = StoreScope.of(context);
-    final area = (s.currentArea ?? s.profile?.areaName ?? '').split(' ').last;
+    final area = (s.currentDong?.name ?? s.profile?.areaName ?? '').split(' ').last;
     final stampText = [if (area.isNotEmpty) area, formatDate(widget.date ?? DateTime.now())].join(' · ');
     final character = s.profile?.characterId ?? 'a00';
     final mine = s.owned.map(stickerOf).where((x) => _cat == null || x.category == _cat).toList()..sort((a, b) => a.id.compareTo(b.id));

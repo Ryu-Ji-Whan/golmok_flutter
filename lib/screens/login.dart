@@ -164,7 +164,7 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
         child: ListView(padding: const EdgeInsets.fromLTRB(24, 0, 24, 24), children: [
           Center(child: Text('골목대장', style: jua(44))),
           const SizedBox(height: 4),
-          Text('내가 걸은 골목이 지도로 남아요', textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: C.muted)),
+          Text('동네를 해금하고 나만의 지도를 꾸며요', textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: C.muted)),
           const SizedBox(height: 12),
           const Center(child: StickerImg('a04', size: 120)),
           const SizedBox(height: 20),

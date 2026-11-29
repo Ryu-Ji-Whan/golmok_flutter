@@ -84,7 +84,7 @@ class _TermsScreenState extends State<TermsScreen> {
                 child: SingleChildScrollView(
                   child: Text(
                     '[약관 본문 자리]\n\n실제 서비스에서는 법무 검토를 거친 약관 전문이 들어가요.\n\n'
-                    '골목대장은 산책 경로와 위치를 지도에 기록하기 위해 위치 정보를 사용해요. '
+                    '골목대장은 지금 있는 동네를 해금하고 스티커 자리를 기록하기 위해 위치 정보를 사용해요. '
                     '기록은 기본적으로 이 폰 안에만 저장되고, 공유를 선택한 기록만 골목 피드에 보여요.',
                     style: TextStyle(fontSize: 14, color: C.muted, height: 1.6),
                   ),
@@ -326,7 +326,7 @@ class _LocationScreenState extends State<LocationScreen> {
   @override
   Widget build(BuildContext context) => _StepScaffold(
         step: 4,
-        title: '걸은 골목을 밝히려면\n위치가 필요해요',
+        title: '동네 자물쇠를 열려면\n위치가 필요해요',
         button: Column(mainAxisSize: MainAxisSize.min, children: [
           PrimaryButton(_busy ? '위치 확인 중…' : '위치 허용하기', icon: Icons.my_location, onPressed: _busy ? null : _allow),
           TextButton(
@@ -337,9 +337,9 @@ class _LocationScreenState extends State<LocationScreen> {
         children: const [
           Center(child: StickerImg('c04', size: 150)),
           SizedBox(height: 20),
-          _Reason(Icons.route, '산책 경로 그리기', '걸은 길을 지도 위에 선으로 남겨요'),
-          _Reason(Icons.cloud_outlined, '안개 걷기', '지나간 골목의 안개가 걷혀요'),
-          _Reason(Icons.lock_outline, '내 폰에만 저장', '기록은 공유를 고른 것만 이웃에게 보여요'),
+          _Reason(Icons.lock_open_rounded, '동네 해금', '지금 서 있는 동네의 자물쇠가 열려요'),
+          _Reason(Icons.add_location_alt_outlined, '스티커 자리', '마음에 드는 곳에 스티커를 붙여요'),
+          _Reason(Icons.lock_outline, '내 폰에만 저장', '기록은 내가 추천한 곳만 친구에게 가요'),
         ],
       );
 }
@@ -443,7 +443,7 @@ class DoneScreen extends StatelessWidget {
             const SizedBox(height: 14),
             Text('$name님, 환영해요!', textAlign: TextAlign.center, style: jua(28)),
             const SizedBox(height: 8),
-            Text('골목대장이 될 준비 끝!\n첫 산책에서 골목을 밝혀 보세요',
+            Text('골목대장이 될 준비 끝!\n지금 있는 동네부터 해금해 보세요',
                 textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: C.muted, height: 1.5)),
             const SizedBox(height: 20),
             CardBox(
@@ -470,7 +470,7 @@ class DoneScreen extends StatelessWidget {
             const SizedBox(height: 12),
             Text('내 동네 · ${draft.areaName}', style: TextStyle(fontSize: 13, color: C.muted)),
             const Spacer(),
-            PrimaryButton('첫 산책 시작하기', onPressed: () => _start(context)),
+            PrimaryButton('동네 지도 열기', onPressed: () => _start(context)),
           ]),
         ),
       ),

@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../widgets/area_picker.dart';
 import '../widgets/cartoon_map.dart' show mapThemes;
 import '../widgets/ui.dart';
+import 'dong_book.dart';
 import 'friends.dart';
 import 'map_theme.dart';
 
@@ -106,18 +107,25 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 12),
         CardBox(
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            Stat(formatDistance(s.totalDistance), '총 걸은 거리'),
-            Stat('${s.walkDays}일', '산책한 날'),
-            Stat('${s.spots.length}곳', '기록'),
+            Stat('${s.unlocked.length}곳', '해금한 동네'),
+            Stat('${s.spots.length}개', '스티커'),
+            Stat('${s.landmarksDone.length}개', '랜드마크'),
           ]),
         ),
         const SizedBox(height: 12),
         _MenuRow(
           icon: Icons.people_alt_outlined,
           title: '친구',
-          sub: s.friendRequests > 0 ? '받은 친구 요청 ${s.friendRequests}개' : '아이디·닉네임으로 친구 추가, 스티커 주고받기',
+          sub: s.friendRequests > 0 ? '받은 친구 요청 ${s.friendRequests}개' : '아이디·닉네임으로 친구 추가, 좋은 장소 추천 주고받기',
           badge: s.friendRequests,
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FriendsScreen())),
+        ),
+        const SizedBox(height: 8),
+        _MenuRow(
+          icon: Icons.menu_book_rounded,
+          title: '내 동네 도감',
+          sub: '해금한 동네와 칭호 모아 보기',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DongBookScreen())),
         ),
         const SizedBox(height: 8),
         _MenuRow(
@@ -126,7 +134,7 @@ class ProfileScreen extends StatelessWidget {
           sub: mapThemes.firstWhere((t) => t.id == s.mapTheme, orElse: () => mapThemes.first).name,
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MapThemeScreen())),
         ),
-        SectionTitle('내 스티커 보관함 ${s.owned.length}/${stickers.length}'),
+        SectionTitle('내 스티커 보관함 ${s.owned.length}/${stickers.length}', trailing: Text('칭호를 올리면 열려요', style: TextStyle(fontSize: 12, color: C.muted))),
         CardBox(
           padding: const EdgeInsets.all(10),
           child: Wrap(spacing: 4, runSpacing: 4, children: [
@@ -142,7 +150,7 @@ class ProfileScreen extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('데모 버전 안내', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
             SizedBox(height: 4),
-            Text('산책 경로, 안개 걷기, 스티커 기록은 이 폰에 저장되고, 카카오·이메일로 로그인하면 내 계정(서버)에도 저장돼요. 스티커 팩 결제는 아직 준비 중이에요.',
+            Text('해금한 동네·칭호·스티커 기록은 이 폰에 저장되고, 로그인하면 내 계정(서버)에도 저장돼요. 사진은 아직 이 폰에만 있어요.\n동 경계: 통계청 SGIS 행정동 경계(공공누리 제1유형), github.com/vuski/admdongkor 가공(CC BY 4.0)',
                 style: TextStyle(fontSize: 12, color: C.muted, height: 1.5)),
           ]),
         ),

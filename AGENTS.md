@@ -7,7 +7,9 @@
 
 - Flutter 앱 `lib/` — 화면 `lib/screens/`, 데이터 `lib/data/`(db·store·remote·places·geo), 공통 부품 `lib/widgets/`, 색 `lib/theme.dart`
 - 지도: `assets/map/cartoon_map.html`(MapLibre + OpenFreeMap 만화풍, WebView) ↔ `lib/widgets/cartoon_map.dart`
-- 폰 DB: SQLite `lib/data/db.dart` (지금 3판: 2판 explored에 area·at 칸, 3판 spots.from_name). 상태·동기화 `lib/data/store.dart`
+- 폰 DB: SQLite `lib/data/db.dart` (지금 4판: 3판 spots.from_name, 4판 spots.photos(JSON 목록)·dong). 상태·동기화 `lib/data/store.dart`
+- 동 경계: `assets/data/dong.json.gz` (전국 행정동 3,559개, 통계청 SGIS 공공누리1 + vuski/admdongkor CC BY 4.0 → **출처 표시 필수**, 프로필·도감에 적어 둠). 새 자료로 바꿀 때 `python3 -I tool/build_dong.py 원본.geojson assets/data/dong.json.gz`. 읽기·찾기 `lib/data/dongs.dart`
+  - OpenStreetMap은 한국 동 경계가 빠진 곳이 많고(수원 행궁동 없음) Overpass는 앱용 사용을 막아서 안 씀
 - 서버: Supabase `lib/data/remote.dart`, URL·공개 키 `lib/config.dart`
 - 동네 이름: OpenStreetMap Nominatim `lib/data/places.dart` (1초 1회 규칙, 실패 시 30초 쉼)
 
@@ -39,6 +41,23 @@
 - Supabase 기본 메일 서버라 인증 메일 템플릿 수정 불가(Custom SMTP 필요) — 지금은 기본 영어 메일
 
 ## 정해진 것 (바꾸기 전에 사용자와 상의)
+
+### 2판: 동네 해금 (2026-11-29 사용자 결정, 1판은 브랜치·태그 `backup/v1-sticker-map`·`v1-sticker-map`에 백업)
+- 산책 기능 뺌 (산책·안개 칸·걸은 거리·리더보드·피드·친구 방·상점·SNS 카드 화면 삭제). 앱 = **나만의 지도 백과사전: 동네를 해금하고 스티커로 장소를 기억**
+- 아래 탭 2개: **동네 지도**(`local_map.dart`, 해금·스티커) / **추억 앨범**(`album.dart`, 시별 앨범). 이름은 내가 추천, 사용자가 바꿀 수 있음
+- 해금: 행정동마다 자물쇠. 그 동 안에서 앱을 켜면(위치) 자동으로 열리고 흐린 지도. 해금한 동 안에서만 스티커 붙이기
+- 점수 = 그 동에 붙인 내 스티커 수 + 들른 날 수(하루 1점, 앱 켤 때·다시 열 때 위치로 셈). 받은(추천) 스티커는 점수 X
+  - 칭호 `progress.dart` tiers: 초보 0 / 여행자 5 / 주민 15 / 토박이 30 → "행궁동 여행자". 선명도 0.45→1
+  - 단계마다 새 스티커(1·2·3·4개, `unlockQueue` 순서). 처음 가진 스티커 = 기본 팩 + 환영 팩
+  - 서버 저장은 marks 표 재사용: dong(해금)·visit(동@날짜)·tier(동:단계)·landmark. 서버 SQL 변경 없음
+- 지도 안개(2판): 동 단위 캔버스. 잠긴 곳 짙게, 해금한 동은 clear만큼 걷힘, 경계선·자물쇠·이름표(줌 12.6 미만이면 숨김) `setRegions`
+- 랜드마크 미션 `progress.dart` landmarks 10곳: 반경 안에서 **카메라로** 찍으면 성공(금빛 표시). 사진 속 랜드마크 확인(AI)은 아직 안 함
+- 알림 `reminders.dart` (flutter_local_notifications, 폰에서 예약): 앱을 내릴 때 다시 예약 — 내일 19:00 / 모레 12:30 / 나흘 뒤 19:00, 곧 오르는 칭호·근처 잠긴 동·랜드마크. 위치로 깨우는 진짜 백그라운드 알림은 아직
+  - 안드로이드: build.yml이 desugaring·receiver·POST_NOTIFICATIONS를 넣음
+- 추억 앨범: 스티커를 붙인 시(특별·광역시는 시 전체, 그 밖은 ○○시/군)를 지도에 색칠+거품, 누르면 시간 순 앨범. 스티커 한 곳에 사진 10장까지
+- 공유는 좁게: **친구에게 추천하기**(예전 스티커 보내기)만. 피드·SNS 카드 없음
+
+### 1판에서 이어지는 것 (아래 중 산책·안개·리더보드·피드·친구 방·SNS 카드·내 지도 항목은 2판에서 없어짐)
 
 - 로그인: **아이디·비밀번호**(이메일 인증 가입) + **카카오**. 구글은 보류(`login.dart`에 주석으로 남김), Apple은 유료 개발자 계정 전까지 숨김
 - 카카오: Supabase가 항상 account_email을 요청 → 카카오 앱을 개인 개발자 비즈 앱으로 전환함, 이메일 동의항목 켜기가 필요
@@ -87,3 +106,5 @@
 - [ ] 지도 테마 7가지·콩 찍기 효과 실기기 확인 (특히 iOS 글씨체 로딩, 꽃잎 움직임 배터리). 레트로는 저해상도로 그리면 글씨가 깨져서 선명하게 그리고 격자·각진 길로 바꿈
 - [ ] 링크로 공유 (카드 먼저 했음, 사진 서버 저장 뒤 링크 → 웹/앱에서 기록 보기)
 - [ ] 실제 앱 스크린샷으로 README 갤러리 교체
+- [ ] 2판 실기기 확인: 자동 해금·축하, 동 경계 위치, 칭호·새 스티커, 사진 여러 장, 추억 앨범, 랜드마크, 알림(안드로이드 13+ 권한)
+- [ ] 2판에 맞춰 디자인 시안 `docs/design/`·발표 자료 고치기 (지금은 1판 화면)

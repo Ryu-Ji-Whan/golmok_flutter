@@ -43,6 +43,27 @@ class MapMark {
   Map<String, Object> toJson() => {'id': id, 'lng': pos.lng, 'lat': pos.lat, 'sticker': sticker, 'kind': kind, 'label': label};
 }
 
+/// 지도에 그릴 동네 하나
+class MapRegion {
+  const MapRegion({required this.id, required this.name, required this.rings, required this.center, this.open = false, this.clear = 0, this.here = false, this.label = ''});
+  final String id, name, label;
+  final List<List<List<double>>> rings;
+  final LatLng center;
+  final bool open, here;
+  final double clear;
+
+  Map<String, Object> toJson() => {
+        'id': id,
+        'name': name,
+        'label': label,
+        'rings': rings,
+        'center': center.toLngLat(),
+        'open': open,
+        'clear': clear,
+        'here': here,
+      };
+}
+
 /// 친구 방 지도에 그릴 경로 하나
 class MapTrack {
   const MapTrack(this.path, this.color, {this.name = ''});
@@ -73,8 +94,17 @@ class MapHandle {
 
   Future<void> goTo(LatLng p, {double? zoom}) => _js('goTo', [p.lng, p.lat, zoom]);
   Future<void> setFog(bool on) => _js('setFog', [on]);
-  Future<void> setExplored(Iterable<String> keys) => _js('setExplored', [keys.toList()]);
-  Future<void> addExplored(List<String> keys) => keys.isEmpty ? Future.value() : _js('addExplored', [keys]);
+  /// 동네들 (해금한 동 + 근처 잠긴 동). 안개·경계선·자물쇠·이름표를 그린다
+  Future<void> setRegions(List<MapRegion> regions) => _js('setRegions', [regions.map((r) => r.toJson()).toList()]);
+
+  /// 랜드마크 미션 표시
+  Future<void> setLandmarks(List<Map<String, Object>> items) => _js('setLandmarks', [items]);
+
+  /// 랜드마크가 반짝 나타나는 효과
+  Future<void> popLandmark(String id) => _js('popLandmark', [id]);
+
+  /// 추억 앨범: 스티커를 붙인 시들
+  Future<void> setCities(List<Map<String, Object>> items) => _js('setCities', [items]);
   Future<void> setPath(List<LatLng> path) => _js('setPath', [path.map((p) => p.toLngLat()).toList()]);
   Future<void> setOldPaths(List<List<LatLng>> paths) =>
       _js('setOldPaths', [paths.map((path) => path.map((p) => p.toLngLat()).toList()).toList()]);

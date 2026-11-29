@@ -2,17 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../data/remote.dart';
-
+import '../data/reminders.dart';
 import '../data/store.dart';
 
-import 'feed.dart';
-import 'mymap.dart';
-import 'shop.dart';
-import 'town.dart';
-import 'walk.dart';
+import 'album.dart';
+import 'local_map.dart';
 
-/// 로그인 뒤 첫 화면: 아래 탭 5개
+/// 로그인 뒤 첫 화면: 아래 탭 2개 (동네 지도 · 추억 앨범)
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -24,12 +20,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _tab = 0;
   Timer? _inbox;
 
-  // 친구가 보낸 스티커·친구 요청 확인: 앱을 켤 때, 다시 열 때, 켜 둔 동안 1분마다
+  // 친구가 추천한 장소·친구 요청 확인: 앱을 켤 때, 다시 열 때, 켜 둔 동안 1분마다
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _check(force: true));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _check(force: true);
+      Reminders.askPermission();
+    });
     _inbox = Timer.periodic(const Duration(minutes: 1), (_) => _check());
   }
 
@@ -42,9 +41,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _check(force: true);
-    // 앱을 내리면 아직 안 보낸 걸은 거리·밝힌 칸을 바로 서버로 (20초 기다리다 앱이 꺼지면 사라짐)
-    if (state == AppLifecycleState.paused) Remote.flushExplored();
+    final s = StoreScope.read(context);
+    if (state == AppLifecycleState.resumed) {
+      _check(force: true);
+      s.locate(); // 다시 열면 지금 동네를 확인 (들른 날 세기)
+    }
+    // 앱을 내리면: 지금 상태로 알림 다시 예약 (곧 오르는 칭호, 잠긴 근처 동네, 랜드마크)
+    if (state == AppLifecycleState.paused) Reminders.reschedule(s);
   }
 
   void _check({bool force = false}) {
@@ -58,11 +61,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: IndexedStack(index: _tab, children: [
-          const WalkTab(),
-          _visited.contains(1) ? MyMapTab(active: _tab == 1) : const SizedBox(),
-          _visited.contains(2) ? FeedTab(active: _tab == 2) : const SizedBox(),
-          _visited.contains(3) ? const TownTab() : const SizedBox(),
-          _visited.contains(4) ? const ShopTab() : const SizedBox(),
+          LocalMapTab(active: _tab == 0),
+          _visited.contains(1) ? AlbumTab(active: _tab == 1) : const SizedBox(),
         ]),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _tab,
@@ -72,11 +72,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             _visited.add(i);
           }),
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.directions_walk), label: '산책'),
-            NavigationDestination(icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map), label: '내 지도'),
-            NavigationDestination(icon: Icon(Icons.forum_outlined), selectedIcon: Icon(Icons.forum), label: '피드'),
-            NavigationDestination(icon: Icon(Icons.emoji_events_outlined), selectedIcon: Icon(Icons.emoji_events), label: '동네'),
-            NavigationDestination(icon: Icon(Icons.storefront_outlined), selectedIcon: Icon(Icons.storefront), label: '상점'),
+            NavigationDestination(icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map), label: '동네 지도'),
+            NavigationDestination(icon: Icon(Icons.photo_album_outlined), selectedIcon: Icon(Icons.photo_album), label: '추억 앨범'),
           ],
         ),
       );

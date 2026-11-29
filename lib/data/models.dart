@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'geo.dart';
 
 /// 로그인 방법: kakao / apple / google / guest(둘러보기)
@@ -101,11 +103,13 @@ class Spot {
     required this.memo,
     required this.createdAt,
     this.walkId,
-    this.photo,
-    this.visibility = SpotVisibility.all,
+    String? photo,
+    List<String>? photos,
+    this.visibility = SpotVisibility.me,
     this.shared = false,
     this.fromName,
-  });
+    this.dong,
+  }) : photos = photos ?? (photo == null ? const [] : [photo]);
 
   final String id;
   final double lat;
@@ -116,8 +120,14 @@ class Spot {
   final DateTime createdAt;
   final String? walkId;
 
-  /// 사진 (지금은 앱에 들어 있는 예시 사진 경로만)
-  final String? photo;
+  /// 사진들 ('file:photos/…'). 첫 장이 대표 사진
+  final List<String> photos;
+
+  /// 대표 사진 (없으면 null)
+  String? get photo => photos.isEmpty ? null : photos.first;
+
+  /// 이 스티커가 붙은 행정동 코드 (lib/data/dongs.dart). 모르면 null
+  final String? dong;
   final SpotVisibility visibility;
 
   /// 골목 피드에 공유했는지
@@ -128,8 +138,7 @@ class Spot {
 
   LatLng get pos => LatLng(lat, lng);
 
-  /// [clearPhoto]가 true면 사진을 뺀다 (photo: null 만으로는 "그대로 두기"와 구분이 안 되므로)
-  Spot copyWith({String? stickerId, String? title, String? memo, SpotVisibility? visibility, bool? shared, String? photo, bool clearPhoto = false}) => Spot(
+  Spot copyWith({String? stickerId, String? title, String? memo, SpotVisibility? visibility, bool? shared, List<String>? photos, String? dong}) => Spot(
         id: id,
         lat: lat,
         lng: lng,
@@ -138,10 +147,11 @@ class Spot {
         memo: memo ?? this.memo,
         createdAt: createdAt,
         walkId: walkId,
-        photo: clearPhoto ? null : (photo ?? this.photo),
+        photos: photos ?? this.photos,
         visibility: visibility ?? this.visibility,
         shared: shared ?? this.shared,
         fromName: fromName,
+        dong: dong ?? this.dong,
       );
 
   Map<String, Object?> toRow() => {
@@ -157,6 +167,8 @@ class Spot {
         'shared': shared ? 1 : 0,
         'created_at': createdAt.millisecondsSinceEpoch,
         'from_name': fromName,
+        'photos': jsonEncode(photos),
+        'dong': dong,
       };
 
   static Spot fromRow(Map<String, Object?> r) => Spot(
@@ -168,10 +180,12 @@ class Spot {
         title: r['title'] as String,
         memo: r['memo'] as String,
         photo: r['photo'] as String?,
-        visibility: SpotVisibility.values.firstWhere((v) => v.name == r['visibility'], orElse: () => SpotVisibility.all),
+        photos: r['photos'] == null ? null : (jsonDecode(r['photos'] as String) as List).cast<String>(),
+        visibility: SpotVisibility.values.firstWhere((v) => v.name == r['visibility'], orElse: () => SpotVisibility.me),
         shared: (r['shared'] as int) == 1,
         createdAt: DateTime.fromMillisecondsSinceEpoch(r['created_at'] as int),
         fromName: r['from_name'] as String?,
+        dong: r['dong'] as String?,
       );
 }
 

@@ -6,7 +6,7 @@ import '../data/store.dart';
 import '../theme.dart';
 import '../widgets/cartoon_map.dart';
 import '../widgets/ui.dart';
-import 'walk.dart' show buildMarks;
+import '../widgets/map_layers.dart';
 
 /// 친구에게 받은 스티커: 내 지도에서 그 자리를 보여 주고, "받기"를 누르면 스티커가 날아와 콩 붙는다.
 /// 받은 순간부터 내 기록이 된다 (보낸 친구가 원래 기록을 지워도 남음).
@@ -31,7 +31,8 @@ class _GiftReceiveScreenState extends State<GiftReceiveScreen> {
   Future<void> _ready() async {
     final s = StoreScope.read(context);
     _total = s.gifts.length;
-    await _map.setExplored(s.explored);
+    await _map.setRegions(buildRegions(s));
+    await _map.setLandmarks(buildLandmarks(s));
     await _map.setMarks(buildMarks(s));
     await _map.setMe(s.center);
     final g = _gift;

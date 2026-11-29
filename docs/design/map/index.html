@@ -49,6 +49,30 @@
 .pile-fan img { position: absolute; top: 4px; width: 32px; height: 32px; object-fit: contain; margin-left: 2px; }
 .pile-count { position: absolute; right: -10px; top: -10px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: #E4572E; color: #FFFFFF;
   border: 2.5px solid #24322C; font: 800 14px/21px sans-serif; text-align: center; box-sizing: border-box; }
+/* 동네 자물쇠·이름표 (2판: 동네 해금) — 바깥 요소는 지도가 자리를 옮기므로 움직임은 안쪽에만 */
+.dong { padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.dong .lk { width: 30px; height: 30px; border-radius: 50%; background: #FFFFFF; border: 2.5px solid #24322C; box-shadow: 2px 2px 0 rgba(36,50,44,.4);
+  display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; }
+.dong .nm { font: 700 11px/1.2 sans-serif; color: #24322C; white-space: nowrap; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.9); border: 1.5px solid #24322C; }
+.dong.open .nm { background: #24322C; color: #FFFFFF; font-size: 12px; }
+.dong.open .nm b { color: #FFE19A; font-weight: 800; }
+.dong.here .lk { animation: lkwig 1.4s ease-in-out infinite; background: #FFE19A; }
+@keyframes lkwig { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-6deg); } }
+.far .dong { display: none; }
+/* 랜드마크 */
+.lm { padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.lm .ic { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;
+  background: linear-gradient(#FFE9A8, #F7C548); border: 3px solid #24322C; box-shadow: 0 0 0 4px rgba(247,197,72,.45), 2px 3px 0 rgba(36,50,44,.4); }
+.lm .tx { margin-top: 2px; font: 800 11px/1.2 sans-serif; color: #24322C; white-space: nowrap; padding: 1px 7px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid #24322C; }
+.lm.todo .ic { background: rgba(255,255,255,.75); border-style: dashed; box-shadow: none; filter: grayscale(1); opacity: .8; }
+.lm.todo .tx { opacity: .85; }
+/* 추억 앨범: 시 거품 */
+.city { padding: 0 0 9px; border: 0; background: none; cursor: pointer; }
+.city::after { content: ''; position: absolute; left: 50%; bottom: 0; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top: 10px solid #24322C; }
+.city .bx { display: flex; align-items: center; gap: 4px; padding: 3px 10px 3px 4px; border-radius: 999px; background: #FFFFFF; border: 2.5px solid #24322C; box-shadow: 2px 3px 0 rgba(36,50,44,.35); }
+.city img { width: 32px; height: 32px; object-fit: contain; }
+.city .t { font: 800 13px/1.15 sans-serif; color: #24322C; white-space: nowrap; text-align: left; }
+.city .t small { display: block; font-weight: 700; font-size: 11px; color: #A4500B; }
 </style>
 </head>
 <body>
@@ -477,25 +501,20 @@ const queue = [];
 // 지도가 준비되기 전(또는 테마를 바꿔 다시 그리는 중)에 Flutter가 보낸 명령은 모아 뒀다가 준비되면 실행한다.
 function whenReady(fn) { if (ready) fn(); else queue.push(fn); }
 
-// ── 안개: Flutter의 lib/data/geo.dart 와 같은 격자(20m 칸) ──
-const CELL_M = 20, M_PER_DEG_LAT = 111320;
-const D_LAT = CELL_M / M_PER_DEG_LAT;
-const D_LNG = CELL_M / (M_PER_DEG_LAT * Math.cos(37.5 * Math.PI / 180));
-let explored = new Set();
-let fogOn = true;
-
-// 안개는 지도 위에 얹은 투명한 캔버스에 그린다.
-// 밝힌 칸마다 크기가 조금씩 다른 동그라미로 구멍을 뚫어서, 안개 가장자리가 구름처럼 몽글몽글해진다.
-const FOG_DEFAULT = 'rgba(112, 120, 114, 0.5)';
-let FOG_COLOR = FOG_DEFAULT;
-let fogCanvas = null, fogCtx = null, fogQueued = false;
-
-// 칸마다 늘 같은 값이 나오는 0~1 난수 (그릴 때마다 모양이 바뀌지 않게)
+// 칸마다 늘 같은 값이 나오는 0~1 난수 (테마 무늬가 그릴 때마다 바뀌지 않게)
 function hash01(i, j, salt) {
   let h = (i * 374761393 + j * 668265263 + salt * 2147483647) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
 }
+
+// ── 안개 (2판): 동네 단위. 해금한 동만 구멍을 뚫고, 많이 기록할수록 더 맑게(clear 0~1) ──
+// regions = [{id, name, label, rings: [[[경도, 위도], ...], ...], open, clear, here}]
+let fogOn = true;
+let regions = [];
+const FOG_DEFAULT = 'rgba(112, 120, 114, 0.5)';
+let FOG_COLOR = FOG_DEFAULT;
+let fogCanvas = null, fogCtx = null, fogQueued = false;
 
 function setupFogCanvas() {
   fogCanvas = document.createElement('canvas');
@@ -523,6 +542,14 @@ function renderFog() {
   requestAnimationFrame(() => { fogQueued = false; drawFog(); });
 }
 
+function regionPath(ctx, rg) {
+  ctx.beginPath();
+  for (const ring of rg.rings) {
+    ring.forEach((c, k) => { const p = map.project(c); if (k) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
+    ctx.closePath();
+  }
+}
+
 function drawFog() {
   if (!fogCtx || !map) return;
   const ctx = fogCtx, r = window.devicePixelRatio || 1;
@@ -531,51 +558,113 @@ function drawFog() {
   ctx.clearRect(0, 0, W, H);
   if (!fogOn) return;
   ctx.setTransform(r, 0, 0, r, 0, 0);
+  // 잠긴 곳: 짙은 안개 두 겹
   ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
   ctx.fillStyle = FOG_COLOR;
   ctx.fillRect(0, 0, W / r, H / r);
+  ctx.globalAlpha = 0.55;
+  ctx.fillRect(0, 0, W / r, H / r);
+  ctx.globalAlpha = 1;
 
-  // 지금 화면에 보이는 칸만 그린다
   const b = map.getBounds();
-  const i0 = Math.floor(b.getSouth() / D_LAT) - 2, i1 = Math.floor(b.getNorth() / D_LAT) + 2;
-  const j0 = Math.floor(b.getWest() / D_LNG) - 2, j1 = Math.floor(b.getEast() / D_LNG) + 2;
-  const cells = [];
-  if ((i1 - i0 + 1) * (j1 - j0 + 1) < 60000) {
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) if (explored.has(i + ':' + j)) cells.push([i, j]);
-  } else {
-    for (const k of explored) {
-      const [i, j] = k.split(':').map(Number);
-      if (i >= i0 && i <= i1 && j >= j0 && j <= j1) cells.push([i, j]);
-    }
-  }
-  if (!cells.length) return;
-
-  // 1미터가 화면에서 몇 픽셀인지
-  const lat = map.getCenter().lat;
-  const mPerPx = 40075016.686 * Math.cos(lat * Math.PI / 180) / (512 * Math.pow(2, map.getZoom()));
-  const cellPx = CELL_M / mPerPx;
-  const holes = cells.map(([i, j]) => {
-    const p = map.project([(j + 0.5 + (hash01(i, j, 1) - 0.5) * 0.3) * D_LNG, (i + 0.5 + (hash01(i, j, 2) - 0.5) * 0.3) * D_LAT]);
-    return [p.x, p.y, cellPx * (0.75 + hash01(i, j, 3) * 0.25)];
-  });
-
-  // 동그라미로 안개를 걷어 낸다
+  const vis = regions.filter((rg) => rg.bb[0] <= b.getEast() && rg.bb[2] >= b.getWest() && rg.bb[1] <= b.getNorth() && rg.bb[3] >= b.getSouth());
+  // 해금한 동: 맑은 만큼 안개를 걷는다 (막 열었을 때는 흐릿하게 남음)
   ctx.globalCompositeOperation = 'destination-out';
   ctx.fillStyle = '#000';
-  ctx.beginPath();
-  for (const [x, y, rad] of holes) { ctx.moveTo(x + rad, y); ctx.arc(x, y, rad, 0, Math.PI * 2); }
-  ctx.fill();
-
-  // 남은 안개의 가장자리에만 하얀 테두리 (구름 느낌)
-  if (cellPx > 4) {
-    ctx.globalCompositeOperation = 'source-atop';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-    ctx.lineWidth = Math.min(4, Math.max(1.5, cellPx * 0.1));
-    ctx.beginPath();
-    for (const [x, y, rad] of holes) { const rr = rad + ctx.lineWidth * 0.4; ctx.moveTo(x + rr, y); ctx.arc(x, y, rr, 0, Math.PI * 2); }
-    ctx.stroke();
+  for (const rg of vis) {
+    if (!rg.open) continue;
+    ctx.globalAlpha = Math.max(0, Math.min(1, rg.clear));
+    regionPath(ctx, rg);
+    ctx.fill('evenodd');
   }
+  ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
+  // 경계선: 해금한 동은 진하게, 잠긴 동은 흰 점선
+  ctx.lineJoin = 'round';
+  for (const rg of vis) {
+    regionPath(ctx, rg);
+    if (rg.open) {
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.strokeStyle = THEME_INK(); ctx.lineWidth = 2.2; ctx.stroke();
+    } else {
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = rg.here ? 'rgba(255,225,154,.95)' : 'rgba(255,255,255,.6)';
+      ctx.lineWidth = rg.here ? 3 : 1.5;
+      ctx.stroke();
+    }
+  }
+  ctx.setLineDash([]);
+}
+function THEME_INK() { return (theme && theme.route && theme.route.casing) || '#24322C'; }
+
+// 동마다 자물쇠(잠김) 또는 이름표(해금: 동 이름 + 칭호)
+let regionMarkers = [];
+function drawRegionMarkers() {
+  regionMarkers.forEach((m) => m.remove());
+  regionMarkers = regions.map((rg) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'dong' + (rg.open ? ' open' : '') + (rg.here && !rg.open ? ' here' : '');
+    el.setAttribute('aria-label', rg.open ? rg.name + ' ' + (rg.label || '') : rg.name + ' 잠김');
+    if (!rg.open) {
+      const lk = document.createElement('div');
+      lk.className = 'lk';
+      lk.textContent = '🔒';
+      el.appendChild(lk);
+    }
+    const nm = document.createElement('div');
+    nm.className = 'nm';
+    nm.textContent = rg.name;
+    if (rg.open && rg.label) { const t = document.createElement('b'); t.textContent = ' ' + rg.label; nm.appendChild(t); }
+    el.appendChild(nm);
+    el.addEventListener('click', (e) => { e.stopPropagation(); post({ type: 'tap', kind: 'dong', id: rg.id }); });
+    return new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(rg.center).addTo(map);
+  });
+  zoomClass();
+}
+// 멀리서 보면 자물쇠·이름표를 숨긴다 (겹쳐서 지저분해짐)
+function zoomClass() { if (map) document.getElementById('map').classList.toggle('far', map.getZoom() < 12.6); }
+
+// 랜드마크 미션 표시. items = [{id, name, emoji, lng, lat, done}]
+let landmarkMarkers = [];
+function drawLandmarks() {
+  landmarkMarkers.forEach((m) => m.remove());
+  landmarkMarkers = last.landmarks.map((it) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'lm' + (it.done ? '' : ' todo');
+    el.setAttribute('aria-label', it.name + (it.done ? '' : ' 미션'));
+    const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = it.done ? it.emoji : '❔';
+    const tx = document.createElement('div'); tx.className = 'tx'; tx.textContent = it.name;
+    el.appendChild(ic); el.appendChild(tx);
+    el.addEventListener('click', (e) => { e.stopPropagation(); post({ type: 'tap', kind: 'landmark', id: it.id }); });
+    const m = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([it.lng, it.lat]).addTo(map);
+    m._gid = it.id;
+    return m;
+  });
+}
+
+// 추억 앨범: 스티커를 붙인 시를 색칠하고 거품 표시. items = [{id, name, count, sticker, lng, lat, rings}]
+let cityMarkers = [];
+function applyCities() {
+  const src = map.getSource('cities');
+  if (src) src.setData({ type: 'FeatureCollection', features: last.cities.map((c) => ({ type: 'Feature', properties: { id: c.id }, geometry: { type: 'MultiPolygon', coordinates: c.rings.map((r) => [r]) } })) });
+  cityMarkers.forEach((m) => m.remove());
+  cityMarkers = last.cities.map((c) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'city';
+    el.setAttribute('aria-label', c.name + ' 스티커 ' + c.count + '개');
+    const bx = document.createElement('div'); bx.className = 'bx';
+    const im = document.createElement('img'); im.src = 'stickers/' + c.sticker + '.webp'; im.alt = '';
+    const t = document.createElement('div'); t.className = 't'; t.textContent = c.name;
+    const sm = document.createElement('small'); sm.textContent = '스티커 ' + c.count; t.appendChild(sm);
+    bx.appendChild(im); bx.appendChild(t); el.appendChild(bx);
+    el.addEventListener('click', (e) => { e.stopPropagation(); post({ type: 'tap', kind: 'city', id: c.id }); });
+    return new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([c.lng, c.lat]).addTo(map);
+  });
 }
 
 const lineF = (coords) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: coords } });
@@ -585,7 +674,7 @@ let decoMarkers = [];
 let decoTouchedAt = 0; // 꾸미기를 누른 시각 (같은 누름이 지도 빈 곳 누름으로도 잡히지 않게)
 
 // 마지막으로 받은 내용 (테마를 바꿔 지도를 새로 만들 때 다시 올린다)
-const last = { path: [], old: [], me: null, spots: [], decos: [[], false, null], tracks: [] };
+const last = { path: [], old: [], me: null, spots: [], decos: [[], false, null], tracks: [], landmarks: [], cities: [] };
 let trackMarkers = [];
 
 function applyPath() { map.getSource('path').setData(lineF(last.path.length > 1 ? last.path : [])); }
@@ -740,8 +829,33 @@ function drawDecos() {
 window.goTo = (lng, lat, zoom) => whenReady(() => map.flyTo({ center: [lng, lat], zoom: zoom || map.getZoom(), speed: 1.6 }));
 window.setWobble = (on) => document.getElementById('map').classList.toggle('wobble', !!on);
 window.setFog = (on) => { fogOn = !!on; whenReady(renderFog); };
-window.setExplored = (keys) => { explored = new Set(keys); whenReady(renderFog); };
-window.addExplored = (keys) => { keys.forEach((k) => explored.add(k)); whenReady(renderFog); };
+/** 예전(산책) 안개 칸 — 2판에서는 쓰지 않는다 */
+window.setExplored = () => {};
+window.addExplored = () => {};
+/**
+ * 동네(행정동)들. items = [{id, name, label, rings, open, clear, here}]
+ * open = 해금, clear = 얼마나 맑은지 0~1, here = 지금 서 있는 동, label = 칭호(예: '여행자')
+ */
+window.setRegions = (items) => {
+  regions = (items || []).map((rg) => {
+    let w = 999, s = 999, e = -999, n = -999;
+    rg.rings.forEach((ring) => ring.forEach(([x, y]) => { if (x < w) w = x; if (x > e) e = x; if (y < s) s = y; if (y > n) n = y; }));
+    return Object.assign({}, rg, { bb: [w, s, e, n], center: rg.center || [(w + e) / 2, (s + n) / 2] });
+  });
+  whenReady(() => { renderFog(); drawRegionMarkers(); });
+};
+/** 랜드마크 미션. items = [{id, name, emoji, lng, lat, done}] */
+window.setLandmarks = (items) => { last.landmarks = items || []; whenReady(drawLandmarks); };
+/** 추억 앨범의 시들. items = [{id, name, count, sticker, lng, lat, rings}] */
+window.setCities = (items) => { last.cities = items || []; whenReady(applyCities); };
+/** 랜드마크가 반짝 나타나기 */
+window.popLandmark = (id) => whenReady(() => {
+  const m = landmarkMarkers.find((x) => x._gid === id);
+  if (!m) return;
+  const ic = m.getElement().querySelector('.ic');
+  if (ic && ic.animate) ic.animate([{ transform: 'scale(.2) rotate(-40deg)', opacity: 0 }, { transform: 'scale(1.5) rotate(10deg)', opacity: 1, offset: 0.6 }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.3,0,.4,1)' });
+  kongBurst(m.getElement());
+});
 /** 산책 경로. coords = [[경도, 위도], ...] */
 window.setPath = (coords) => { last.path = coords; whenReady(applyPath); };
 /** 지난 산책 경로들 (내 지도). paths = [[[경도, 위도], ...], ...] */
@@ -839,7 +953,7 @@ async function makeMap(id) {
   if (map) {
     const c = map.getCenter(); center = [c.lng, c.lat]; zoom = map.getZoom();
     if (kit) kit.dispose();
-    kit = null; spotMarkers = []; decoMarkers = []; pickMarker = null;
+    kit = null; spotMarkers = []; decoMarkers = []; pickMarker = null; regionMarkers = []; landmarkMarkers = []; cityMarkers = [];
     map.remove(); map = null; fogCanvas = null; fogCtx = null;
   }
   theme = t;
@@ -863,6 +977,9 @@ async function makeMap(id) {
     m.addSource('path', { type: 'geojson', data: EMPTY });
     m.addSource('me', { type: 'geojson', data: EMPTY });
     m.addSource('tracks', { type: 'geojson', data: EMPTY });
+    m.addSource('cities', { type: 'geojson', data: EMPTY });
+    m.addLayer({ id: 'cities-fill', type: 'fill', source: 'cities', paint: { 'fill-color': R.me, 'fill-opacity': 0.32 } });
+    m.addLayer({ id: 'cities-line', type: 'line', source: 'cities', paint: { 'line-color': R.casing, 'line-width': 1, 'line-opacity': 0.25 } });
     setupFogCanvas();
     m.addLayer({ id: 'oldpaths', type: 'line', source: 'oldpaths', layout: round, paint: { 'line-color': R.old, 'line-width': 4, 'line-opacity': 0.7 } });
     m.addLayer({ id: 'tracks-casing', type: 'line', source: 'tracks', layout: round, paint: { 'line-color': '#24322C', 'line-width': 8, 'line-opacity': 0.85 } });
@@ -874,7 +991,7 @@ async function makeMap(id) {
     m.addLayer({ id: 'me', type: 'circle', source: 'me', paint: { 'circle-radius': 8, 'circle-color': R.me, 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 3 } });
     kit = overlayKit();
     if (t.decorate) { try { t.decorate(kit); } catch (e) {} }
-    applyPath(); applyOld(); applyTracks(); applyMe(); drawSpots(); drawDecos();
+    applyPath(); applyOld(); applyTracks(); applyMe(); drawSpots(); drawDecos(); drawRegionMarkers(); drawLandmarks(); applyCities();
     ready = true;
     renderFog();
     queue.splice(0).forEach((fn) => fn());
@@ -883,7 +1000,7 @@ async function makeMap(id) {
   m.on('move', renderFog);
   m.on('click', (e) => setTimeout(() => { if (Date.now() - decoTouchedAt > 400) post({ type: 'mapTap', lat: e.lngLat.lat, lng: e.lngLat.lng }); }, 60));
   m.on('resize', resizeFog);
-  m.on('zoomend', layoutSpots);
+  m.on('zoomend', () => { layoutSpots(); zoomClass(); });
   m.on('moveend', () => {
     const c = m.getCenter();
     post({ type: 'move', lat: c.lat, lng: c.lng, zoom: m.getZoom() });
@@ -902,36 +1019,6 @@ window.themeIds = () => Object.keys(THEMES);
 // Flutter가 boot를 부르지 못한 경우(브라우저 미리보기 등)에는 주소의 ?theme= 또는 기본 테마로 시작
 setTimeout(() => { if (!starting) window.boot(new URLSearchParams(location.search).get('theme') || 'pastel'); }, 3000);
 
-// ── 미리보기: 주소 끝에 ?demo=walk 를 붙이면 골목을 걷는 흉내를 내며 안개를 걷는다 (앱에서는 쓰지 않음) ──
-if (new URLSearchParams(location.search).get('demo') === 'walk') {
-  const cellsAround = (lat, lng, radius) => {
-    const ci = Math.floor(lat / D_LAT), cj = Math.floor(lng / D_LNG), n = Math.ceil(radius / CELL_M) + 1, out = [];
-    for (let di = -n; di <= n; di++) for (let dj = -n; dj <= n; dj++) {
-      const dy = ((ci + di + 0.5) * D_LAT - lat) * M_PER_DEG_LAT;
-      const dx = ((cj + dj + 0.5) * D_LNG - lng) * M_PER_DEG_LAT * Math.cos(lat * Math.PI / 180);
-      if ((di === 0 && dj === 0) || Math.hypot(dx, dy) <= radius - CELL_M / 2) out.push((ci + di) + ':' + (cj + dj));
-    }
-    return out;
-  };
-  whenReady(() => {
-    let lat = 37.2826, lng = 127.0140, heading = 0.6;
-    const path = [[lng, lat]];
-    const step = () => {
-      heading += (Math.random() - 0.5) * 0.8;
-      lat += Math.cos(heading) * 12 / M_PER_DEG_LAT;
-      lng += Math.sin(heading) * 12 / (M_PER_DEG_LAT * Math.cos(lat * Math.PI / 180));
-      path.push([lng, lat]);
-      window.addExplored(cellsAround(lat, lng, 40));
-      window.setPath(path.slice());
-      window.setMe(lng, lat);
-      if (path.length % 15 === 0) map.easeTo({ center: [lng, lat], duration: 800 });
-    };
-    window.addExplored(cellsAround(lat, lng, 40));
-    window.setMe(lng, lat);
-    for (let k = 0; k < 40; k++) step();
-    setInterval(step, 400);
-  });
-}
 </script>
 </body>
 </html>

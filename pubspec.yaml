@@ -1,5 +1,5 @@
 name: golmok_flutter
-description: 골목대장 Flutter 버전 - 디자인 보드 화면 흐름 + 폰 안 데이터베이스(SQLite)
+description: 골목대장 - 동네를 해금하고 스티커로 꾸미는 나만의 지도
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -12,13 +12,15 @@ dependencies:
   webview_flutter: ^4.10.0   # 만화풍 지도 (MapLibre GL JS를 WebView 안에서)
   sqflite: ^2.3.3            # 폰 안 데이터베이스
   path: ^1.9.0
-  geolocator: ^13.0.1        # 산책 위치
+  geolocator: ^13.0.1        # 지금 있는 동네 (해금)
   supabase_flutter: ^2.8.0   # 서버: 이메일 계정, 기록 동기화, 피드, 리더보드
   image_picker: ^1.1.2       # 사진 찍기 · 앨범에서 고르기
   path_provider: ^2.1.4      # 사진을 넣어 둘 앱 폴더
   gal: ^3.0.1
   share_plus: ^13.3.1
   google_fonts: ^9.0.0
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:
@@ -43,6 +45,7 @@ flutter:
     - assets/map/
     - assets/map/stickers/
     - assets/images/
+    - assets/data/          # 전국 행정동 경계 (tool/build_dong.py 로 만듦)
   fonts:
     - family: Jua
       fonts:

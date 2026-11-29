@@ -4,7 +4,7 @@ import '../data/store.dart';
 import '../theme.dart';
 import '../widgets/cartoon_map.dart';
 import '../widgets/ui.dart';
-import 'walk.dart' show buildMarks;
+import '../widgets/map_layers.dart';
 
 /// 지도 테마 고르기: 위에서 내 지도로 미리 보고, 아래에서 고른다. 폰에만 저장
 class MapThemeScreen extends StatefulWidget {
@@ -20,7 +20,8 @@ class _MapThemeScreenState extends State<MapThemeScreen> {
 
   Future<void> _ready() async {
     final s = StoreScope.read(context);
-    await _map.setExplored(s.explored);
+    await _map.setRegions(buildRegions(s));
+    await _map.setLandmarks(buildLandmarks(s));
     await _map.setMarks(buildMarks(s));
     await _map.setMe(s.center);
     await _map.goTo(s.center, zoom: 16);

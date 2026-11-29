@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  LOCATION_TEXT: 걸은 골목을 지도에 밝히고 산책 경로를 기록하려고 위치를 써요
+  LOCATION_TEXT: 지금 있는 동네의 자물쇠를 열고 그 자리에 스티커를 붙이려고 위치를 써요
 
 jobs:
   android:
@@ -52,7 +52,20 @@ jobs:
           sed -i 's#android:label="[^"]*"#android:label="골목대장"#' $M
           # 카카오·구글 로그인 뒤 앱으로 돌아오는 주소 golmok://login-callback
           sed -i 's#</activity>#    <intent-filter>\n                <action android:name="android.intent.action.VIEW"/>\n                <category android:name="android.intent.category.DEFAULT"/>\n                <category android:name="android.intent.category.BROWSABLE"/>\n                <data android:scheme="golmok" android:host="login-callback"/>\n            </intent-filter>\n        </activity>#' $M
-          grep -n "permission\|android:label\|golmok" $M
+          # 동네 해금 알림(예약 알림): 재부팅 뒤 다시 예약, 알림 받는 곳 등록
+          sed -i 's#<application#<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application#' $M
+          sed -i 's#</application>#    <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>\n        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">\n            <intent-filter>\n                <action android:name="android.intent.action.BOOT_COMPLETED"/>\n                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>\n                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>\n            </intent-filter>\n        </receiver>\n    </application>#' $M
+          grep -n "permission\|android:label\|golmok\|receiver" $M
+          # 알림 플러그인은 desugaring이 필요하다 (flutter create가 만든 app/build.gradle.kts 고치기)
+          G=android/app/build.gradle.kts
+          python3 - "$G" <<'PY'
+          import re, sys
+          p = sys.argv[1]; s = open(p).read()
+          s = s.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", 1)
+          s += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+          open(p, "w").write(s)
+          PY
+          grep -n "Desugar\|desugar" $G
 
       - name: Fixed signing key (앱 업데이트를 덮어 설치할 수 있게)
         env:

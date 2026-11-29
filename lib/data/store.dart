@@ -6,9 +6,10 @@ import 'package:geolocator/geolocator.dart';
 
 import 'content.dart';
 import 'db.dart';
+import 'dongs.dart';
 import 'geo.dart';
 import 'models.dart';
-import 'places.dart';
+import 'progress.dart';
 import 'remote.dart';
 import '../theme.dart';
 import '../widgets/photo.dart';
@@ -20,40 +21,64 @@ String newId(String prefix) =>
 /// 위치 권한 결과
 enum LocateResult { ok, serviceOff, denied, deniedForever }
 
+/// 화면에 크게 축하해 줄 일 (해금·칭호 올라감·랜드마크)
+class Celebration {
+  Celebration.unlock(this.dong, this.newStickers)
+      : kind = 'unlock',
+        tierIndex = 0,
+        landmark = null;
+  Celebration.tier(this.dong, this.tierIndex, this.newStickers)
+      : kind = 'tier',
+        landmark = null;
+  Celebration.landmark(Landmark this.landmark)
+      : kind = 'landmark',
+        dong = null,
+        tierIndex = 0,
+        newStickers = const [];
+
+  final String kind;
+  final Dong? dong;
+  final int tierIndex;
+  final List<String> newStickers;
+  final Landmark? landmark;
+}
+
+String _day(DateTime t) => '${t.year}${t.month.toString().padLeft(2, '0')}${t.day.toString().padLeft(2, '0')}';
+
 /// 앱 전체 상태. 바뀌는 내용은 바로 데이터베이스(AppDb)에 저장한다.
+///
+/// 골목대장 2판(2026-11-29): 산책 대신 "동네 해금"
+/// - 동(행정동)마다 자물쇠. 그 동에 가서 앱을 켜면 열리고, 흐린 지도가 나타난다
+/// - 그 동에 스티커를 붙이고 자주 들르면(하루 한 번) 점수가 올라 지도가 진해지고 칭호·새 스티커를 받는다
 class AppStore extends ChangeNotifier {
   AppStore._(this._db);
   final AppDb _db;
 
   Profile? profile;
-  List<Walk> walks = [];
-  Walk? activeWalk;
   List<Spot> spots = [];
-  Set<String> explored = {};
   Set<String> owned = {};
-  Set<String> stamps = {};
-  Set<String> rewards = {};
-  Set<String> visitedStores = {};
-  List<Coupon> coupons = [];
 
-  final Set<String> likedPosts = {};
+  /// 해금한 동 (코드 → 해금한 시각)
+  Map<String, DateTime> unlocked = {};
 
-  /// 처음 위치를 잡은 곳. 캠페인 스팟·제휴 가게를 이 주변에 놓는다(데모).
+  /// 들른 날: '동코드@20261129'
+  Set<String> visits = {};
+
+  /// 칭호 보상을 받은 단계: '동코드:단계'
+  Set<String> tierMarks = {};
+
+  /// 미션을 깬 랜드마크
+  Set<String> landmarksDone = {};
+
+  /// 랜드마크 미션 사진 (id → 'file:photos/…')
+  Map<String, String> landmarkPhotos = {};
+
+  /// 처음 위치를 잡은 곳
   LatLng? home;
   LatLng? lastPos;
 
-  /// 지금 있는 동네 (예: "수원시 팔달구 행궁동"). 300m 넘게 움직이면 다시 확인한다.
-  String? currentArea;
-  LatLng? _areaAt;
-  bool _areaBusy = false;
-  DateTime? _areaFailedAt; // 실패하면 30초 쉬었다가 다시 (지도 서버 이용 규칙)
-  // 동네를 아직 모를 때 밝힌 칸 (동네를 알게 되면 이름을 채운다)
-  final Set<String> _untagged = {};
-  // 동네를 아직 모를 때 걸은 거리 (동네를 알게 되면 그 동네에 더한다)
-  double _untaggedMeters = 0;
-
-  /// 리더보드에 내 이름 숨기기
-  bool hideRank = false;
+  /// 지금 서 있는 동 (모르면 null)
+  Dong? currentDong;
 
   /// 지도 테마 (assets/map/cartoon_map.html 의 THEMES). 폰에만 저장
   String mapTheme = 'pastel';
@@ -65,13 +90,8 @@ class AppStore extends ChangeNotifier {
   int friendRequests = 0;
   DateTime? _inboxAt;
 
-  /// 새로 밝힌 칸 (지도에 바로 보내기 위해)
-  final List<String> _freshCells = [];
-
-  StreamSubscription<Position>? _gps;
-  Timer? _demoTimer;
-  double _demoHeading = 0;
-  bool get demoWalking => _demoTimer != null;
+  /// 아직 보여 주지 않은 축하 (화면이 하나씩 꺼내 보여 준다)
+  final List<Celebration> celebrations = [];
 
   bool get loggedIn => profile?.loggedIn ?? false;
 
@@ -79,55 +99,121 @@ class AppStore extends ChangeNotifier {
     final db = await AppDb.open();
     final s = AppStore._(db);
     s.profile = await db.profile();
-    s.walks = await db.walks();
-    // 앱이 꺼졌을 때 끝나지 않은 산책은 이어서 보여 준다.
-    final open = s.walks.where((w) => w.endedAt == null).toList();
-    if (open.isNotEmpty) {
-      s.activeWalk = open.first;
-      s.walks.remove(open.first);
-    }
     s.spots = await db.spots();
-    s.explored = await db.explored();
-    // 안개 칸 크기가 50m → 20m로 바뀌었다. 예전 기록이면 한 번만 옮긴다.
-    if (await db.kv('cell_m') != '20') {
-      if (s.explored.isNotEmpty) {
-        s.explored = migrateCells50to20(s.explored);
-        await db.replaceExplored(s.explored);
-        if (Remote.signedIn) {
-          await Remote.replaceExplored(s.explored);
-          await Remote.addMarks('meta', ['cell20']);
-        }
-      }
-      await db.setKv('cell_m', '20');
-    }
     s.owned = await db.marks('owned');
     if (s.owned.isEmpty) {
       s.owned = starterStickers.toSet();
       await db.addMarks('owned', s.owned);
     }
-    s.stamps = await db.marks('stamp');
-    s.rewards = await db.marks('reward');
-    s.visitedStores = await db.marks('store');
-    s.coupons = await db.coupons();
+    s.unlocked = await db.marksAt('dong');
+    s.visits = await db.marks('visit');
+    s.tierMarks = await db.marks('tier');
+    s.landmarksDone = await db.marks('landmark');
+    for (final id in s.landmarksDone) {
+      final ph = await db.kv('landmark_photo:$id');
+      if (ph != null) s.landmarkPhotos[id] = ph;
+    }
     final h = await db.kv('home');
     if (h != null) {
       final parts = h.split(',');
       s.home = LatLng(double.parse(parts[0]), double.parse(parts[1]));
     }
     s.lastPos = s.home;
-    s.hideRank = await db.kv('hide_rank') == '1';
+    if (s.home != null) s.currentDong = Dongs.at(s.home!);
     s.mapTheme = await db.kv('map_theme') ?? 'pastel';
     C.use(s.mapTheme);
+    await s._fillDongs();
     return s;
+  }
+
+  /// 예전(산책 시절) 기록이나 서버에서 받은 기록에 동 코드 채우기
+  Future<void> _fillDongs() async {
+    for (var i = 0; i < spots.length; i++) {
+      final sp = spots[i];
+      if (sp.dong != null) continue;
+      final d = Dongs.at(sp.pos);
+      if (d == null) continue;
+      spots[i] = sp.copyWith(dong: d.code);
+      await _db.saveSpot(spots[i]);
+    }
   }
 
   LatLng get center => lastPos ?? home ?? defaultCenter;
 
-  List<String> takeFreshCells() {
-    final out = List<String>.from(_freshCells);
-    _freshCells.clear();
-    return out;
+  // ── 동네 해금 ──
+  bool isUnlocked(String code) => unlocked.containsKey(code);
+
+  /// 이 자리에 스티커를 붙일 수 있는지 (해금한 동 안인지)
+  bool canStickAt(LatLng p) {
+    final d = Dongs.at(p);
+    return d != null && isUnlocked(d.code);
   }
+
+  DongStat statOf(String code) => DongStat(
+        code: code,
+        stickers: spots.where((x) => x.dong == code && x.fromName == null).length,
+        days: visits.where((v) => v.startsWith('$code@')).length,
+      );
+
+  /// 해금한 동들 (최근 해금한 순)
+  List<Dong> get unlockedDongs {
+    final list = unlocked.keys.map(Dongs.byCode).whereType<Dong>().toList();
+    list.sort((a, b) => unlocked[b.code]!.compareTo(unlocked[a.code]!));
+    return list;
+  }
+
+  /// 지금 서 있는 동을 연다. 이미 열렸거나 동을 모르면 null
+  Future<Celebration?> unlockHere() async {
+    final d = currentDong;
+    if (d == null || isUnlocked(d.code)) return null;
+    unlocked[d.code] = DateTime.now();
+    await _db.addMarks('dong', [d.code]);
+    Remote.addMarks('dong', [d.code]);
+    await _visit(d.code, check: false);
+    final got = await _grantTiers(d.code);
+    final c = Celebration.unlock(d, got);
+    celebrations.add(c);
+    notifyListeners();
+    return c;
+  }
+
+  /// 오늘 이 동에 들른 것으로 기록 (하루 한 번)
+  Future<void> _visit(String code, {bool check = true}) async {
+    final id = '$code@${_day(DateTime.now())}';
+    if (!visits.add(id)) return;
+    await _db.addMarks('visit', [id]);
+    Remote.addMarks('visit', [id]);
+    if (check) await _checkTier(code);
+  }
+
+  /// 점수가 올라 새 칭호가 되었으면 스티커를 주고 축하에 넣는다
+  Future<void> _checkTier(String? code) async {
+    if (code == null || !isUnlocked(code)) return;
+    final before = tierMarks.length;
+    final got = await _grantTiers(code);
+    if (tierMarks.length == before) return;
+    final d = Dongs.byCode(code);
+    if (d != null) celebrations.add(Celebration.tier(d, statOf(code).tierIndex, got));
+  }
+
+  /// 지금 점수까지 아직 안 받은 단계 보상을 모두 준다. 새로 받은 스티커 id들
+  Future<List<String>> _grantTiers(String code) async {
+    final t = statOf(code).tierIndex;
+    final got = <String>[];
+    for (var i = 0; i <= t; i++) {
+      final mark = '$code:$i';
+      if (tierMarks.contains(mark)) continue;
+      tierMarks.add(mark);
+      await _db.addMarks('tier', [mark]);
+      Remote.addMarks('tier', [mark]);
+      final next = unlockQueue.where((id) => !owned.contains(id) && !got.contains(id)).take(tiers[i].reward);
+      got.addAll(next);
+    }
+    if (got.isNotEmpty) await own(got);
+    return got;
+  }
+
+  Celebration? takeCelebration() => celebrations.isEmpty ? null : celebrations.removeAt(0);
 
   // ── 계정 ──
   /// 서버에 닉네임이 겹치면 오류 문장을 돌려주고 가입하지 않는다.
@@ -140,68 +226,57 @@ class AppStore extends ChangeNotifier {
     await _db.saveProfile(p);
     await own(gift);
     if (Remote.signedIn) {
-      // 로그인 전에 이 폰에서 걸었던 기록도 내 계정으로 올린다.
-      await Remote.uploadAll(
-        walks: walks,
-        spots: spots,
-        explored: explored,
-        marks: {'owned': owned, 'stamp': stamps, 'reward': rewards, 'store': visitedStores, 'meta': {'cell20'}},
-        coupons: coupons,
-      );
+      // 로그인 전에 이 폰에서 남긴 기록도 내 계정으로 올린다.
+      await Remote.uploadAll(walks: const [], spots: spots, explored: const {}, marks: _allMarks(), coupons: const []);
     }
     return null;
   }
 
-  /// 이메일로 로그인한 뒤: 서버에 내 데이터가 있으면 이 폰을 그 데이터로 바꾼다.
-  /// 서버에 프로필이 있으면 true(바로 산책 화면), 없으면 false(회원가입 이어서).
+  Map<String, Set<String>> _allMarks() => {
+        'owned': owned,
+        'dong': unlocked.keys.toSet(),
+        'visit': visits,
+        'tier': tierMarks,
+        'landmark': landmarksDone,
+      };
+
+  /// 로그인한 뒤: 서버에 내 데이터가 있으면 이 폰을 그 데이터로 바꾼다.
+  /// 서버에 프로필이 있으면 true, 없으면 false(회원가입 이어서).
   Future<bool> afterRemoteLogin() async {
     final d = await Remote.fetchAll();
     if (d == null || d.profile == null) return false;
-    stopTracking();
+    // 이 폰에만 있는 사진 목록은 지키기 (서버에는 대표 사진 경로만 있음)
+    final localPhotos = {for (final sp in spots) sp.id: sp.photos};
+    final keepTheme = mapTheme;
     await _db.wipe();
     profile = d.profile;
     await _db.saveProfile(d.profile!);
-    for (final w in d.walks) {
-      await _db.saveWalk(w);
-      await _db.addPoints(w.id, w.path);
+    spots = [
+      for (final sp in d.spots)
+        localPhotos[sp.id] != null && localPhotos[sp.id]!.isNotEmpty ? sp.copyWith(photos: localPhotos[sp.id]) : sp,
+    ];
+    for (final sp in spots) {
+      await _db.saveSpot(sp);
     }
-    for (final s in d.spots) {
-      await _db.saveSpot(s);
-    }
-    var cells = d.explored;
-    if (cells.isNotEmpty && !(d.marks['meta']?.contains('cell20') ?? false)) {
-      // 서버에 예전(50m 칸) 기록이 있으면 20m 칸으로 옮겨서 다시 올린다
-      cells = migrateCells50to20(cells);
-      await Remote.replaceExplored(cells);
-    }
-    await Remote.addMarks('meta', ['cell20']);
-    await _db.addExplored(cells);
-    await _db.setKv('cell_m', '20');
-    owned = {...starterStickers, ...?d.marks['owned']};
-    stamps = d.marks['stamp'] ?? {};
-    rewards = d.marks['reward'] ?? {};
-    visitedStores = d.marks['store'] ?? {};
+    final m = d.marks;
+    owned = {...starterStickers, ...?m['owned']};
     await _db.addMarks('owned', owned);
-    await _db.addMarks('stamp', stamps);
-    await _db.addMarks('reward', rewards);
-    await _db.addMarks('store', visitedStores);
-    for (final c in d.coupons) {
-      await _db.saveCoupon(c);
-    }
-    walks = d.walks.where((w) => w.endedAt != null).toList();
-    activeWalk = null;
-    spots = d.spots;
-    explored = cells;
-    coupons = d.coupons;
+    unlocked = {for (final c in m['dong'] ?? <String>{}) c: DateTime.now()};
+    await _db.addMarks('dong', unlocked.keys);
+    visits = m['visit'] ?? {};
+    await _db.addMarks('visit', visits);
+    tierMarks = m['tier'] ?? {};
+    await _db.addMarks('tier', tierMarks);
+    landmarksDone = m['landmark'] ?? {};
+    await _db.addMarks('landmark', landmarksDone);
     if (home != null) await _db.setKv('home', '${home!.lat},${home!.lng}');
-    hideRank = await Remote.hideRank() ?? hideRank;
-    await _db.setKv('hide_rank', hideRank ? '1' : '0');
+    await _db.setKv('map_theme', keepTheme);
+    await _fillDongs();
     notifyListeners();
     return true;
   }
 
   Future<void> logout() async {
-    if (activeWalk != null) await endWalk();
     if (profile != null) {
       profile = profile!.copyWith(loggedIn: false);
       await _db.saveProfile(profile!);
@@ -231,26 +306,23 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> reset() async {
-    stopTracking();
     await Remote.signOut();
     await _db.wipe();
-    await _db.setKv('cell_m', '20');
     profile = null;
-    walks = [];
-    activeWalk = null;
     spots = [];
-    explored = {};
     owned = starterStickers.toSet();
     await _db.addMarks('owned', owned);
-    stamps = {};
-    rewards = {};
-    visitedStores = {};
-    coupons = [];
+    unlocked = {};
+    visits = {};
+    tierMarks = {};
+    landmarksDone = {};
+    landmarkPhotos = {};
+    celebrations.clear();
     gifts = [];
     friendRequests = 0;
-    likedPosts.clear();
     home = null;
     lastPos = null;
+    currentDong = null;
     notifyListeners();
   }
 
@@ -264,7 +336,7 @@ class AppStore extends ChangeNotifier {
     return LocateResult.ok;
   }
 
-  /// 현재 위치를 한 번 잡는다.
+  /// 현재 위치를 한 번 잡는다. 지금 있는 동을 알아내고, 해금한 동이면 오늘 들른 것으로 센다.
   Future<LocateResult> locate() async {
     final r = await ensurePermission();
     if (r != LocateResult.ok) return r;
@@ -279,187 +351,23 @@ class AppStore extends ChangeNotifier {
     return LocateResult.ok;
   }
 
-  Future<LocateResult> startTracking() async {
-    final r = await ensurePermission();
-    if (r != LocateResult.ok) return r;
-    await _gps?.cancel();
-    _gps = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.best, distanceFilter: 5),
-    ).listen((pos) {
-      if (_demoTimer == null) onPosition(LatLng(pos.latitude, pos.longitude));
-    });
-    return LocateResult.ok;
-  }
-
-  void stopTracking() {
-    _gps?.cancel();
-    _gps = null;
-    stopDemoWalk();
-  }
-
-  /// 책상에서도 시험할 수 있게 1초마다 8m씩 골목을 걷는 흉내를 낸다.
-  void startDemoWalk() {
-    _demoTimer?.cancel();
-    _demoHeading = _rand.nextDouble() * 2 * math.pi;
-    _demoTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      _demoHeading += (_rand.nextDouble() - 0.5) * 0.9;
-      final p = center;
-      onPosition(offset(p, math.cos(_demoHeading) * 8, math.sin(_demoHeading) * 8));
-    });
-    notifyListeners();
-  }
-
-  void stopDemoWalk() {
-    _demoTimer?.cancel();
-    _demoTimer = null;
-    notifyListeners();
-  }
-
-  DateTime? _lastPosAt;
-
   Future<void> onPosition(LatLng p) async {
-    final prev = lastPos;
-    final now = DateTime.now();
-    final secs = _lastPosAt == null ? 0.0 : now.difference(_lastPosAt!).inMilliseconds / 1000;
-    _lastPosAt = now;
     lastPos = p;
     if (home == null) {
       home = p;
       await _db.setKv('home', '${p.lat},${p.lng}');
     }
-    final fresh = cellsAround(p).where((c) => !explored.contains(c)).toList();
-    final areaHere = _areaFresh(p) ? currentArea : null;
-    if (fresh.isNotEmpty) {
-      explored.addAll(fresh);
-      _freshCells.addAll(fresh);
-      if (areaHere == null) _untagged.addAll(fresh);
-      await _db.addExplored(fresh, area: areaHere);
-      Remote.addExplored(fresh, area: areaHere);
-    }
-    _lookupArea(p);
-    final w = activeWalk;
-    if (w != null) {
-      final step = prev == null ? 0.0 : distanceM(prev, p);
-      // GPS가 크게 튀는 값(200m 넘게 순간이동)은 거리에 넣지 않는다.
-      if (step < 200) {
-        w.distanceM += step;
-        // 동네 리더보드: 지금 있는 동네에 걸은 거리를 더한다.
-        // 데모 걷기(가짜 걸음)와 차·버스처럼 빠른 이동(초속 7m, 시속 25km 넘음)은 순위에 넣지 않는다
-        final fast = secs > 0 && step / secs > 7;
-        if (_demoTimer == null && !fast) {
-          if (areaHere != null) {
-            Remote.addAreaMeters(areaHere, step);
-          } else {
-            _untaggedMeters += step;
-          }
-        }
-      }
-      w.newCells += fresh.length;
-      w.path.add(p);
-      await _db.addPoint(w.id, w.path.length, p);
-      await _db.saveWalk(w);
-    }
+    currentDong = Dongs.at(p);
+    final d = currentDong;
+    if (d != null && isUnlocked(d.code)) await _visit(d.code);
     notifyListeners();
   }
-
-  // ── 지금 있는 동네 ──
-  bool _areaFresh(LatLng p) => currentArea != null && _areaAt != null && distanceM(_areaAt!, p) < 300;
-
-  /// 지금 위치의 동네 이름을 (필요할 때만) 지도 서버에 물어본다
-  Future<void> _lookupArea(LatLng p, {bool force = false}) async {
-    if (_areaBusy || (!force && _areaFresh(p))) return;
-    final failed = _areaFailedAt;
-    if (!force && failed != null && DateTime.now().difference(failed) < const Duration(seconds: 30)) return;
-    _areaBusy = true;
-    try {
-      final place = await Places.reverse(p.lat, p.lng);
-      if (place == null) {
-        _areaFailedAt = DateTime.now();
-        return;
-      }
-      _areaFailedAt = null;
-      currentArea = place.name;
-      _areaAt = p;
-      if (_untaggedMeters > 0) {
-        Remote.addAreaMeters(place.name, _untaggedMeters);
-        _untaggedMeters = 0;
-      }
-      if (_untagged.isNotEmpty) {
-        final cells = _untagged.toList();
-        _untagged.clear();
-        await _db.tagCells(cells, place.name);
-        Remote.tagCells(cells, place.name);
-      }
-      notifyListeners();
-    } finally {
-      _areaBusy = false;
-    }
-  }
-
-  /// 리더보드를 열 때: 위치를 새로 잡고 지금 동네를 확인한다. 모르면 null
-  Future<String?> refreshCurrentArea() async {
-    await locate();
-    final p = lastPos;
-    if (p != null) await _lookupArea(p, force: currentArea == null);
-    return currentArea;
-  }
-
-  Future<void> setHideRank(bool hide) async {
-    hideRank = hide;
-    await _db.setKv('hide_rank', hide ? '1' : '0');
-    notifyListeners();
-    await Remote.setHideRank(hide);
-  }
-
-  // ── 산책 ──
-  Future<LocateResult> startWalk() async {
-    final r = await startTracking();
-    final w = Walk(id: newId('walk'), startedAt: DateTime.now());
-    activeWalk = w;
-    await _db.saveWalk(w);
-    if (lastPos != null) {
-      w.path.add(lastPos!);
-      await _db.addPoint(w.id, 1, lastPos!);
-    }
-    notifyListeners();
-    return r;
-  }
-
-  Future<Walk?> endWalk() async {
-    final w = activeWalk;
-    if (w == null) return null;
-    stopTracking();
-    w.endedAt = DateTime.now();
-    await _db.saveWalk(w);
-    walks.insert(0, w);
-    activeWalk = null;
-    notifyListeners();
-    Remote.saveWalk(w);
-    Remote.flushExplored();
-    return w;
-  }
-
-  int get weeklyCells {
-    final weekAgo = DateTime.now().subtract(const Duration(days: 7));
-    final done = walks.where((w) => w.startedAt.isAfter(weekAgo)).fold<int>(0, (n, w) => n + w.newCells);
-    return done + (activeWalk?.newCells ?? 0);
-  }
-
-  /// 최근 7일 동안 걸은 거리
-  double get weeklyDistance {
-    final weekAgo = DateTime.now().subtract(const Duration(days: 7));
-    return walks.where((w) => w.startedAt.isAfter(weekAgo)).fold<double>(0, (n, w) => n + w.distanceM) + (activeWalk?.distanceM ?? 0);
-  }
-
-  /// 산책한 날 수
-  int get walkDays => {for (final w in walks) '${w.startedAt.year}-${w.startedAt.month}-${w.startedAt.day}'}.length;
-
-  double get totalDistance => walks.fold<double>(0, (n, w) => n + w.distanceM) + (activeWalk?.distanceM ?? 0);
 
   // ── 기록 (스티커 붙인 장소) ──
-  /// [at]이 있으면 그 자리(내가 밝힌 곳)에, 없으면 지금 있는 자리에 붙인다
-  Future<Spot> addSpot({required String stickerId, required String title, required String memo, required SpotVisibility visibility, String? photo, LatLng? at}) async {
+  /// [at]이 있으면 그 자리에, 없으면 지금 있는 자리에 붙인다 (해금한 동 안이어야 함)
+  Future<Spot> addSpot({required String stickerId, required String title, required String memo, List<String> photos = const [], LatLng? at}) async {
     final p = at ?? center;
+    final dong = Dongs.at(p)?.code;
     final s = Spot(
       id: newId('spot'),
       lat: p.lat,
@@ -467,13 +375,13 @@ class AppStore extends ChangeNotifier {
       stickerId: stickerId,
       title: title,
       memo: memo,
-      visibility: visibility,
-      photo: photo,
-      walkId: at == null ? activeWalk?.id : null,
+      photos: photos,
       createdAt: DateTime.now(),
+      dong: dong,
     );
     spots.insert(0, s);
     await _db.saveSpot(s);
+    await _checkTier(dong);
     notifyListeners();
     Remote.saveSpot(s);
     return s;
@@ -486,11 +394,67 @@ class AppStore extends ChangeNotifier {
     Remote.saveSpot(s);
   }
 
+  /// 기록을 지운다 (사진 파일도). 이미 받은 칭호·스티커는 그대로
   Future<void> deleteSpot(String id) async {
+    final sp = spotById(id);
     spots.removeWhere((x) => x.id == id);
     await _db.deleteSpot(id);
     notifyListeners();
     Remote.deleteSpot(id);
+    for (final f in sp?.photos ?? const <String>[]) {
+      await Photos.delete(f);
+    }
+  }
+
+  Spot? spotById(String id) {
+    for (final s in spots) {
+      if (s.id == id) return s;
+    }
+    return null;
+  }
+
+  /// 시(추억 앨범 단위) 이름 → 그 시에 붙인 스티커들 (최근 것 먼저)
+  Map<String, List<Spot>> get spotsByCity {
+    final out = <String, List<Spot>>{};
+    for (final sp in spots) {
+      final city = Dongs.byCode(sp.dong)?.city ?? Dongs.at(sp.pos)?.city ?? '그 밖의 곳';
+      out.putIfAbsent(city, () => []).add(sp);
+    }
+    return out;
+  }
+
+  // ── 랜드마크 미션 ──
+  /// 지금 위치에서 깰 수 있는 랜드마크 (가장 가까운 것). 없으면 null
+  Landmark? landmarkHere() {
+    final p = lastPos;
+    if (p == null) return null;
+    Landmark? best;
+    var bestD = double.infinity;
+    for (final l in landmarks) {
+      final d = distanceM(p, l.pos);
+      if (d <= l.radiusM && d < bestD) {
+        best = l;
+        bestD = d;
+      }
+    }
+    return best;
+  }
+
+  Future<void> completeLandmark(Landmark l, String photo) async {
+    final again = !landmarksDone.add(l.id);
+    final old = landmarkPhotos[l.id];
+    landmarkPhotos[l.id] = photo;
+    if (old != null && old != photo) await Photos.delete(old);
+    if (again) {
+      await _db.setKv('landmark_photo:${l.id}', photo);
+      notifyListeners();
+      return;
+    }
+    await _db.addMarks('landmark', [l.id]);
+    await _db.setKv('landmark_photo:${l.id}', photo);
+    Remote.addMarks('landmark', [l.id]);
+    celebrations.add(Celebration.landmark(l));
+    notifyListeners();
   }
 
   /// 지도 테마 = 앱 테마. 색·제목 글씨체를 바꾸고 화면 전체를 새 색으로 다시 그린다
@@ -523,7 +487,6 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 받기: 사진을 내려받아 내 기록으로 만든다. 받은 순간부터 내 것 (보낸 사람이 지워도 남음)
   /// 받은 스티커를 내 기록으로. 보낸 사진이 있었는데 받지 못했으면 [photoMissed]가 true
   bool photoMissed = false;
   Future<Spot> acceptGift(Gift g) async {
@@ -551,6 +514,7 @@ class AppStore extends ChangeNotifier {
       visibility: SpotVisibility.me,
       createdAt: DateTime.now(),
       fromName: g.fromName,
+      dong: Dongs.at(g.pos)?.code,
     );
     spots.insert(0, sp);
     await _db.saveSpot(sp);
@@ -567,42 +531,12 @@ class AppStore extends ChangeNotifier {
     await Remote.closeGift(g);
   }
 
-  Spot? spotById(String id) {
-    for (final s in spots) {
-      if (s.id == id) return s;
-    }
-    return null;
-  }
-
-  // ── 스티커·보상 ──
+  // ── 스티커 ──
   Future<void> own(Iterable<String> ids) async {
     owned.addAll(ids);
     await _db.addMarks('owned', ids);
     notifyListeners();
     Remote.addMarks('owned', ids);
-  }
-
-  Future<void> claimReward(String rewardId, List<String> stickerIds, {Coupon? coupon}) async {
-    rewards.add(rewardId);
-    await _db.addMarks('reward', [rewardId]);
-    Remote.addMarks('reward', [rewardId]);
-    if (coupon != null) {
-      coupons.insert(0, coupon);
-      await _db.saveCoupon(coupon);
-      Remote.saveCoupon(coupon);
-    }
-    await own(stickerIds);
-  }
-
-  void toggleLike(String postId) {
-    if (!likedPosts.remove(postId)) likedPosts.add(postId);
-    notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    stopTracking();
-    super.dispose();
   }
 }
 

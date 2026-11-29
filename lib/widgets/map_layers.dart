@@ -1,0 +1,84 @@
+import 'package:flutter/material.dart';
+
+import '../data/dongs.dart';
+import '../data/geo.dart';
+import '../data/progress.dart';
+import '../data/store.dart';
+import 'cartoon_map.dart';
+
+/// 지도 표시: 내가 붙인 스티커들
+List<MapMark> buildMarks(AppStore s) => [
+      for (final sp in s.spots) MapMark(id: sp.id, pos: sp.pos, sticker: sp.stickerId, kind: 'spot', label: sp.title),
+    ];
+
+/// 지도에 그릴 동네: 해금한 동 전부 + [around] 근처 [km] 안의 잠긴 동 + 지금 서 있는 동
+List<MapRegion> buildRegions(AppStore s, {LatLng? around, double km = 1.6}) {
+  final list = <String, Dong>{};
+  for (final d in s.unlockedDongs) {
+    list[d.code] = d;
+  }
+  final p = around ?? s.center;
+  for (final d in Dongs.near(p, km)) {
+    list.putIfAbsent(d.code, () => d);
+  }
+  final here = s.currentDong;
+  if (here != null) list.putIfAbsent(here.code, () => here);
+  return [
+    for (final d in list.values) _region(s, d, here?.code == d.code),
+  ];
+}
+
+MapRegion _region(AppStore s, Dong d, bool here) {
+  final open = s.isUnlocked(d.code);
+  final st = open ? s.statOf(d.code) : null;
+  return MapRegion(
+    id: d.code,
+    name: d.name,
+    rings: d.ringsLngLat(),
+    center: d.center,
+    open: open,
+    clear: st?.clarity ?? 0,
+    here: here,
+    label: st?.tier.name ?? '',
+  );
+}
+
+/// 랜드마크 미션 표시 (깬 것은 금빛, 아직이면 물음표)
+List<Map<String, Object>> buildLandmarks(AppStore s) => [
+      for (final l in landmarks)
+        {'id': l.id, 'name': l.name, 'emoji': l.emoji, 'lng': l.pos.lng, 'lat': l.pos.lat, 'done': s.landmarksDone.contains(l.id)},
+    ];
+
+/// 지도 하나에 동네·스티커·랜드마크·내 위치를 한 번에 올린다
+Future<void> syncLocalMap(MapHandle map, AppStore s, {LatLng? around}) async {
+  await map.setRegions(buildRegions(s, around: around));
+  await map.setMarks(buildMarks(s));
+  await map.setLandmarks(buildLandmarks(s));
+  await map.setMe(s.center);
+}
+
+/// 받침(이/가) 붙이기: "행궁동이", "부산이" / "서울이" …
+String iGa(String word) => _josa(word, '이', '가');
+String eulReul(String word) => _josa(word, '을', '를');
+String eunNeun(String word) => _josa(word, '은', '는');
+
+String _josa(String w, String withBatchim, String without) {
+  if (w.isEmpty) return w;
+  final c = w.codeUnitAt(w.length - 1);
+  if (c < 0xAC00 || c > 0xD7A3) return '$w$withBatchim';
+  return (c - 0xAC00) % 28 == 0 ? '$w$without' : '$w$withBatchim';
+}
+
+/// 작은 진행 막대
+class TierBar extends StatelessWidget {
+  const TierBar(this.value, {super.key, this.color, this.bg, this.height = 8});
+  final double value;
+  final Color? color, bg;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(height),
+        child: LinearProgressIndicator(value: value, minHeight: height, color: color, backgroundColor: bg),
+      );
+}

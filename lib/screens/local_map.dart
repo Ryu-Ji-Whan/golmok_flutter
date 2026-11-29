@@ -1,0 +1,429 @@
+import 'package:flutter/material.dart';
+
+import '../data/dongs.dart';
+import '../data/geo.dart';
+import '../data/progress.dart';
+import '../data/store.dart';
+import '../theme.dart';
+import '../widgets/cartoon_map.dart';
+import '../widgets/map_layers.dart';
+import '../widgets/ui.dart';
+import 'celebrate.dart';
+import 'dong_book.dart';
+import 'gift_receive.dart';
+import 'landmark.dart';
+import 'profile.dart';
+import 'record.dart';
+import 'spot_detail.dart';
+
+/// 지도에서 무언가를 눌렀을 때 (스티커·동네·랜드마크)
+void openMark(BuildContext context, String kind, String id) {
+  switch (kind) {
+    case 'spot':
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => SpotDetailScreen(spotId: id)));
+    case 'dong':
+      final d = Dongs.byCode(id);
+      if (d != null) showDongSheet(context, d);
+    case 'landmark':
+      final l = landmarkById(id);
+      if (l != null) Navigator.of(context).push(MaterialPageRoute(builder: (_) => LandmarkScreen(landmark: l)));
+  }
+}
+
+/// 기록 화면을 열고, 저장하고 돌아오면 지도에 스티커를 콩 찍는다. [at]이 없으면 지금 있는 자리. 저장했으면 true
+Future<bool> recordAt(BuildContext context, MapHandle map, {LatLng? at}) async {
+  final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => RecordScreen(at: at)));
+  if (saved != true || !context.mounted) return false;
+  final s = StoreScope.read(context);
+  if (s.spots.isEmpty) return true;
+  await syncLocalMap(map, s);
+  await Future<void>.delayed(const Duration(milliseconds: 250));
+  await map.stamp(s.spots.first.id);
+  await Future<void>.delayed(const Duration(milliseconds: 700));
+  if (context.mounted) await showCelebrations(context);
+  return true;
+}
+
+/// 고른 자리에 붙일지 묻는 카드
+class PickCard extends StatelessWidget {
+  const PickCard({super.key, required this.onCancel, required this.onOk, required this.dongName});
+  final VoidCallback onCancel, onOk;
+  final String dongName;
+
+  @override
+  Widget build(BuildContext context) => CardBox(
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        child: Row(children: [
+          Icon(Icons.add_location_alt, color: C.orange),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              const Text('이 자리에 스티커를 붙일까요?', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              Text('내가 해금한 $dongName', style: TextStyle(fontSize: 12, color: C.muted)),
+            ]),
+          ),
+          TextButton(onPressed: onCancel, child: Text('취소', style: TextStyle(color: C.muted))),
+          FilledButton(
+            onPressed: onOk,
+            style: FilledButton.styleFrom(backgroundColor: C.orange, shape: const StadiumBorder()),
+            child: const Text('붙이기'),
+          ),
+        ]),
+      );
+}
+
+/// 탭 ① 동네 지도: 동네 자물쇠를 열고(해금), 해금한 동네에 스티커를 붙여 나만의 지도를 꾸민다
+class LocalMapTab extends StatefulWidget {
+  const LocalMapTab({super.key, required this.active});
+  final bool active;
+
+  @override
+  State<LocalMapTab> createState() => _LocalMapTabState();
+}
+
+class _LocalMapTabState extends State<LocalMapTab> {
+  final _map = MapHandle();
+  LatLng? _pick;
+  LatLng? _view; // 지도 가운데 (근처 잠긴 동네를 그리려고)
+  bool _locating = false;
+  bool _unlocking = false;
+  String? _drawnFor; // 마지막으로 지도에 올린 상태 (같으면 다시 안 보냄)
+  AppStore? _store;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _locate(first: true));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final s = StoreScope.read(context);
+    if (_store != s) {
+      _store?.removeListener(_onStore);
+      _store = s..addListener(_onStore);
+    }
+  }
+
+  @override
+  void dispose() {
+    _store?.removeListener(_onStore);
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(LocalMapTab old) {
+    super.didUpdateWidget(old);
+    if (widget.active && !old.active) _sync(force: true);
+  }
+
+  /// 기록·해금 상태가 바뀌면 지도에 다시 올린다
+  void _onStore() => _sync();
+
+  String _signature(AppStore s) =>
+      '${s.spots.length}|${s.spots.isEmpty ? '' : s.spots.first.id}|${s.unlocked.length}|${s.visits.length}|${s.landmarksDone.length}|${s.currentDong?.code}|${_view?.lat.toStringAsFixed(3)},${_view?.lng.toStringAsFixed(3)}';
+
+  Future<void> _sync({bool force = false}) async {
+    if (!_map.ready || !mounted) return;
+    final s = StoreScope.read(context);
+    final sig = _signature(s);
+    if (!force && sig == _drawnFor) return;
+    _drawnFor = sig;
+    await _map.setRegions(buildRegions(s, around: _view));
+    await _map.setMarks(buildMarks(s));
+    await _map.setLandmarks(buildLandmarks(s));
+    await _map.setMe(s.center);
+  }
+
+  Future<void> _ready() async {
+    final s = StoreScope.read(context);
+    await _sync(force: true);
+    await _map.goTo(s.center, zoom: 15.2);
+  }
+
+  /// 내 위치를 잡고, 처음 들어온 동네면 자물쇠를 연다
+  Future<void> _locate({bool first = false}) async {
+    if (_locating) return;
+    setState(() => _locating = true);
+    final s = StoreScope.read(context);
+    final r = await s.locate();
+    if (!mounted) return;
+    setState(() => _locating = false);
+    if (r != LocateResult.ok) {
+      if (!first) toast(context, '위치를 켜면 지금 있는 동네를 해금할 수 있어요');
+      return;
+    }
+    _view = s.center;
+    await _sync(force: true);
+    await _map.goTo(s.center, zoom: 15.2);
+    // 앱을 켜고 들어오면: 지금 서 있는 동네가 잠겨 있으면 자물쇠가 열린다
+    final d = s.currentDong;
+    if (d != null && !s.isUnlocked(d.code)) {
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      if (mounted) await _unlock();
+    } else if (mounted) {
+      await showCelebrations(context); // 들른 날이 늘어서 칭호가 올랐을 수도
+    }
+  }
+
+  Future<void> _unlock() async {
+    if (_unlocking) return;
+    _unlocking = true;
+    final s = StoreScope.read(context);
+    final d = s.currentDong;
+    if (d == null) {
+      _unlocking = false;
+      return;
+    }
+    await _map.fitTo([for (final r in d.rings) ...r], maxZoom: 16);
+    await s.unlockHere();
+    await _sync(force: true);
+    if (mounted) await showCelebrations(context);
+    _unlocking = false;
+  }
+
+  void _onMapEvent(Map<String, dynamic> msg) {
+    if (msg['type'] == 'move') {
+      // 지도를 멀리 옮기면 그 근처 잠긴 동네도 그린다
+      final p = LatLng((msg['lat'] as num).toDouble(), (msg['lng'] as num).toDouble());
+      if (_view == null || distanceM(_view!, p) > 900) {
+        _view = p;
+        _sync();
+      }
+      return;
+    }
+    if (msg['type'] != 'mapTap' || msg['lat'] == null) return;
+    final p = LatLng((msg['lat'] as num).toDouble(), (msg['lng'] as num).toDouble());
+    final s = StoreScope.read(context);
+    final d = Dongs.at(p);
+    if (d == null || !s.isUnlocked(d.code)) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text(d == null ? '여기는 동네 밖이에요' : '${iGa(d.name)} 아직 잠겨 있어요. 직접 가서 앱을 켜면 열려요'),
+          duration: const Duration(seconds: 2),
+        ));
+      setState(() => _pick = null);
+      _map.setPick(null);
+      return;
+    }
+    setState(() => _pick = p);
+    _map.setPick(p);
+  }
+
+  Future<void> _record({LatLng? at}) async {
+    setState(() => _pick = null);
+    await _map.setPick(null);
+    if (!mounted) return;
+    await recordAt(context, _map, at: at);
+  }
+
+  void _openBook() => Navigator.of(context).push(MaterialPageRoute(
+        builder: (c) => DongBookScreen(onPick: (d) {
+          Navigator.pop(c);
+          _view = d.center;
+          _map.fitTo([for (final r in d.rings) ...r], maxZoom: 16.5);
+        }),
+      ));
+
+  @override
+  Widget build(BuildContext context) {
+    final s = StoreScope.of(context);
+    final p = s.profile;
+    final here = s.currentDong;
+    final hereOpen = here != null && s.isUnlocked(here.code);
+    final st = hereOpen ? s.statOf(here.code) : null;
+    final hereName = here?.name ?? '';
+    final lm = s.landmarkHere();
+    final top = MediaQuery.of(context).padding.top;
+    return Stack(children: [
+      Positioned.fill(
+        child: CartoonMap(handle: _map, onReady: _ready, onTap: (k, id) => openMark(context, k, id), onEvent: _onMapEvent),
+      ),
+      // 위: 프로필 + 지금 동네 칭호
+      Positioned(
+        left: 16,
+        right: 16,
+        top: top + 10,
+        child: Column(children: [
+          Row(children: [
+            GestureDetector(
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfileScreen())),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(4, 4, 14, 4),
+                decoration: BoxDecoration(color: C.white, borderRadius: BorderRadius.circular(999), boxShadow: cardShadow),
+                child: Row(children: [
+                  Avatar(p?.characterId ?? 'a00', size: 36),
+                  const SizedBox(width: 8),
+                  Text(p?.nickname ?? '손님', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                ]),
+              ),
+            ),
+            const Spacer(),
+            _RoundBtn(icon: Icons.menu_book_rounded, label: '도감 ${s.unlocked.length}', onTap: _openBook),
+          ]),
+          const SizedBox(height: 10),
+          if (st != null)
+            GestureDetector(
+              onTap: () => showDongSheet(context, here!),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 10, 12, 12),
+                decoration: BoxDecoration(color: C.white, borderRadius: BorderRadius.circular(R.big), boxShadow: cardShadow),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        Flexible(child: Text(titleOf(hereName, st.tierIndex), style: jua(22), overflow: TextOverflow.ellipsis)),
+                        const SizedBox(width: 6),
+                        Pill('지금 여기', bg: C.peach, fg: C.orangeText),
+                      ]),
+                      const SizedBox(height: 6),
+                      TierBar(st.progress, color: C.orange, bg: C.lineSoft),
+                      const SizedBox(height: 4),
+                      Text(
+                        st.next == null ? '최고 칭호! 지도가 활짝 맑아졌어요' : '스티커 ${st.remaining}개 더 남기면 "${titleOf(hereName, st.tierIndex + 1)}"',
+                        style: TextStyle(fontSize: 12, color: C.muted),
+                      ),
+                    ]),
+                  ),
+                  Icon(Icons.chevron_right, color: C.muted),
+                ]),
+              ),
+            ),
+          // 친구가 보낸 스티커가 있으면
+          if (s.gifts.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            GestureDetector(
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GiftReceiveScreen())),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(10, 8, 16, 8),
+                decoration: BoxDecoration(color: C.orange, borderRadius: BorderRadius.circular(999), boxShadow: cardShadow),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  StickerImg(s.gifts.first.stickerId, size: 30),
+                  const SizedBox(width: 8),
+                  Text(s.gifts.length == 1 ? '${s.gifts.first.fromName}님이 장소를 추천했어요' : '친구가 추천한 장소 ${s.gifts.length}개',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: C.white)),
+                  const SizedBox(width: 4),
+                  Icon(Icons.chevron_right, color: C.white, size: 20),
+                ]),
+              ),
+            ),
+          ],
+        ]),
+      ),
+      // 오른쪽: 랜드마크 미션(근처일 때) + 내 위치
+      Positioned(
+        right: 16,
+        bottom: 96,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          if (lm != null) ...[
+            _RoundBtn(
+              icon: Icons.photo_camera,
+              label: '${lm.emoji} ${lm.name} 미션',
+              color: const Color(0xFFF7C548),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LandmarkScreen(landmark: lm))),
+            ),
+            const SizedBox(height: 10),
+          ],
+          FloatingActionButton.small(
+            heroTag: 'locate',
+            backgroundColor: C.white,
+            foregroundColor: C.forest,
+            onPressed: _locating ? null : () => _locate(),
+            tooltip: '내 위치',
+            child: _locating ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: C.forest)) : const Icon(Icons.my_location),
+          ),
+        ]),
+      ),
+      // 아래: 해금 / 스티커 붙이기
+      Positioned(
+        left: 16,
+        right: 16,
+        bottom: 16,
+        child: _pick != null
+            ? PickCard(
+                dongName: Dongs.at(_pick!)?.name ?? '동네',
+                onCancel: () {
+                  setState(() => _pick = null);
+                  _map.setPick(null);
+                },
+                onOk: () => _record(at: _pick),
+              )
+            : here != null && !hereOpen
+                ? _LockedCard(name: here.name, busy: _unlocking, onUnlock: _unlock)
+                : hereOpen
+                    ? PrimaryButton('여기 스티커 붙이기', icon: Icons.add_location_alt_outlined, onPressed: () => _record())
+                    : CardBox(
+                        child: Text(
+                          s.lastPos == null ? '위치를 켜면 지금 있는 동네의 자물쇠를 열 수 있어요' : '지금 있는 곳의 동네를 찾지 못했어요',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: C.muted),
+                        ),
+                      ),
+      ),
+    ]);
+  }
+}
+
+/// 지금 서 있는 동네가 잠겨 있을 때
+class _LockedCard extends StatelessWidget {
+  const _LockedCard({required this.name, required this.onUnlock, required this.busy});
+  final String name;
+  final VoidCallback onUnlock;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) => CardBox(
+        padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+        child: Row(children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(color: const Color(0xFFFFE19A), shape: BoxShape.circle, border: Border.all(color: C.ink, width: 2)),
+            child: Icon(Icons.lock_rounded, color: C.ink),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text('$name 잠겨 있어요', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+              Text('지금 여기 있으니 바로 열 수 있어요', style: TextStyle(fontSize: 12, color: C.muted)),
+            ]),
+          ),
+          FilledButton(
+            onPressed: busy ? null : onUnlock,
+            style: FilledButton.styleFrom(backgroundColor: C.orange, shape: const StadiumBorder()),
+            child: const Text('자물쇠 열기'),
+          ),
+        ]),
+      );
+}
+
+/// 지도 위 흰 알약 버튼
+class _RoundBtn extends StatelessWidget {
+  const _RoundBtn({required this.icon, required this.label, required this.onTap, this.color});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: color ?? C.white,
+        borderRadius: BorderRadius.circular(999),
+        elevation: 0,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), boxShadow: cardShadow),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, size: 18, color: C.forest),
+              const SizedBox(width: 6),
+              Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: C.forest)),
+            ]),
+          ),
+        ),
+      );
+}

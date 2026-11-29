@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'data/dongs.dart';
 import 'data/remote.dart';
 import 'data/store.dart';
 import 'screens/home.dart';
@@ -11,6 +12,7 @@ import 'widgets/photo.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Photos.init(); // 기록 사진이 들어 있는 앱 폴더 위치
+  await Dongs.load(); // 전국 행정동 경계 (동네 해금)
   await Remote.init(); // 서버(Supabase) 연결. 키가 없거나 오프라인이면 폰 DB만 쓴다.
   final store = await AppStore.load(); // 폰 안 데이터베이스에서 기록을 불러온다
   runApp(GolmokApp(store: store));
@@ -45,7 +47,7 @@ class _Themed extends StatelessWidget {
       );
 }
 
-/// 첫 화면 결정: 처음이면 온보딩, 로그아웃 상태면 로그인, 아니면 산책 화면.
+/// 첫 화면 결정: 처음이면 온보딩, 로그아웃 상태면 로그인, 아니면 동네 지도.
 /// 가입·로그인·로그아웃 뒤에는 첫 화면까지 돌아오기만 하면 여기서 알맞은 화면을 보여 준다.
 class Gate extends StatelessWidget {
   const Gate({super.key});
