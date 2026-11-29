@@ -73,7 +73,7 @@
 - **2판 시안 반영 (2026-11-29, 디자인 보드 `docs/design/` "★ 2판 프로토타입" = 기준 시안)**
   - 친구에게 받은 스티커: 지도에서 반투명 + 주황 점 테두리 + "From. 닉네임" 말풍선. 누르면 `FriendSpotScreen`(사진·글, 추천하기 없음) → "직접 가서 내 스티커로 만들기"(50m 안에서 켜짐, 만들면 친구 스티커 지우고 내 스티커에 `spots.via` 꼬리표). 점수·도감 목록·추억 앨범·사진 이어 보기에 안 넣음
   - 선명도: **단계마다 확** (2026-11-29 저녁 사용자 결정): 해금한 동은 안개를 다 걷고 그 위에 종이색(테마 바탕색)을 칭호 단계별로 덮음 — 초보 62%(빗금은 뺌) / 여행자 42% / 주민 20% / 토박이 0 (`drawFog` WASH, `DongStat.clarity`)
-  - 랜드마크: 입체 그림(지도 `assets/map/lm/*.webp`, 화면 `assets/images/lm/*.webp`). 수원화성·첨성대는 Codex 그림(원본 `~/Downloads/golmok-art-codex/landmarks/`), 나머지는 예전 그림 → Codex로 바꿀 차례. `khu_gate`는 아직 물음표 그림(자리만). **획득한 것만 지도에 선다**, 줌 13.6 미만이면 숨김(From 말풍선도). 목록은 `LandmarkBookScreen`
+  - 랜드마크: 입체 그림(지도 `assets/map/lm/*.webp`, 화면 `assets/images/lm/*.webp`). 수원화성·첨성대는 Codex 그림(원본 `~/Downloads/golmok-art-codex/landmarks/`), 나머지는 예전 그림 → Codex로 바꿀 차례. `khu_gate`는 Claude가 그린 임시 그림(흰 돌기둥 정문, 원본 `~/Downloads/golmok-art-codex/landmarks/claude-temp/`) → Codex 그림 나오면 교체. **획득한 것만 지도에 선다**, 줌 13.6 미만이면 숨김(From 말풍선도). 목록은 `LandmarkBookScreen`
   - 추억 앨범 (2026-11-29 저녁 고침): 만화풍 지도(MapLibre) 위에 **도 단위 10권역**(서울·경기·강원·충북·충남·전북·전남·경북·경남·제주, 광역시는 그 도에) 칠하기(`assets/data/regions.json.gz`, `tool/build_regions.py`, JS `setAlbum`). 줌 7.6 미만 = 도별 내 스티커 개수, 이상 = 시별 개수, 8.7 이상 = 획득 랜드마크. 겹치면 개수 적은 것부터 숨김(`layoutAlbum`). 위 "📔 추억 앨범 ›"(시별 앨범)·"🏯 랜드마크 ›" 같은 크기. 시별 앨범 보기 버튼 없앰 → 시별 앨범(표지 = 권역 색) → 시 앨범 → 사진 이어 보기
   - 동네 지도 묶음 표시(겹친 스티커 개수)·프로필 개수에 친구 스티커 안 셈
   - 2026년 전남·광주 통합(전남광주통합특별시, 코드 12): 광주의 구는 시 "광주", 나머지는 시·군 (`tool/build_dong.py`)
