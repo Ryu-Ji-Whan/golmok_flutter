@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><!-- 롯데월드타워: 위로 갈수록 가늘어지는 유리 탑 -->
+<g stroke="#24322C" stroke-width="2.4" stroke-linejoin="round">
+<ellipse cx="60" cy="111" rx="34" ry="6" fill="#24322C" opacity=".22" stroke="none"/>
+<path d="M42 108 L54 10 L60 4 L60 108 Z" fill="#DDEFF8"/>
+<path d="M60 4 L66 10 L80 108 L60 108 Z" fill="#9CC3D9"/>
+<path d="M60 4 V108" stroke-width="1.6"/>
+<path d="M49 60 L71 60 M51 44 L69 44 M53 28 L67 28 M46 78 L74 78 M44 94 L76 94" stroke-width="1.2" opacity=".5"/>
+<path d="M57 14 L60 4 L63 14" fill="#fff"/>
+<path d="M30 108 H90" stroke-width="3"/>
+</g></svg>

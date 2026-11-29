@@ -4,7 +4,7 @@ import 'package:sqflite/sqflite.dart';
 import 'geo.dart';
 import 'models.dart';
 
-/// 폰 안 데이터베이스 (SQLite). 지금 4판 (3: spots.from_name, 4: spots.photos·dong)
+/// 폰 안 데이터베이스 (SQLite). 지금 5판 (3: spots.from_name, 4: spots.photos·dong, 5: spots.via)
 /// 나중에 서버(예: Supabase)를 붙일 때도 같은 표 구조를 쓰면 된다 → supabase/schema.sql
 class AppDb {
   AppDb._(this._db);
@@ -12,7 +12,7 @@ class AppDb {
 
   static Future<AppDb> open() async {
     final path = p.join(await getDatabasesPath(), 'golmok.db');
-    final db = await openDatabase(path, version: 4, onUpgrade: (db, from, to) async {
+    final db = await openDatabase(path, version: 5, onUpgrade: (db, from, to) async {
       // 2: 밝힌 칸에 '그때 있던 동네'(area)와 밝힌 시각(at)을 같이 저장
       if (from < 2) {
         await db.execute('ALTER TABLE explored ADD COLUMN area TEXT');
@@ -25,6 +25,8 @@ class AppDb {
         await db.execute('ALTER TABLE spots ADD COLUMN photos TEXT');
         await db.execute('ALTER TABLE spots ADD COLUMN dong TEXT');
       }
+      // 5: 친구 추천으로 직접 가서 만든 스티커 (추천한 친구 닉네임)
+      if (from < 5) await db.execute('ALTER TABLE spots ADD COLUMN via TEXT');
     }, onCreate: (db, _) async {
       final b = db.batch();
       b.execute('''CREATE TABLE profile (
@@ -43,7 +45,7 @@ class AppDb {
         id TEXT PRIMARY KEY, walk_id TEXT, lat REAL NOT NULL, lng REAL NOT NULL,
         sticker_id TEXT NOT NULL, title TEXT NOT NULL, memo TEXT NOT NULL, photo TEXT,
         visibility TEXT NOT NULL, shared INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, from_name TEXT,
-        photos TEXT, dong TEXT)''');
+        photos TEXT, dong TEXT, via TEXT)''');
       b.execute('CREATE TABLE explored (cell TEXT PRIMARY KEY, area TEXT, at INTEGER)');
       // kind: owned(가진 스티커) / dong(해금한 동, at=해금 시각) / visit(동@날짜) / tier(동:칭호 보상 받음) / landmark(랜드마크 미션)
       b.execute('CREATE TABLE marks (kind TEXT NOT NULL, id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (kind, id))');

@@ -44,7 +44,9 @@ flutter:
   assets:
     - assets/map/
     - assets/map/stickers/
+    - assets/map/lm/            # 지도에 세우는 랜드마크 입체 그림 (SVG)
     - assets/images/
+    - assets/images/lm/         # 랜드마크 그림 (앱 화면용 WebP)
     - assets/data/          # 전국 행정동 경계 (tool/build_dong.py 로 만듦)
   fonts:
     - family: Jua

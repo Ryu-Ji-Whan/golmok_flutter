@@ -31,16 +31,19 @@ const mapThemes = [
 
 /// 지도에 올릴 스티커 하나
 class MapMark {
-  const MapMark({required this.id, required this.pos, required this.sticker, required this.kind, this.label = ''});
+  const MapMark({required this.id, required this.pos, required this.sticker, required this.kind, this.label = '', this.from});
   final String id;
   final LatLng pos;
   final String sticker;
 
-  /// spot(내 기록) / stamp(캠페인, 아직) / stamped(캠페인, 찍음) / store(제휴 가게)
+  /// spot(내 기록) / gift(친구가 보낸 스티커: 점선 테두리 + From 말풍선)
   final String kind;
   final String label;
 
-  Map<String, Object> toJson() => {'id': id, 'lng': pos.lng, 'lat': pos.lat, 'sticker': sticker, 'kind': kind, 'label': label};
+  /// 친구가 보낸 스티커면 보낸 사람 닉네임
+  final String? from;
+
+  Map<String, Object> toJson() => {'id': id, 'lng': pos.lng, 'lat': pos.lat, 'sticker': sticker, 'kind': kind, 'label': label, if (from != null) 'from': from!};
 }
 
 /// 지도에 그릴 동네 하나
@@ -97,7 +100,7 @@ class MapHandle {
   /// 동네들 (해금한 동 + 근처 잠긴 동). 안개·경계선·자물쇠·이름표를 그린다
   Future<void> setRegions(List<MapRegion> regions) => _js('setRegions', [regions.map((r) => r.toJson()).toList()]);
 
-  /// 랜드마크 미션 표시
+  /// 획득한 랜드마크 (입체 그림)
   Future<void> setLandmarks(List<Map<String, Object>> items) => _js('setLandmarks', [items]);
 
   /// 랜드마크가 반짝 나타나는 효과

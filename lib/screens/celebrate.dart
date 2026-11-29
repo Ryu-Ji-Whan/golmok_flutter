@@ -71,7 +71,7 @@ class _CelebrationCardState extends State<_CelebrationCard> with SingleTickerPro
             : '${c.dong!.name}의 지도가 활짝 맑아졌어요. 최고 칭호예요!';
       default:
         head = '랜드마크 미션 성공!';
-        title = '${c.landmark!.emoji} ${c.landmark!.name}';
+        title = c.landmark!.name;
         body = '내 지도에 ${iGa(c.landmark!.name)} 생겼어요. 동네 지도와 추억 앨범에서 볼 수 있어요.';
     }
     return Center(
@@ -155,7 +155,7 @@ class _CelebrationCardState extends State<_CelebrationCard> with SingleTickerPro
                 decoration: BoxDecoration(color: C.forest, borderRadius: BorderRadius.circular(999), border: Border.all(color: C.ink, width: 2)),
                 child: Text(tiers[c.tierIndex].name, style: jua(30, color: C.white)),
               )
-            : Text(c.landmark!.emoji, style: const TextStyle(fontSize: 72)),
+            : Image.asset(c.landmark!.image, width: 120, height: 120),
       ),
     ]);
   }

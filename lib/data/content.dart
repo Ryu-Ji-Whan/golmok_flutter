@@ -1,3 +1,5 @@
+import 'stickers.dart';
+
 // 데모용 고정 데이터 (Expo 앱 src/lib/content.ts 와 같은 내용).
 // 서버가 생기면 API 응답으로 바뀌는 부분이다.
 
@@ -16,30 +18,60 @@ const characters = [
   Character('c13', '깃발 참새'),
 ];
 
-enum PackKind { starter, welcome, paid, reward }
+/// 스티커 묶음 종류 (2판, 데모라 결제 없음)
+/// starter·welcome = 처음부터 / free = 상점에서 무료로 받기 / earn = 동네 칭호가 오르면 하나씩 열림 / legend = 아무 동네나 토박이
+enum PackKind { starter, welcome, free, earn, legend }
 
 class Pack {
-  const Pack(this.id, this.name, this.desc, this.kind, this.stickers, {this.howToGet});
+  const Pack(this.id, this.name, this.desc, this.kind, this.stickers, {this.howToGet, this.isNew = false});
   final String id;
   final String name;
   final String desc;
   final PackKind kind;
   final List<String> stickers;
   final String? howToGet;
+  final bool isNew;
 }
 
-const packs = [
+const _fixedPacks = [
   Pack('starter', '기본 팩', '처음부터 가진 스티커', PackKind.starter,
       ['a00', 'a01', 'a02', 'a04', 'a21', 'c01', 'a11', 'a13', 'a14', 'a15', 'a18', 'a19']),
   Pack('welcome', '환영 팩', '가입 선물', PackKind.welcome, ['c13', 'a20', 'a17']),
-  Pack('autumn', '가을 골목 팩', '스티커 8종', PackKind.paid, ['a12', 'b04', 'b05', 'b06', 'b07', 'b08', 'b09', 'b10']),
-  Pack('sparrow', '참새 친구 팩', '스티커 6종', PackKind.paid, ['a05', 'a06', 'a07', 'a08', 'a09', 'a10']),
-  Pack('cats', '골목 고양이 팩', '스티커 4종', PackKind.paid, ['a03', 'c02', 'c03', 'c05']),
-  Pack('leader', '동네 대장 한정', '리더보드 3위 안 보상', PackKind.reward, ['b11', 'b12'], howToGet: '동네 리더보드 3위 안에 들기'),
+  Pack('say', '한마디', '스티커 6종', PackKind.free, ['say_good', 'say_again', 'say_matjip', 'say_photo', 'say_secret', 'say_sparkle'], isNew: true),
+  Pack('snack', '골목 간식', '스티커 6종', PackKind.free, ['snack_bungeo', 'snack_tteok', 'snack_hotteok', 'snack_icecream', 'snack_coffee', 'snack_goguma'], isNew: true),
+  Pack('weather', '오늘 날씨', '스티커 6종', PackKind.free, ['wx_sun', 'wx_cloud', 'wx_rain', 'wx_snowman', 'wx_rainbow', 'wx_moon'], isNew: true),
+  Pack('friends', '동네 친구들', '스티커 6종', PackKind.free, ['ani_shiba', 'ani_loaf', 'ani_duck', 'ani_squirrel', 'ani_hedgehog', 'ani_pigeon'], isNew: true),
+  Pack('legend', '토박이 한정', '아무 동네나 "토박이"가 되면 열려요', PackKind.legend, ['b11', 'b12'], howToGet: '아무 동네나 토박이 되기'),
 ];
 
-final starterStickers = packs[0].stickers;
-final welcomeStickers = packs[1].stickers;
+/// 칭호로 여는 묶음: 위 묶음에 없는 스티커를 종류별로 (고양이·참새·소품·장소)
+final List<Pack> packs = () {
+  final used = {for (final p in _fixedPacks) ...p.stickers};
+  final earn = <Pack>[];
+  const names = {StickerCategory.cat: '골목 고양이', StickerCategory.sparrow: '참새 친구', StickerCategory.thing: '골목 소품', StickerCategory.place: '골목 풍경'};
+  for (final e in names.entries) {
+    final ids = [for (final st in stickers.values) if (st.category == e.key && !used.contains(st.id)) st.id];
+    if (ids.isNotEmpty) earn.add(Pack('earn_${e.key.name}', e.value, '스티커 ${ids.length}종', PackKind.earn, ids, howToGet: '동네를 해금하고 칭호를 올리면 하나씩 열려요'));
+  }
+  // 보관함 기본 순서: 기본·환영 → 무료 → 칭호 → 토박이 한정
+  return [
+    ..._fixedPacks.where((p) => p.kind == PackKind.starter || p.kind == PackKind.welcome),
+    ..._fixedPacks.where((p) => p.kind == PackKind.free),
+    ...earn,
+    ..._fixedPacks.where((p) => p.kind == PackKind.legend),
+  ];
+}();
+
+Pack? packById(String id) {
+  for (final p in packs) {
+    if (p.id == id) return p;
+  }
+  return null;
+}
+
+final starterStickers = _fixedPacks[0].stickers;
+final welcomeStickers = _fixedPacks[1].stickers;
+final legendStickers = _fixedPacks.last.stickers;
 
 /// 쓸 수 없는 닉네임 (운영용 이름)
 const takenNicknames = ['골목대장', '관리자', '운영자', 'admin'];

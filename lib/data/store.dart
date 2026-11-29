@@ -122,6 +122,7 @@ class AppStore extends ChangeNotifier {
     if (s.home != null) s.currentDong = Dongs.at(s.home!);
     s.mapTheme = await db.kv('map_theme') ?? 'pastel';
     C.use(s.mapTheme);
+    await s._loadPackPrefs();
     await s._fillDongs();
     return s;
   }
@@ -209,6 +210,8 @@ class AppStore extends ChangeNotifier {
       final next = unlockQueue.where((id) => !owned.contains(id) && !got.contains(id)).take(tiers[i].reward);
       got.addAll(next);
     }
+    // 아무 동네나 토박이가 되면 토박이 한정 묶음
+    if (t >= tiers.length - 1) got.addAll(legendStickers.where((id) => !owned.contains(id) && !got.contains(id)));
     if (got.isNotEmpty) await own(got);
     return got;
   }
@@ -365,7 +368,7 @@ class AppStore extends ChangeNotifier {
 
   // ── 기록 (스티커 붙인 장소) ──
   /// [at]이 있으면 그 자리에, 없으면 지금 있는 자리에 붙인다 (해금한 동 안이어야 함)
-  Future<Spot> addSpot({required String stickerId, required String title, required String memo, List<String> photos = const [], LatLng? at}) async {
+  Future<Spot> addSpot({required String stickerId, required String title, required String memo, List<String> photos = const [], LatLng? at, String? via}) async {
     final p = at ?? center;
     final dong = Dongs.at(p)?.code;
     final s = Spot(
@@ -378,6 +381,7 @@ class AppStore extends ChangeNotifier {
       photos: photos,
       createdAt: DateTime.now(),
       dong: dong,
+      via: via,
     );
     spots.insert(0, s);
     await _db.saveSpot(s);
@@ -413,10 +417,11 @@ class AppStore extends ChangeNotifier {
     return null;
   }
 
-  /// 시(추억 앨범 단위) 이름 → 그 시에 붙인 스티커들 (최근 것 먼저)
+  /// 시(추억 앨범 단위) 이름 → 그 시에 내가 붙인 스티커들 (최근 것 먼저)
   Map<String, List<Spot>> get spotsByCity {
     final out = <String, List<Spot>>{};
     for (final sp in spots) {
+      if (sp.isGift) continue; // 친구에게 받은 스티커는 앨범에 넣지 않는다
       final city = Dongs.byCode(sp.dong)?.city ?? Dongs.at(sp.pos)?.city ?? '그 밖의 곳';
       out.putIfAbsent(city, () => []).add(sp);
     }
@@ -532,6 +537,47 @@ class AppStore extends ChangeNotifier {
   }
 
   // ── 스티커 ──
+  /// 보관함 묶음 순서·숨긴 묶음 (폰에만 저장)
+  List<String> packOrder = [];
+  Set<String> packHidden = {};
+
+  Future<void> _loadPackPrefs() async {
+    packOrder = (await _db.kv('pack_order'))?.split(',').where((x) => x.isNotEmpty).toList() ?? [];
+    packHidden = (await _db.kv('pack_hidden'))?.split(',').where((x) => x.isNotEmpty).toSet() ?? {};
+  }
+
+  /// 보관함에 보일 묶음 순서 (저장한 순서 + 새로 생긴 묶음은 뒤에)
+  List<Pack> get orderedPacks {
+    final byId = {for (final p in packs) p.id: p};
+    final out = <Pack>[for (final id in packOrder) if (byId.containsKey(id)) byId.remove(id)!];
+    out.addAll(byId.values);
+    return out;
+  }
+
+  Future<void> setPackPrefs(List<String> order, Set<String> hidden) async {
+    packOrder = order;
+    packHidden = hidden;
+    await _db.setKv('pack_order', order.join(','));
+    await _db.setKv('pack_hidden', hidden.join(','));
+    notifyListeners();
+  }
+
+  /// 최근 붙인 스티커 (같은 건 한 번만)
+  List<String> get recentStickers {
+    final out = <String>[];
+    for (final sp in spots) {
+      if (sp.isGift || out.contains(sp.stickerId)) continue;
+      out.add(sp.stickerId);
+      if (out.length >= 12) break;
+    }
+    return out;
+  }
+
+  /// 상점에서 무료 묶음 받기 (데모라 결제 없음)
+  Future<void> downloadPack(Pack p) => own(p.stickers);
+
+  bool hasPack(Pack p) => p.stickers.every(owned.contains);
+
   Future<void> own(Iterable<String> ids) async {
     owned.addAll(ids);
     await _db.addMarks('owned', ids);

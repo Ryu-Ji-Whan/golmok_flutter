@@ -49,6 +49,9 @@ def area(r):
 
 
 def city_of(sidonm, sggnm):
+    # 2026년 전남·광주 통합(전남광주통합특별시): 광주의 구는 '광주', 나머지는 시·군 그대로
+    if sidonm.startswith('전남광주'):
+        return ('광주', sggnm) if sggnm.endswith('구') else (sggnm, '')
     if sidonm.endswith(('특별시', '광역시', '특별자치시')):
         return sidonm, sggnm if sggnm != '세종시' else ''
     for i, ch in enumerate(sggnm):

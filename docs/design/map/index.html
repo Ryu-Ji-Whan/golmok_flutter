@@ -59,8 +59,21 @@
 .dong.here .lk { animation: lkwig 1.4s ease-in-out infinite; background: #FFE19A; }
 @keyframes lkwig { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-6deg); } }
 .far .dong { display: none; }
-/* 랜드마크 */
+/* 랜드마크: 입체 그림이 그 자리에 쑥 솟아 선다 (획득한 것만). 움직임은 안쪽 img에만 */
 .lm { padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.lm img { width: 54px; height: 54px; display: block; transform-origin: 50% 100%; animation: lmUp .6s cubic-bezier(.3,1.6,.5,1) both; filter: drop-shadow(1px 2px 0 rgba(36,50,44,.25)); }
+@keyframes lmUp { from { transform: scaleY(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.lm .tag { margin-top: -2px; font: 800 10px/1.2 sans-serif; color: #24322C; white-space: nowrap; padding: 1px 6px; border-radius: 999px; background: #FFE9A8; border: 1.5px solid #24322C; }
+/* 친구가 보낸 스티커: 반투명 + 주황 점 테두리 + 위에 From 말풍선 */
+.gift { overflow: visible; }
+.gift .ring { width: 54px; height: 54px; box-sizing: border-box; border-radius: 50%; border: 4px dotted #F39A45; background: rgba(255,255,255,.5); display: flex; align-items: center; justify-content: center; }
+.gift .ring img { width: 36px; height: 36px; object-fit: contain; opacity: .55; }
+.gift .bub { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); white-space: nowrap; background: #fff; border: 2px solid #24322C; border-radius: 12px;
+  padding: 2px 8px; font: 700 11px/1.3 sans-serif; color: #A4500B; box-shadow: 2px 2px 0 rgba(36,50,44,.25); transition: opacity .3s; }
+.gift .bub::after { content: ''; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top: 7px solid #24322C; border-bottom: 0; }
+.gift .bub b { color: #24322C; }
+.mid .lm, .mid .gift .bub { opacity: 0; pointer-events: none; }
+.lm { transition: opacity .3s; }
 .lm .ic { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;
   background: linear-gradient(#FFE9A8, #F7C548); border: 3px solid #24322C; box-shadow: 0 0 0 4px rgba(247,197,72,.45), 2px 3px 0 rgba(36,50,44,.4); }
 .lm .tx { margin-top: 2px; font: 800 11px/1.2 sans-serif; color: #24322C; white-space: nowrap; padding: 1px 7px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid #24322C; }
@@ -625,22 +638,27 @@ function drawRegionMarkers() {
   zoomClass();
 }
 // 멀리서 보면 자물쇠·이름표를 숨긴다 (겹쳐서 지저분해짐)
-function zoomClass() { if (map) document.getElementById('map').classList.toggle('far', map.getZoom() < 12.6); }
+function zoomClass() {
+  if (!map) return;
+  const z = map.getZoom(), el = document.getElementById('map');
+  el.classList.toggle('far', z < 12.6); // 잠긴 동네 자물쇠·이름표 숨김
+  el.classList.toggle('mid', z < 13.6); // 랜드마크·From 말풍선 숨김
+}
 
-// 랜드마크 미션 표시. items = [{id, name, emoji, lng, lat, done}]
+// 획득한 랜드마크. items = [{id, name, art, lng, lat}] — art = lm/<art>.svg (입체 그림)
 let landmarkMarkers = [];
 function drawLandmarks() {
   landmarkMarkers.forEach((m) => m.remove());
   landmarkMarkers = last.landmarks.map((it) => {
     const el = document.createElement('button');
     el.type = 'button';
-    el.className = 'lm' + (it.done ? '' : ' todo');
-    el.setAttribute('aria-label', it.name + (it.done ? '' : ' 미션'));
-    const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = it.done ? it.emoji : '❔';
-    const tx = document.createElement('div'); tx.className = 'tx'; tx.textContent = it.name;
-    el.appendChild(ic); el.appendChild(tx);
+    el.className = 'lm';
+    el.setAttribute('aria-label', it.name);
+    const im = document.createElement('img'); im.src = 'lm/' + (it.art || 'unknown') + '.svg'; im.alt = '';
+    const tx = document.createElement('div'); tx.className = 'tag'; tx.textContent = it.name;
+    el.appendChild(im); el.appendChild(tx);
     el.addEventListener('click', (e) => { e.stopPropagation(); post({ type: 'tap', kind: 'landmark', id: it.id }); });
-    const m = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([it.lng, it.lat]).addTo(map);
+    const m = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, 10] }).setLngLat([it.lng, it.lat]).addTo(map);
     m._gid = it.id;
     return m;
   });
@@ -700,6 +718,18 @@ function drawSpots() {
     const el = document.createElement('button');
     el.type = 'button';
     el.setAttribute('aria-label', it.label || '기록');
+    if (it.kind === 'gift') {
+      // 친구가 보낸 스티커 (내 점수에 안 들어감)
+      el.className = 'gift';
+      el.style.cssText = 'width:54px;height:54px;padding:0;border:0;background:none;cursor:pointer';
+      const bub = document.createElement('div');
+      bub.className = 'bub';
+      bub.textContent = 'From. ';
+      const b = document.createElement('b'); b.textContent = it.from || '친구'; bub.appendChild(b);
+      const ring = document.createElement('div'); ring.className = 'ring';
+      const im = document.createElement('img'); im.src = 'stickers/' + it.sticker + '.webp'; im.alt = '';
+      ring.appendChild(im); el.appendChild(bub); el.appendChild(ring);
+    } else {
     const size = it.kind === 'spot' ? 46 : 40;
     // position은 건드리지 않는다: 지도 표시는 position:absolute여야 자리에 고정된다 (relative로 바꾸면 확대·축소할 때 스티커가 밀려남)
     el.style.cssText = 'overflow:visible;width:' + size + 'px;height:' + size + 'px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(2px 2px 0 #24322C)' + (it.kind === 'stamp' ? ';opacity:.55' : '');
@@ -708,6 +738,7 @@ function drawSpots() {
     img.alt = '';
     img.style.cssText = 'width:100%;height:100%;object-fit:contain';
     el.appendChild(img);
+    }
     el.addEventListener('click', (e) => {
       e.stopPropagation();
       post({ type: 'tap', kind: it.kind, id: it.id });
@@ -844,7 +875,7 @@ window.setRegions = (items) => {
   });
   whenReady(() => { renderFog(); drawRegionMarkers(); });
 };
-/** 랜드마크 미션. items = [{id, name, emoji, lng, lat, done}] */
+/** 획득한 랜드마크. items = [{id, name, art, lng, lat}] */
 window.setLandmarks = (items) => { last.landmarks = items || []; whenReady(drawLandmarks); };
 /** 추억 앨범의 시들. items = [{id, name, count, sticker, lng, lat, rings}] */
 window.setCities = (items) => { last.cities = items || []; whenReady(applyCities); };
@@ -852,7 +883,7 @@ window.setCities = (items) => { last.cities = items || []; whenReady(applyCities
 window.popLandmark = (id) => whenReady(() => {
   const m = landmarkMarkers.find((x) => x._gid === id);
   if (!m) return;
-  const ic = m.getElement().querySelector('.ic');
+  const ic = m.getElement().querySelector('img');
   if (ic && ic.animate) ic.animate([{ transform: 'scale(.2) rotate(-40deg)', opacity: 0 }, { transform: 'scale(1.5) rotate(10deg)', opacity: 1, offset: 0.6 }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.3,0,.4,1)' });
   kongBurst(m.getElement());
 });

@@ -19,7 +19,7 @@ import 'spot_detail.dart';
 /// 지도에서 무언가를 눌렀을 때 (스티커·동네·랜드마크)
 void openMark(BuildContext context, String kind, String id) {
   switch (kind) {
-    case 'spot':
+    case 'spot' || 'gift':
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => SpotDetailScreen(spotId: id)));
     case 'dong':
       final d = Dongs.byCode(id);
@@ -328,7 +328,7 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
           if (lm != null) ...[
             _RoundBtn(
               icon: Icons.photo_camera,
-              label: '${lm.emoji} ${lm.name} 미션',
+              label: '${lm.name} 미션',
               color: const Color(0xFFF7C548),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LandmarkScreen(landmark: lm))),
             ),

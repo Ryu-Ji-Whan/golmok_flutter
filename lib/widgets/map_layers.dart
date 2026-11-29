@@ -6,9 +6,10 @@ import '../data/progress.dart';
 import '../data/store.dart';
 import 'cartoon_map.dart';
 
-/// 지도 표시: 내가 붙인 스티커들
+/// 지도 표시: 내가 붙인 스티커 + 친구가 보낸 스티커(점선·From)
 List<MapMark> buildMarks(AppStore s) => [
-      for (final sp in s.spots) MapMark(id: sp.id, pos: sp.pos, sticker: sp.stickerId, kind: 'spot', label: sp.title),
+      for (final sp in s.spots)
+        MapMark(id: sp.id, pos: sp.pos, sticker: sp.stickerId, kind: sp.isGift ? 'gift' : 'spot', label: sp.title, from: sp.fromName),
     ];
 
 /// 지도에 그릴 동네: 해금한 동 전부 + [around] 근처 [km] 안의 잠긴 동 + 지금 서 있는 동
@@ -43,10 +44,10 @@ MapRegion _region(AppStore s, Dong d, bool here) {
   );
 }
 
-/// 랜드마크 미션 표시 (깬 것은 금빛, 아직이면 물음표)
+/// 지도에 세울 랜드마크: 획득한 것만 (입체 그림). 아직인 것은 랜드마크 도감에서
 List<Map<String, Object>> buildLandmarks(AppStore s) => [
       for (final l in landmarks)
-        {'id': l.id, 'name': l.name, 'emoji': l.emoji, 'lng': l.pos.lng, 'lat': l.pos.lat, 'done': s.landmarksDone.contains(l.id)},
+        if (s.landmarksDone.contains(l.id)) {'id': l.id, 'name': l.name, 'art': l.art ?? 'unknown', 'lng': l.pos.lng, 'lat': l.pos.lat},
     ];
 
 /// 지도 하나에 동네·스티커·랜드마크·내 위치를 한 번에 올린다

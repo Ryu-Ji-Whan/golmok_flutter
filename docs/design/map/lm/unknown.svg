@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><!-- 아직 못 얻은 랜드마크: 회색 실루엣 + 물음표 -->
+<ellipse cx="60" cy="110" rx="40" ry="6" fill="#24322C" opacity=".15"/>
+<path d="M30 106 L34 60 Q36 40 60 34 Q84 40 86 60 L90 106 Z" fill="#E3DCCB" stroke="#B9B1A0" stroke-width="2.4" stroke-dasharray="6 5"/>
+<text x="60" y="88" text-anchor="middle" font-family="Jua, sans-serif" font-size="40" fill="#B9B1A0">?</text>
+</svg>

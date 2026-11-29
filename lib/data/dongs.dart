@@ -165,3 +165,46 @@ class Dongs {
     ];
   }
 }
+
+/// 추억 앨범의 큼직한 8권역 (tool/build_korea_regions.py 와 같은 색)
+class Region {
+  const Region(this.id, this.name, this.color, this.dark);
+  final String id, name;
+  final int color, dark; // 0xFFRRGGBB
+}
+
+const regions = [
+  Region('seoul', '서울', 0xFFF6B8A8, 0xFFC0503A),
+  Region('gyeonggi', '경기', 0xFFFCE3A6, 0xFFC99A2E),
+  Region('gangwon', '강원', 0xFFBFE3C4, 0xFF3F8A4E),
+  Region('chung', '충청', 0xFFCFE0F5, 0xFF4A74A8),
+  Region('jeolla', '전라', 0xFFE8D3F0, 0xFF8A5AA0),
+  Region('gbuk', '경북', 0xFFFFD6B0, 0xFFC0702E),
+  Region('gnam', '경남', 0xFFC9EDE3, 0xFF2F8A6E),
+  Region('jeju', '제주', 0xFFFBD0DC, 0xFFC04A70),
+];
+
+/// 행정동 코드 앞 두 자리(시도)로 권역 찾기
+Region regionOfCode(String code) {
+  final sido = code.length >= 2 ? code.substring(0, 2) : '';
+  final id = switch (sido) {
+    '11' => 'seoul',
+    '41' || '28' => 'gyeonggi',
+    '42' || '51' => 'gangwon',
+    '43' || '44' || '30' || '36' => 'chung',
+    '45' || '52' || '46' || '29' || '12' => 'jeolla',
+    '47' || '27' => 'gbuk',
+    '48' || '26' || '31' => 'gnam',
+    '50' => 'jeju',
+    _ => 'gyeonggi',
+  };
+  return regions.firstWhere((r) => r.id == id);
+}
+
+/// 시 이름으로 권역 찾기 (그 시의 아무 동 하나로)
+Region? regionOfCity(String city) {
+  for (final d in Dongs.all) {
+    if (d.city == city) return regionOfCode(d.code);
+  }
+  return null;
+}

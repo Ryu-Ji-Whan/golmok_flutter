@@ -109,6 +109,7 @@ class Spot {
     this.shared = false,
     this.fromName,
     this.dong,
+    this.via,
   }) : photos = photos ?? (photo == null ? const [] : [photo]);
 
   final String id;
@@ -128,6 +129,12 @@ class Spot {
 
   /// 이 스티커가 붙은 행정동 코드 (lib/data/dongs.dart). 모르면 null
   final String? dong;
+
+  /// 친구가 추천한 곳에 직접 가서 만든 내 스티커면 그 친구 닉네임 ("추천: ○○" 꼬리표)
+  final String? via;
+
+  /// 친구에게 받은 스티커 (내 점수·앨범에 안 들어감)
+  bool get isGift => fromName != null;
   final SpotVisibility visibility;
 
   /// 골목 피드에 공유했는지
@@ -152,6 +159,7 @@ class Spot {
         shared: shared ?? this.shared,
         fromName: fromName,
         dong: dong ?? this.dong,
+        via: via,
       );
 
   Map<String, Object?> toRow() => {
@@ -169,6 +177,7 @@ class Spot {
         'from_name': fromName,
         'photos': jsonEncode(photos),
         'dong': dong,
+        'via': via,
       };
 
   static Spot fromRow(Map<String, Object?> r) => Spot(
@@ -186,6 +195,7 @@ class Spot {
         createdAt: DateTime.fromMillisecondsSinceEpoch(r['created_at'] as int),
         fromName: r['from_name'] as String?,
         dong: r['dong'] as String?,
+        via: r['via'] as String?,
       );
 }
 

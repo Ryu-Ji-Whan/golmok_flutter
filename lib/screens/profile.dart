@@ -8,6 +8,7 @@ import '../data/store.dart';
 import '../theme.dart';
 import '../widgets/area_picker.dart';
 import '../widgets/cartoon_map.dart' show mapThemes;
+import '../widgets/sticker_box.dart';
 import '../widgets/ui.dart';
 import 'dong_book.dart';
 import 'friends.dart';
@@ -134,14 +135,8 @@ class ProfileScreen extends StatelessWidget {
           sub: mapThemes.firstWhere((t) => t.id == s.mapTheme, orElse: () => mapThemes.first).name,
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MapThemeScreen())),
         ),
-        SectionTitle('내 스티커 보관함 ${s.owned.length}/${stickers.length}', trailing: Text('칭호를 올리면 열려요', style: TextStyle(fontSize: 12, color: C.muted))),
-        CardBox(
-          padding: const EdgeInsets.all(10),
-          child: Wrap(spacing: 4, runSpacing: 4, children: [
-            for (final st in stickers.values)
-              Opacity(opacity: s.owned.contains(st.id) ? 1 : 0.18, child: StickerImg(st.id, size: 44)),
-          ]),
-        ),
+        SectionTitle('내 스티커 보관함', trailing: Text('모은 스티커 ${s.owned.length} / ${stickers.length}', style: TextStyle(fontSize: 12, color: C.muted))),
+        CardBox(padding: EdgeInsets.zero, child: const StickerBox()),
         const SizedBox(height: 12),
         const SizedBox(height: 14),
         Container(

@@ -65,7 +65,7 @@ class DongPanel extends StatelessWidget {
       ]);
     }
     final st = s.statOf(d.code);
-    final mine = s.spots.where((x) => x.dong == d.code).toList();
+    final mine = s.spots.where((x) => x.dong == d.code && !x.isGift).toList(); // 친구 스티커는 도감에 안 넣음
     final since = s.unlocked[d.code];
     return ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(20, 20, 20, 28), children: [
       Row(children: [

@@ -1,12 +1,16 @@
 // 스티커 목록 (Expo 앱 src/lib/stickers.ts 에서 옮김)
 
-enum StickerCategory { cat, sparrow, thing, place }
+enum StickerCategory { cat, sparrow, thing, place, say, snack, weather, animal }
 
 const categoryLabel = {
   StickerCategory.cat: '고양이',
   StickerCategory.sparrow: '참새',
   StickerCategory.thing: '소품',
   StickerCategory.place: '장소',
+  StickerCategory.say: '한마디',
+  StickerCategory.snack: '간식',
+  StickerCategory.weather: '날씨',
+  StickerCategory.animal: '동네 친구',
 };
 
 class Sticker {
@@ -73,6 +77,31 @@ const stickers = <String, Sticker>{
   'c12': Sticker('c12', '참새 17', StickerCategory.sparrow),
   'c13': Sticker('c13', '깃발 참새', StickerCategory.sparrow),
   'c14': Sticker('c14', '참새와 고양이', StickerCategory.sparrow),
+  // 2026-11-29 새 스티커 24종 (tool/make_stickers.py, 무료 팩)
+  'snack_bungeo': Sticker('snack_bungeo', '붕어빵', StickerCategory.snack),
+  'snack_tteok': Sticker('snack_tteok', '떡볶이', StickerCategory.snack),
+  'snack_hotteok': Sticker('snack_hotteok', '호떡', StickerCategory.snack),
+  'snack_icecream': Sticker('snack_icecream', '아이스크림', StickerCategory.snack),
+  'snack_coffee': Sticker('snack_coffee', '커피', StickerCategory.snack),
+  'snack_goguma': Sticker('snack_goguma', '군고구마', StickerCategory.snack),
+  'wx_sun': Sticker('wx_sun', '해님', StickerCategory.weather),
+  'wx_cloud': Sticker('wx_cloud', '구름', StickerCategory.weather),
+  'wx_rain': Sticker('wx_rain', '비 오는 날', StickerCategory.weather),
+  'wx_snowman': Sticker('wx_snowman', '눈사람', StickerCategory.weather),
+  'wx_rainbow': Sticker('wx_rainbow', '무지개', StickerCategory.weather),
+  'wx_moon': Sticker('wx_moon', '달님', StickerCategory.weather),
+  'ani_shiba': Sticker('ani_shiba', '시바 강아지', StickerCategory.animal),
+  'ani_loaf': Sticker('ani_loaf', '식빵 고양이', StickerCategory.animal),
+  'ani_duck': Sticker('ani_duck', '오리', StickerCategory.animal),
+  'ani_squirrel': Sticker('ani_squirrel', '다람쥐', StickerCategory.animal),
+  'ani_hedgehog': Sticker('ani_hedgehog', '고슴도치', StickerCategory.animal),
+  'ani_pigeon': Sticker('ani_pigeon', '비둘기', StickerCategory.animal),
+  'say_good': Sticker('say_good', '여기 좋아!', StickerCategory.say),
+  'say_again': Sticker('say_again', '또 올래', StickerCategory.say),
+  'say_matjip': Sticker('say_matjip', '맛집 인정', StickerCategory.say),
+  'say_photo': Sticker('say_photo', '인생샷', StickerCategory.say),
+  'say_secret': Sticker('say_secret', '쉿 비밀장소', StickerCategory.say),
+  'say_sparkle': Sticker('say_sparkle', '반짝반짝', StickerCategory.say),
 };
 
 Sticker stickerOf(String id) => stickers[id] ?? stickers['a00']!;
