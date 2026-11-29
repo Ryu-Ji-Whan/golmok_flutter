@@ -594,17 +594,36 @@ function drawFog() {
 
   const b = map.getBounds();
   const vis = regions.filter((rg) => rg.bb[0] <= b.getEast() && rg.bb[2] >= b.getWest() && rg.bb[1] <= b.getNorth() && rg.bb[3] >= b.getSouth());
-  // 해금한 동: 맑은 만큼 안개를 걷는다 (막 열었을 때는 흐릿하게 남음)
+  // 해금한 동: 안개를 걷고, 칭호 단계마다 확 달라지게 종이색을 덮는다 (2026-11-29 "단계마다 확")
+  //   초보 = 뿌옇게 + 빗금 / 여행자 = 반쯤 / 주민 = 거의 맑음 / 토박이 = 완전히 선명
   ctx.globalCompositeOperation = 'destination-out';
   ctx.fillStyle = '#000';
   for (const rg of vis) {
     if (!rg.open) continue;
-    ctx.globalAlpha = Math.max(0, Math.min(1, rg.clear));
+    ctx.globalAlpha = rg.tier == null ? Math.max(0, Math.min(1, rg.clear)) : 1;
     regionPath(ctx, rg);
     ctx.fill('evenodd');
   }
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
+  const WASH = [0.62, 0.42, 0.2, 0];
+  for (const rg of vis) {
+    if (!rg.open || rg.tier == null) continue;
+    const w = WASH[Math.max(0, Math.min(3, rg.tier))];
+    if (w > 0) {
+      ctx.globalAlpha = w;
+      ctx.fillStyle = (theme && theme.bg) || '#FFF9ED';
+      regionPath(ctx, rg);
+      ctx.fill('evenodd');
+    }
+    if (rg.tier === 0) {
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = hatchPattern(ctx);
+      regionPath(ctx, rg);
+      ctx.fill('evenodd');
+    }
+  }
+  ctx.globalAlpha = 1;
   // 경계선: 해금한 동은 진하게, 잠긴 동은 흰 점선
   ctx.lineJoin = 'round';
   for (const rg of vis) {
@@ -621,6 +640,17 @@ function drawFog() {
     }
   }
   ctx.setLineDash([]);
+}
+// 초보 동네 빗금 무늬
+let _hatch = null;
+function hatchPattern(ctx) {
+  if (_hatch) return _hatch;
+  const c = document.createElement('canvas'); c.width = c.height = 12;
+  const g = c.getContext('2d');
+  g.strokeStyle = '#CFC4AE'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(-2, 14); g.lineTo(14, -2); g.moveTo(-8, 8); g.lineTo(8, -8); g.moveTo(4, 20); g.lineTo(20, 4); g.stroke();
+  _hatch = ctx.createPattern(c, 'repeat');
+  return _hatch;
 }
 function THEME_INK() { return (theme && theme.route && theme.route.casing) || '#24322C'; }
 
@@ -945,7 +975,7 @@ window.setFog = (on) => { fogOn = !!on; whenReady(renderFog); };
 window.setExplored = () => {};
 window.addExplored = () => {};
 /**
- * 동네(행정동)들. items = [{id, name, label, rings, open, clear, here}]
+ * 동네(행정동)들. items = [{id, name, label, rings, open, tier, clear, here}] — tier = 칭호 단계 0~3 (선명도)
  * open = 해금, clear = 얼마나 맑은지 0~1, here = 지금 서 있는 동, label = 칭호(예: '여행자')
  */
 window.setRegions = (items) => {

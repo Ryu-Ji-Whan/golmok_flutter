@@ -48,12 +48,15 @@ class MapMark {
 
 /// 지도에 그릴 동네 하나
 class MapRegion {
-  const MapRegion({required this.id, required this.name, required this.rings, required this.center, this.open = false, this.clear = 0, this.here = false, this.label = ''});
+  const MapRegion({required this.id, required this.name, required this.rings, required this.center, this.open = false, this.clear = 0, this.tier, this.here = false, this.label = ''});
   final String id, name, label;
   final List<List<List<double>>> rings;
   final LatLng center;
   final bool open, here;
   final double clear;
+
+  /// 칭호 단계 0~3 (해금한 동). 지도가 단계마다 확 선명해진다
+  final int? tier;
 
   Map<String, Object> toJson() => {
         'id': id,
@@ -63,6 +66,7 @@ class MapRegion {
         'center': center.toLngLat(),
         'open': open,
         'clear': clear,
+        if (tier != null) 'tier': tier!,
         'here': here,
       };
 }

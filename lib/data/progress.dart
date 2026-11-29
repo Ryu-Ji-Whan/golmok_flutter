@@ -41,11 +41,9 @@ class DongStat {
   /// 다음 칭호까지 남은 점수 (끝까지 갔으면 0)
   int get remaining => next == null ? 0 : next!.need - points;
 
-  /// 지도가 얼마나 선명한지 0~1. 해금하자마자 흐릿하게(0.45), 토박이면 다 걷힘
-  double get clarity {
-    final top = tiers.last.need;
-    return 0.45 + 0.55 * (points / top).clamp(0.0, 1.0);
-  }
+  /// 지도가 얼마나 선명한지 0~1. 칭호 단계마다 확 달라진다 (초보 0.38 → 여행자 0.58 → 주민 0.8 → 토박이 1)
+  /// 지도(cartoon_map.html drawFog)의 WASH 값과 짝: 선명도 = 1 - WASH
+  double get clarity => const [0.38, 0.58, 0.8, 1.0][tierIndex];
 
   /// 다음 단계까지 진행률 0~1
   double get progress {

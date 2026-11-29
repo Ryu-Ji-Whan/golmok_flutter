@@ -92,7 +92,7 @@ window.V2 = (function () {
 
   function mount(el, opts) {
     opts = opts || {};
-    el.innerHTML = worldSVG(opts.mode || 'now') +
+    el.innerHTML = worldSVG(opts.mode || 'proposal') +
       DONGS.map(dongTagHTML).join('') +
       MARKS.map((m) => markerHTML(m).replace('class="mk', `data-x="${m.x}" data-y="${m.y}" class="mk`)).join('');
     const svg = el.querySelector('svg.world');

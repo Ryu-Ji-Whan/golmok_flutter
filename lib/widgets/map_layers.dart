@@ -39,6 +39,7 @@ MapRegion _region(AppStore s, Dong d, bool here) {
     center: d.center,
     open: open,
     clear: st?.clarity ?? 0,
+    tier: st?.tierIndex,
     here: here,
     label: st?.tier.name ?? '',
   );
