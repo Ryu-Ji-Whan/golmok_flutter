@@ -60,10 +60,8 @@ flutter:
       fonts:
         - asset: assets/fonts/Jua-Regular.ttf
 
-# 앱을 여는 순간(플러터가 뜨기 전) 기본 화면: 흰 화면 대신 크림색 + 참새 (빌드할 때 dart run flutter_native_splash:create)
+# 앱을 여는 순간(플러터가 뜨기 전) 기본 화면: 흰 화면 대신 크림색만 (2026-11-29 참새 뺌, 사용자 의견) (빌드할 때 dart run flutter_native_splash:create)
 flutter_native_splash:
   color: "#FEF6EA"
-  image: assets/icon/splash_logo.png
   android_12:
     color: "#FEF6EA"
-    image: assets/icon/splash_logo.png

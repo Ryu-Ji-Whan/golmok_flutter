@@ -121,7 +121,7 @@
   - 지도 스타일의 오솔길 층 이름이 'path'라서 내 산책 경로 층은 'route'(같은 이름이면 경로가 안 그려지던 버그 고침)
 - 앱 아이콘 (2026-11-29 바꿈): **초록 대장 모자 쓴 참새** — Codex(GPT-6.2-Astra)가 그린 시안 2번(`~/Downloads/golmok-icons-codex/`, 보드 `docs/design/img/icons4/`). `assets/icon/icon.png` + 안드로이드 적응형 전경 `icon_foreground.png`(72%로 줄이고 가장자리 흐림, 배경 #FEF6EA). 예전 핀 참새는 `sparrow-pin-original.png`
 - 그림 작업은 Codex가 잘함 (사용자 만족): `codex exec -m gpt-6.2-astra -c model_reasoning_effort='"max"' --skip-git-repo-check -s workspace-write -C <폴더> -i <참고그림> < 프롬프트파일` (프롬프트는 stdin으로, `-i`가 뒤 인자를 그림으로 먹음). 참고 그림으로 아이콘 참새를 주면 캐릭터가 유지됨
-- 시작 대기 화면 `splash.dart`(main이 준비하는 동안 최소 1.4초) + 폰 기본 시작 화면 flutter_native_splash(크림 #FEF6EA + 참새, build.yml에서 create). 온보딩(2026-11-29 다시 짬): 인사 말풍선 + 책상 위 지도 그림(`hello.webp`) → 큰 그림 3장(하나·둘·셋). **참새 말고 "지도를 꾸미는" 장면**(사용자 의견), 그림 `assets/images/onboarding/*.webp`(Codex). 시작 화면 `splash.webp`만 참새
+- 시작 대기 화면 `splash.dart`(main이 준비하는 동안 최소 1.4초) + 폰 기본 시작 화면 flutter_native_splash(크림 #FEF6EA만, build.yml에서 create). 온보딩(2026-11-29 다시 짬): 인사 말풍선 + 책상 위 지도 그림(`hello.webp`) → 큰 그림 3장(하나·둘·셋). **참새 말고 "지도를 꾸미는" 장면**(사용자 의견), 그림 `assets/images/onboarding/*.webp`(Codex). 대기 화면 `splash.webp`도 참새 뺌(2026-11-29 사용자 의견, 지금은 hello 그림 합성 임시본 → Codex 세로 그림으로 교체 예정, 예전 참새 그림은 `~/Downloads/golmok-art-codex/old/`). 참새는 앱 아이콘에만
 
 ## 남은 일
 
