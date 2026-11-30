@@ -76,7 +76,7 @@
 - **2판 시안 반영 (2026-11-29, 디자인 보드 `docs/design/` "★ 2판 프로토타입" = 기준 시안)**
   - 친구에게 받은 스티커: 지도에서 반투명 + 주황 점 테두리 + "From. 닉네임" 말풍선. 누르면 `FriendSpotScreen`(사진·글, 추천하기 없음) → "직접 가서 내 스티커로 만들기"(50m 안에서 켜짐, 만들면 친구 스티커 지우고 내 스티커에 `spots.via` 꼬리표). 점수·도감 목록·추억 앨범·사진 이어 보기에 안 넣음
   - 선명도: **단계마다 확** (2026-11-29 저녁 사용자 결정): 해금한 동은 안개를 다 걷고 그 위에 종이색(테마 바탕색)을 칭호 단계별로 덮음 — 신입 62%(빗금은 뺌) / 순찰대 42% / 부대장 20% / 골목대장 0 (`drawFog` WASH, `DongStat.clarity`)
-  - 랜드마크: 입체 그림(지도 `assets/map/lm/*.webp`, 화면 `assets/images/lm/*.webp`). 수원화성·첨성대는 Codex 그림(원본 `~/Downloads/golmok-art-codex/landmarks/`), 나머지는 예전 그림 → Codex로 바꿀 차례. `khu_gate`는 Claude가 그린 임시 그림(흰 돌기둥 정문, 원본 `~/Downloads/golmok-art-codex/landmarks/claude-temp/`) → Codex 그림 나오면 교체. **획득한 것만 지도에 선다**, 멀리 보면 작아지거나 묶음에 들어감(From 말풍선은 13.6 미만에서 숨김). 목록은 `LandmarkBookScreen`
+  - 랜드마크: 입체 그림(지도 `assets/map/lm/*.webp`, 화면 `assets/images/lm/*.webp`). 7곳 모두 Codex 그림(2026-11-30 새벽 예약 작업으로 khu_gate·롯데·남산·광안·성산, 원본 `~/Downloads/golmok-art-codex/landmarks/` 1024 투명 PNG → 화면 512·지도 256 WebP). 새 랜드마크는 `~/golmok-codex-job/style.txt` 결로 Codex에 맡기고 hwaseong·cheomseong을 참고 그림으로. **획득한 것만 지도에 선다**, 멀리 보면 작아지거나 묶음에 들어감(From 말풍선은 13.6 미만에서 숨김). 목록은 `LandmarkBookScreen`
   - 추억 앨범 (2026-11-29 저녁 고침): 만화풍 지도(MapLibre) 위에 **도 단위 10권역**(서울·경기·강원·충북·충남·전북·전남·경북·경남·제주, 광역시는 그 도에) 칠하기(`assets/data/regions.json.gz`, `tool/build_regions.py`, JS `setAlbum`). 줌 7.6 미만 = 도별 내 스티커 개수, 이상 = 시별 개수, 획득 랜드마크는 늘(아래). 겹치면 개수 적은 것부터 숨김(`layoutAlbum`). 위 "📔 추억 앨범 ›"(시별 앨범)·"🏯 랜드마크 ›" 같은 크기. 시별 앨범 보기 버튼 없앰 → 시별 앨범(표지 = 권역 색) → 시 앨범 → 사진 이어 보기
   - 동네 지도 묶음 표시(겹친 스티커 개수)·프로필 개수에 친구 스티커 안 셈
   - 2026년 전남·광주 통합(전남광주통합특별시, 코드 12): 광주의 구는 시 "광주", 나머지는 시·군 (`tool/build_dong.py`)
@@ -124,7 +124,7 @@
   - 지도 스타일의 오솔길 층 이름이 'path'라서 내 산책 경로 층은 'route'(같은 이름이면 경로가 안 그려지던 버그 고침)
 - 앱 아이콘 (2026-11-29 바꿈): **초록 대장 모자 쓴 참새** — Codex(GPT-6.2-Astra)가 그린 시안 2번(`~/Downloads/golmok-icons-codex/`, 보드 `docs/design/img/icons4/`). `assets/icon/icon.png` + 안드로이드 적응형 전경 `icon_foreground.png`(72%로 줄이고 가장자리 흐림, 배경 #FEF6EA). 예전 핀 참새는 `sparrow-pin-original.png`
 - 그림 작업은 Codex가 잘함 (사용자 만족): `codex exec -m gpt-6.2-astra -c model_reasoning_effort='"max"' --skip-git-repo-check -s workspace-write -C <폴더> -i <참고그림> < 프롬프트파일` (프롬프트는 stdin으로, `-i`가 뒤 인자를 그림으로 먹음). 참고 그림으로 아이콘 참새를 주면 캐릭터가 유지됨
-- 시작 대기 화면 `splash.dart`(main이 준비하는 동안 최소 1.4초) + 폰 기본 시작 화면 flutter_native_splash(크림 #FEF6EA만, build.yml에서 create). 온보딩(2026-11-29 다시 짬): 인사 말풍선 + 책상 위 지도 그림(`hello.webp`) → 큰 그림 3장(하나·둘·셋). **참새 말고 "지도를 꾸미는" 장면**(사용자 의견), 그림 `assets/images/onboarding/*.webp`(Codex). 대기 화면 `splash.webp`도 참새 뺌(2026-11-29 사용자 의견, 지금은 hello 그림 합성 임시본 → Codex 세로 그림으로 교체 예정, 예전 참새 그림은 `~/Downloads/golmok-art-codex/old/`). 참새는 앱 아이콘에만
+- 시작 대기 화면 `splash.dart`(main이 준비하는 동안 최소 1.4초) + 폰 기본 시작 화면 flutter_native_splash(크림 #FEF6EA만, build.yml에서 create). 온보딩(2026-11-29 다시 짬): 인사 말풍선 + 책상 위 지도 그림(`hello.webp`) → 큰 그림 3장(하나·둘·셋). **참새 말고 "지도를 꾸미는" 장면**(사용자 의견), 그림 `assets/images/onboarding/*.webp`(Codex). 대기 화면 `splash.webp`도 참새 뺌(2026-11-29 사용자 의견, 2026-11-30 Codex 세로 그림 = 책상 위 지도·열린 자물쇠, 위 35% 비움. 원본 `~/Downloads/golmok-art-codex/onboarding2/splash.png`, 예전 참새 그림은 `~/Downloads/golmok-art-codex/old/`). 참새는 앱 아이콘에만
 
 ## 남은 일
 
@@ -139,5 +139,4 @@
 - [ ] 실제 앱 스크린샷으로 README 갤러리 교체
 - [ ] 2판 실기기 확인: 자동 해금·축하, 동 경계 위치, 칭호·새 스티커, 사진 여러 장, 추억 앨범, 랜드마크, 알림(안드로이드 13+ 권한)
 - [ ] 2판에 맞춰 디자인 시안 `docs/design/`·발표 자료 고치기 (지금은 1판 화면)
-- [ ] Codex 사용량 풀리면(2026-11-30 03:25) 랜드마크 입체 그림: **경희대 정문** 먼저, 롯데타워·남산타워·광안대교·성산일출봉 (프롬프트는 수원화성·첨성대와 같은 결)
 - [ ] 나침반 방향 확인 실기기 테스트 (아이폰·안드로이드 각각, 실내 철골 근처는 틀릴 수 있음)

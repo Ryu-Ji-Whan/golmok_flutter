@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// 앱을 켤 때 잠깐 보이는 대기 화면 (지도·동네 자료를 준비하는 동안)
-/// 그림: assets/images/onboarding/splash.webp (참새 없이 책상 위 지도, 위쪽은 제목 자리로 비움. 2026-11-29 임시로 hello 그림을 세로로 합성 → Codex 전용 그림 나오면 교체)
+/// 그림: assets/images/onboarding/splash.webp (Codex GPT-6.2-Astra 2026-11-30, 참새 없이 책상 위 지도·열린 자물쇠, 위 35%는 제목 자리로 비움)
 /// 테마 색을 아직 못 읽은 때라 색은 고정값으로 쓴다
 class SplashView extends StatefulWidget {
   const SplashView({super.key, this.message, this.onRetry});
