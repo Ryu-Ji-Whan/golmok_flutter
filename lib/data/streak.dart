@@ -4,6 +4,12 @@
 /// - 3·7·14·30일째에 새 스티커 (한 번씩만, marks 'streak' = '7')
 library;
 
+/// 지금 한국 시각 (폰이 해외 시간대여도 출석·들른 날·걸은 거리·2주 순위는 모두 한국 날짜로 센다)
+DateTime kstNow() {
+  final k = DateTime.now().toUtc().add(const Duration(hours: 9));
+  return DateTime(k.year, k.month, k.day, k.hour, k.minute, k.second);
+}
+
 String dayKey(DateTime t) => '${t.year}${t.month.toString().padLeft(2, '0')}${t.day.toString().padLeft(2, '0')}';
 
 DateTime _d(DateTime t) => DateTime(t.year, t.month, t.day);

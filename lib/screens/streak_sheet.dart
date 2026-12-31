@@ -21,7 +21,7 @@ class _StreakPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = StoreScope.of(context);
     final st = s.streak;
-    final now = DateTime.now();
+    final now = kstNow(); // 한국 날짜 기준
     final monday = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
     final shielded = {for (final d in st.shieldsUsed) dayKey(d)};
     const names = ['월', '화', '수', '목', '금', '토', '일'];

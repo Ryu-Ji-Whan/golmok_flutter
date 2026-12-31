@@ -87,9 +87,9 @@ class AppStore extends ChangeNotifier {
   /// "오늘 하루 보지 않기"를 누른 날 ('20261130'). 그날은 동네 지도에 랜드마크 미션 버튼을 안 띄운다
   String? missionHiddenDay;
   static String _dayKey(DateTime t) => '${t.year}${t.month.toString().padLeft(2, '0')}${t.day.toString().padLeft(2, '0')}';
-  bool get missionsHiddenToday => missionHiddenDay == _dayKey(DateTime.now());
+  bool get missionsHiddenToday => missionHiddenDay == _dayKey(kstNow());
   Future<void> hideMissionsToday() async {
-    missionHiddenDay = _dayKey(DateTime.now());
+    missionHiddenDay = _dayKey(kstNow());
     await _db.setKv('mission_hidden_day', missionHiddenDay!);
     notifyListeners();
   }
@@ -259,7 +259,7 @@ class AppStore extends ChangeNotifier {
 
   /// 오늘 이 동에 들른 것으로 기록 (하루 한 번)
   Future<void> _visit(String code, {bool check = true}) async {
-    final id = '$code@${_day(DateTime.now())}';
+    final id = '$code@${_day(kstNow())}';
     if (!visits.add(id)) return;
     await _db.addMarks('visit', [id]);
     Remote.addMarks('visit', [id]);
@@ -298,11 +298,11 @@ class AppStore extends ChangeNotifier {
   Celebration? takeCelebration() => celebrations.isEmpty ? null : celebrations.removeAt(0);
 
   // ── 연속 출석 ──
-  Streak get streak => Streak.of(attend, DateTime.now());
+  Streak get streak => Streak.of(attend, kstNow());
 
   /// 오늘 출석 (앱을 켤 때·다시 열 때). 보상 날이면 스티커와 축하
   Future<void> checkIn() async {
-    final today = dayKey(DateTime.now());
+    final today = dayKey(kstNow());
     if (attend.contains(today)) return;
     attend.add(today);
     await _db.addMarks('attend', [today]);
@@ -600,7 +600,7 @@ class AppStore extends ChangeNotifier {
       if (sec > 0 && m / sec <= 7 && m < 500) {
         final d = Dongs.at(here);
         if (d != null) {
-          final k = '${d.code}@${dayKey(DateTime.now())}';
+          final k = '${d.code}@${dayKey(kstNow())}';
           walkM[k] = (walkM[k] ?? 0) + m;
           _unsaved += m;
           if (_unsaved > 200) await _saveWalk();
@@ -615,7 +615,7 @@ class AppStore extends ChangeNotifier {
   Future<void> _saveWalk() async {
     _unsaved = 0;
     // 한 달 넘은 기록은 지운다
-    final old = dayKey(DateTime.now().subtract(const Duration(days: 35)));
+    final old = dayKey(kstNow().subtract(const Duration(days: 35)));
     walkM.removeWhere((k, _) => k.substring(k.indexOf('@') + 1).compareTo(old) < 0);
     await _db.setKv('walk_m', jsonEncode(walkM));
   }
