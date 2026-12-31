@@ -113,9 +113,6 @@ class AppStore extends ChangeNotifier {
   /// 지도에 날씨(비·눈·구름) 효과 (kv `weather_fx`, 기본 켬)
   bool weatherOn = true;
 
-  /// 동네 지도에 내 땅(점유율) 보기 (kv `territory_on`)
-  bool territoryOn = false;
-
   /// 지금 날씨 (모르면 null)
   Weather? weather;
 
@@ -178,7 +175,6 @@ class AppStore extends ChangeNotifier {
     if (!palettes.containsKey(s.mapTheme)) s.mapTheme = 'pastel'; // 3판에서 뺀 테마(연필·수채화·벚꽃)를 쓰던 폰
     s.autoNight = await db.kv('auto_night') != '0';
     s.weatherOn = await db.kv('weather_fx') != '0';
-    s.territoryOn = await db.kv('territory_on') == '1';
     s.attend = await db.marks('attend');
     s.streakMarks = await db.marks('streak');
     try {
@@ -460,7 +456,6 @@ class AppStore extends ChangeNotifier {
     await _saveWalk();
     await _db.setKv('auto_night', autoNight ? '1' : '0');
     await _db.setKv('weather_fx', weatherOn ? '1' : '0');
-    await _db.setKv('territory_on', territoryOn ? '1' : '0');
     await _fillDongs();
     notifyListeners();
     return true;
@@ -620,7 +615,7 @@ class AppStore extends ChangeNotifier {
     await _db.setKv('walk_m', jsonEncode(walkM));
   }
 
-  // ── 테마: 밤 자동 · 날씨 · 내 땅 보기 ──
+  // ── 테마: 밤 자동 · 날씨 ──
   static bool isNightTime(DateTime t) => t.hour >= 19 || t.hour < 6;
 
   /// 지금 실제로 쓰는 테마 (밤 자동이 켜져 있고 저녁 7시~아침 6시면 밤 산책)
@@ -647,12 +642,6 @@ class AppStore extends ChangeNotifier {
     await _db.setKv('weather_fx', on ? '1' : '0');
     notifyListeners();
     if (on) unawaited(refreshWeather());
-  }
-
-  Future<void> setTerritoryOn(bool on) async {
-    territoryOn = on;
-    await _db.setKv('territory_on', on ? '1' : '0');
-    notifyListeners();
   }
 
   Future<void> refreshWeather() async {

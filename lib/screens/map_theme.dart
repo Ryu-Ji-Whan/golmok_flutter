@@ -24,6 +24,7 @@ class _MapThemeScreenState extends State<MapThemeScreen> {
     await _map.setLandmarks(buildLandmarks(s));
     await _map.setMarks(buildMarks(s));
     await _map.setMe(s.center);
+    await syncEffects(_map, s);
     await _map.goTo(s.center, zoom: 16);
   }
 

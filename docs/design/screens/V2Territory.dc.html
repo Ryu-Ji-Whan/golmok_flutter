@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="v2.css">
-<title>내 땅 보기</title>
+<title>내 땅 (와드)</title>
 </head>
 <body>
 <div class="v2map" id="map"></div>
@@ -22,12 +22,11 @@
     <div class="sub">스티커 하나마다 반경 30m가 내 땅 · 겹친 곳은 한 번만 세요</div>
   </a>
 </div>
-<div class="callout" style="left:16px;top:300px">해금한 동은 살짝 어둡게, 내 땅은 주황으로 한 덩어리처럼 칠하고 바깥 테두리만 그어요. 동 이름표에는 점유율</div>
-<div class="mapbtns"><a class="pillbtn on" href="V2Map.dc.html" style="text-decoration:none">🚩 내 땅 끄기</a></div>
+<div class="callout" style="left:16px;top:300px">내 땅은 와드처럼: 해금한 동은 흐린 안개가 남고, 스티커 둘레 30m만 맑게 밝혀져요 (늘 켜져 있음). 겹친 곳은 한 덩어리, 동 이름표에 칭호·점유율</div>
 <div class="bottom" style="bottom:104px;z-index:5"><button class="btn">＋ 여기 스티커 붙이기</button></div>
 <nav class="tabbar" data-on="local"></nav>
 <script src="tabbar2.js"></script>
 <script src="v2map.js"></script>
-<script>V2.mount(document.getElementById('map'), { view: 'near', terr: true });</script>
+<script>V2.mount(document.getElementById('map'), { view: 'near' });</script>
 </body>
 </html>

@@ -35,6 +35,7 @@ class _GiftReceiveScreenState extends State<GiftReceiveScreen> {
     await _map.setLandmarks(buildLandmarks(s));
     await _map.setMarks(buildMarks(s));
     await _map.setMe(s.center);
+    await syncEffects(_map, s);
     final g = _gift;
     await _map.goTo(g?.pos ?? s.center, zoom: 16.5);
   }

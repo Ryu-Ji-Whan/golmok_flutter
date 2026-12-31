@@ -163,7 +163,7 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
 
   String _signature(AppStore s) =>
       '${s.spots.length}|${s.spots.isEmpty ? '' : s.spots.first.id}|${s.spots.isEmpty ? '' : s.spots.last.id}|${s.unlocked.length}|${s.visits.length}|${s.landmarksDone.length}|${s.currentDong?.code}|${_view?.lat.toStringAsFixed(3)},${_view?.lng.toStringAsFixed(3)}'
-      '|${s.territoryOn}|${s.weatherOn}|${s.weather?.kind}|${s.weather?.amount}|${buildKings(s)}';
+      '|${s.weatherOn}|${s.weather?.kind}|${s.weather?.amount}|${buildKings(s)}';
 
   Future<void> _sync({bool force = false}) async {
     if (!_map.ready || !mounted) return;
@@ -451,13 +451,6 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 10),
           ],
-          _RoundBtn(
-            icon: s.territoryOn ? Icons.flag : Icons.flag_outlined,
-            label: s.territoryOn ? '내 땅 끄기' : '내 땅 보기',
-            color: s.territoryOn ? const Color(0xFFFFE19A) : null,
-            onTap: () => s.setTerritoryOn(!s.territoryOn),
-          ),
-          const SizedBox(height: 10),
           FloatingActionButton.small(
             heroTag: 'locate',
             backgroundColor: C.white,

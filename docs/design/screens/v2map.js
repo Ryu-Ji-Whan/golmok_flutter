@@ -114,13 +114,15 @@ window.V2 = (function () {
     }
     const open = DONGS.filter((d) => d.open);
     const clip = `<clipPath id="openclip">${open.map((d) => `<polygon points="${pstr(d.poly)}"/>`).join('')}</clipPath>`;
-    const terr = opts.terr ? `<g clip-path="url(#openclip)"><rect width="${W}" height="${H}" fill="rgba(20,28,24,.22)"/>
-        <g fill="${ink}">${TERR.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${TERR_R + 2.5}"/>`).join('')}</g>
-        <g fill="#FBD3A8">${TERR.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${TERR_R}"/>`).join('')}</g></g>` : '';
+    // 내 땅 = 와드 (늘 켜짐): 해금한 동은 흐린 안개가 남고, 스티커 둘레 30m 원 안만 맑게 + 가는 빛 테두리
+    const fogc = th === 'night' ? 'rgb(6,9,22)' : 'rgb(90,100,95)';
+    const terr = opts.terr === false ? '' : `<g clip-path="url(#openclip)"><rect width="${W}" height="${H}" fill="${fogc}" fill-opacity=".4" mask="url(#wardm)"/>
+        <g fill="none" stroke="rgba(255,240,190,.95)" stroke-width="2">${TERR.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${TERR_R + 1}"/>`).join('')}</g></g>`;
     return `<svg class="world" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <mask id="fogm"><rect width="${W}" height="${H}" fill="#fff"/>${open.map((d) => `<polygon points="${pstr(d.poly)}" fill="#000"/>`).join('')}</mask>
         ${clip}
+        <mask id="wardm"><rect width="${W}" height="${H}" fill="#fff"/>${TERR.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${TERR_R}" fill="#000"/>`).join('')}</mask>
       </defs>
       <rect width="${W}" height="${H}" fill="${bg}"/>
       <ellipse cx="180" cy="380" rx="78" ry="62" fill="${th === 'night' ? '#1E3640' : '#A9DDB4'}" stroke="${ink}" stroke-width="2"/>
@@ -158,7 +160,7 @@ window.V2 = (function () {
   }
   function dongTagHTML(d, terr) {
     const [x, y] = d.center || center(d.poly);
-    if (d.open) return `<div class="mk dongtag open" data-x="${x}" data-y="${y}"><div class="nm">${d.name} <b>${terr ? '내 땅 ' + pctText(d.occ) : TIERS[tierOf(d.occ)][0]}</b></div></div>`;
+    if (d.open) return `<div class="mk dongtag open" data-x="${x}" data-y="${y}"><div class="nm">${d.name} <b>${TIERS[tierOf(d.occ)][0]}${terr === false ? '' : ' · ' + pctText(d.occ)}</b></div></div>`;
     return `<div class="mk dongtag" data-x="${x}" data-y="${y}"><div class="lk">🔒</div><div class="nm">${d.name}</div></div>`;
   }
 

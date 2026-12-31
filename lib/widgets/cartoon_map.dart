@@ -56,7 +56,7 @@ class MapRegion {
   /// 칭호 단계 0~3 (해금한 동). 단계가 오를수록 동 안에 깃발·구름·왕관 장식이 늘어난다 (3판)
   final int? tier;
 
-  /// 내 땅 점유율 글자 (내 땅 보기를 켜면 이름표에 나옴)
+  /// 내 땅 점유율 글자 (이름표에 칭호와 함께 나옴)
   final String? pct;
 
   Map<String, Object> toJson() => {
@@ -112,7 +112,7 @@ class MapHandle {
   /// 1등 골목대장이 세운 랜드마크 [{id: 동코드, name: 닉네임, title, sticker, lng, lat, me}]
   Future<void> setKings(List<Map<String, Object>> items) => _js('setKings', [items]);
 
-  /// 내 땅 보기: 켜면 스티커마다 반경 [radiusM] 원을 칠하고 이름표에 점유율
+  /// 내 땅(와드): 해금한 동은 흐리게 두고 스티커마다 반경 [radiusM] 원 안만 밝힌다. [on]이 false면 해금한 동을 다 맑게
   Future<void> setTerritory(bool on, List<LatLng> points, double radiusM) =>
       _js('setTerritory', [on, points.map((p) => p.toLngLat()).toList(), radiusM]);
 

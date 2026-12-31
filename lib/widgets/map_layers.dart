@@ -67,9 +67,9 @@ List<Map<String, Object>> buildKings(AppStore s) => [
           },
     ];
 
-/// 지도 효과: 내 땅 보기 + 날씨
+/// 지도 효과: 내 땅(와드, 늘 켜짐 — 해금한 동은 흐리고 스티커 둘레 30m만 밝음) + 날씨
 Future<void> syncEffects(MapHandle map, AppStore s, {bool territory = true}) async {
-  await map.setTerritory(territory && s.territoryOn, buildTerritory(s), territoryRadiusM);
+  await map.setTerritory(territory, buildTerritory(s), territoryRadiusM);
   await map.setWeather(s.weatherOn ? s.weather?.toJson() : null);
 }
 

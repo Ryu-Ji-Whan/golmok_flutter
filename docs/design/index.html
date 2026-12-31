@@ -140,12 +140,12 @@
     <h2 id="h-v3">★ 3판 땅따먹기 (2026-12-31)</h2>
     <p class="sub">스티커 둘레 30m가 내 땅(혼자 채우기). 내 땅 점유율로 칭호가 오르고 동네에 깃발·구름·왕관이 늘어나요. 연속 출석(출석 방패), 2주 동네 순위와 피라미드, 지난 2주 1등이 세우는 랜드마크, 날씨 효과</p>
     <p class="hint">옆으로 밀어서 더 보기 →</p>
-    <div class="row" data-screens="V2Territory:3-1 내 땅 보기 (켜기/끄기)|V2Tiers:3-2 칭호별 동네 장식|V2Board:3-3 동네 순위 · 피라미드|V2King:3-4 1등 골목대장 랜드마크|V2Streak:3-5 연속 출석 · 출석 방패|V2Weather:3-6 날씨 효과|V2Themes:3-7 지도 테마 4가지 · 밤 자동"></div>
+    <div class="row" data-screens="V2Territory:3-1 내 땅 = 와드 (스티커 둘레만 밝음)|V2Tiers:3-2 칭호별 동네 장식|V2Board:3-3 동네 순위 · 피라미드|V2King:3-4 1등 골목대장 랜드마크|V2Streak:3-5 연속 출석 · 출석 방패|V2Weather:3-6 날씨 효과|V2Themes:3-7 지도 테마 4가지 · 밤 자동"></div>
   </section>
 
   <section id="local" aria-labelledby="h-local">
     <h2 id="h-local">① 동네 지도 · 해금</h2>
-    <p class="sub">그 동네에서 앱을 켜면 자물쇠가 열려요. 위에는 🔥 연속 출석과 칭호 카드(누르면 동네 순위), 오른쪽에 "내 땅 보기". 친구 스티커는 점선 + From 말풍선, 멀리 보면 랜드마크·말풍선은 숨어요</p>
+    <p class="sub">그 동네에서 앱을 켜면 자물쇠가 열려요. 위에는 🔥 연속 출석과 칭호 카드(누르면 동네 순위). 해금한 동은 흐리고 내 스티커 둘레 30m만 밝아요. 친구 스티커는 점선 + From 말풍선, 멀리 보면 랜드마크·말풍선은 숨어요</p>
     <p class="hint">옆으로 밀어서 더 보기 →</p>
     <div class="row" data-screens="V2Map:1-1 동네 지도 (가까이)|V2MapFar:1-2 동네 지도 (멀리)|V2Unlock:1-3 동네 해금!|V2Notify:1-4 알림 (앱이 꺼져 있어도)"></div>
   </section>
@@ -181,7 +181,7 @@
 </main>
 <footer class="wrap">골목대장 디자인 보드 (3판) · <a href="v1.html">1판 보드</a> · <a href="https://github.com/Ryu-Ji-Whan/golmok_flutter">GitHub</a><br>동 경계: 통계청 SGIS 행정동 경계(공공누리 제1유형), vuski/admdongkor 가공(CC BY 4.0)</footer>
 <script>
-  const SCREENS_VERSION = 'v3-board-1';
+  const SCREENS_VERSION = 'v3-board-2';
   for (const row of document.querySelectorAll('.row')) {
     for (const item of row.dataset.screens.split('|')) {
       const [file, title] = item.split(':');
