@@ -150,12 +150,20 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
     }
   }
 
-  /// 기록·해금 상태가 바뀌면 지도에 다시 올린다
-  void _onStore() => _sync();
+  /// 기록·해금 상태가 바뀌면 지도에 다시 올린다. 걷는 동안 내 위치 점은 따로 따라간다
+  LatLng? _meAt;
+  void _onStore() {
+    final p = StoreScope.read(context).center;
+    if (_map.ready && p != _meAt) {
+      _meAt = p;
+      _map.setMe(p);
+    }
+    _sync();
+  }
 
   String _signature(AppStore s) =>
       '${s.spots.length}|${s.spots.isEmpty ? '' : s.spots.first.id}|${s.spots.isEmpty ? '' : s.spots.last.id}|${s.unlocked.length}|${s.visits.length}|${s.landmarksDone.length}|${s.currentDong?.code}|${_view?.lat.toStringAsFixed(3)},${_view?.lng.toStringAsFixed(3)}'
-      '|${s.territoryOn}|${s.weatherOn}|${s.weather?.kind}|${s.weather?.amount}|${s.kings.length}|${s.kings.values.map((k) => '${k.dong}${k.pos?.lat}').join()}';
+      '|${s.territoryOn}|${s.weatherOn}|${s.weather?.kind}|${s.weather?.amount}|${buildKings(s)}';
 
   Future<void> _sync({bool force = false}) async {
     if (!_map.ready || !mounted) return;

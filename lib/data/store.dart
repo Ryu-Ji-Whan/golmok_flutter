@@ -310,12 +310,13 @@ class AppStore extends ChangeNotifier {
     final st = streak;
     for (final e in streakRewards.entries) {
       if (st.days < e.key || streakMarks.contains('${e.key}')) continue;
+      // 스티커를 먼저 주고 나서 받았다고 적는다 (중간에 꺼져도 보상을 놓치지 않게)
+      final got = st.days == e.key ? unlockQueue.where((id) => !owned.contains(id)).take(e.value).toList() : <String>[];
+      if (got.isNotEmpty) await own(got);
       streakMarks.add('${e.key}');
       await _db.addMarks('streak', ['${e.key}']);
       Remote.addMarks('streak', ['${e.key}']);
       if (st.days != e.key) continue; // 예전 기록으로 이미 넘긴 보상은 조용히 표시만
-      final got = unlockQueue.where((id) => !owned.contains(id)).take(e.value).toList();
-      if (got.isNotEmpty) await own(got);
       celebrations.add(Celebration.streak(e.key, got));
     }
     notifyListeners();
@@ -380,6 +381,12 @@ class AppStore extends ChangeNotifier {
       kings[k.dong] = k;
     }
     notifyListeners();
+  }
+
+  Future<bool> unclaimKing(String dong) async {
+    final ok = await Remote.unclaimKing(dong);
+    if (ok) await refreshKings([dong, ...kings.keys], force: true);
+    return ok;
   }
 
   Future<String?> claimKing(String dong, Spot sp) async {
@@ -555,15 +562,17 @@ class AppStore extends ChangeNotifier {
 
   // ── 걸은 거리 (앱이 켜져 있는 동안만) ──
   StreamSubscription<Position>? _track;
+  bool _wantTrack = false; // 마지막으로 원한 상태 (권한 확인을 기다리는 사이 꺼 달라고 했으면 시작하지 않음)
   Position? _prev;
   double _unsaved = 0;
 
   /// 앱이 화면에 있는 동안 위치를 따라가며 동네별 걸은 거리를 센다 (권한이 있을 때만, 새로 묻지 않음)
   Future<void> startTracking() async {
+    _wantTrack = true;
     if (_track != null) return;
     final perm = await Geolocator.checkPermission();
     if (perm != LocationPermission.always && perm != LocationPermission.whileInUse) return;
-    if (_track != null) return;
+    if (_track != null || !_wantTrack) return;
     _prev = null;
     _track = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 12),
@@ -571,8 +580,10 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> stopTracking() async {
-    await _track?.cancel();
+    _wantTrack = false;
+    final t = _track;
     _track = null;
+    await t?.cancel();
     _prev = null;
     await _saveWalk();
   }
@@ -673,8 +684,8 @@ class AppStore extends ChangeNotifier {
     await _db.saveSpot(s);
     await _checkTier(dong);
     notifyListeners();
-    await Remote.saveSpot(s);
-    unawaited(uploadScores(force: true));
+    // 서버 저장이 끝난 뒤 점수를 올린다 (기록 화면은 기다리지 않음)
+    unawaited(Remote.saveSpot(s).then((_) => uploadScores(force: true)));
     return s;
   }
 
@@ -691,7 +702,7 @@ class AppStore extends ChangeNotifier {
     spots.removeWhere((x) => x.id == id);
     await _db.deleteSpot(id);
     notifyListeners();
-    Remote.deleteSpot(id);
+    unawaited(Remote.deleteSpot(id).then((_) => uploadScores(force: true)));
     for (final f in sp?.photos ?? const <String>[]) {
       await Photos.delete(f);
     }

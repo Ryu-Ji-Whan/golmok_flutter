@@ -57,11 +57,17 @@ void main() {
     final a = Streak.of({k(0), k(2), k(3)}, now);
     expect(a.days, 3);
     expect(a.shieldReady, isFalse);
-    // 같은 주에 두 번 빠지면 끊김
-    expect(Streak.of({k(0), k(2), k(4)}, now).days, 2);
+    // 같은 주에 두 번 빠지면 끊김 (월요일에 방패, 수요일에 끊김 → 오늘만 1일)
+    expect(Streak.of({k(0), k(2), k(4)}, now).days, 1);
     // 이틀 연속 빠지면 끊김
     expect(Streak.of({k(0), k(3)}, now).days, 1);
     expect(Streak.of({k(0)}, now).shieldReady, isTrue);
+    // 화·목 빠지고 수·금 출석 (오늘 = 금): 화요일에 방패를 썼으니 목요일에 끊김 → 1일
+    final fri = DateTime(2027, 1, 1);
+    String f(int back) => dayKey(fri.subtract(Duration(days: back)));
+    expect(Streak.of({f(0), f(2), f(4), f(5)}, fri).days, 1);
+    // 어제 빠지고 오늘 아직 안 옴: 끊긴 게 아님
+    expect(Streak.of({k(2), k(3)}, now).days, 2);
   });
 
   test('스티커는 모두 한 묶음에만 들어 있다', () {

@@ -36,7 +36,7 @@ class Weather {
       final req = await client.getUrl(uri).timeout(const Duration(seconds: 8));
       final res = await req.close().timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) return _last;
-      final body = jsonDecode(await res.transform(utf8.decoder).join()) as Map<String, dynamic>;
+      final body = jsonDecode(await res.transform(utf8.decoder).join().timeout(const Duration(seconds: 8))) as Map<String, dynamic>;
       final cur = body['current'] as Map<String, dynamic>;
       _last = fromCode((cur['weather_code'] as num?)?.toInt() ?? 0, (cur['cloud_cover'] as num?)?.toDouble() ?? 0, (cur['precipitation'] as num?)?.toDouble() ?? 0);
       _at = DateTime.now();

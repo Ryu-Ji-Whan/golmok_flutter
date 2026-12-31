@@ -592,7 +592,7 @@ function drawTerritory(ctx, vis) {
   ctx.save();
   ctx.beginPath();
   for (const rg of open) for (const ring of rg.rings) ring.forEach((c, k) => { const p = map.project(c); if (k) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
-  ctx.clip();
+  ctx.clip('evenodd');
   // 해금한 동을 살짝 어둡게 해서 내 땅이 눈에 띄게
   ctx.fillStyle = 'rgba(20,28,24,.22)';
   ctx.fillRect(0, 0, W, H);
@@ -816,8 +816,13 @@ function drawWeather(g, W, H, t, dt) {
 let fxLayer = null;
 function setupFx(k) {
   fxLayer = k.canvas();
+  let idle = false;
   k.loop((t, dt) => {
     const [W, H] = k.size(), g = fxLayer.g;
+    // 장식할 동도 날씨도 없으면 한 번 지우고 쉰다 (배터리)
+    const busy = wx || regions.some((rg) => rg.open && rg.tier);
+    if (!busy) { if (!idle) { g.clearRect(0, 0, W, H); idle = true; } return; }
+    idle = false;
     g.clearRect(0, 0, W, H);
     drawDecor(g, W, H, t);
     drawWeather(g, W, H, t, dt);

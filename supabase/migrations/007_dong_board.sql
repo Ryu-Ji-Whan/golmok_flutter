@@ -8,6 +8,8 @@
 --     그 동네를 보는 사람 모두에게 그 자리 하나가 보인다 (1등 본인이 고른 곳만, 사용자 결정 2026-12-31)
 --   · 리더보드에 나 숨기기(profiles.hide_rank)를 켠 사람은 순위·1등에서 빠진다
 --   · 다른 사람 점수 줄은 직접 못 읽고, 아래 함수로 닉네임·점수만 받는다
+--   · 데모라 점수 재료(들른 날·출석·점유율·거리)는 앱이 보낸 값을 범위만 잘라 믿는다 (서버 검증은 나중에)
+--   · 랜드마크 자리는 원본 스티커(spots)에서 그때그때 읽는다. 원본을 지우거나 unclaim_king으로 내리면 사라진다
 
 -- 지금 몇 번째 2주인지 (2026-01-05 월요일 = 0번)
 create or replace function public.board_period()
@@ -117,6 +119,7 @@ as $$
   where r.rank <= 30 or r.user_id = auth.uid()
   order by r.rank;
 $$;
+revoke all on function public.dong_board(text) from public, anon;
 grant execute on function public.dong_board(text) to authenticated;
 
 -- 동네들의 이번 2주 1등 골목대장 (지난 2주 1등). 랜드마크를 세웠으면 자리·스티커도
@@ -131,12 +134,15 @@ as $$
     select d as dong, public._dong_winner(d, public.board_period() - 1) as user_id
     from unnest(dong_codes[1:200]) as d
   )
-  select w.dong, pr.nickname, pr.character_id, (w.user_id = auth.uid()), k.title, k.sticker_id, k.lat, k.lng,
+  -- 자리·스티커·제목은 지금 남아 있는 원본 스티커에서 읽는다 (원본을 지우면 랜드마크도 사라짐)
+  select w.dong, pr.nickname, pr.character_id, (w.user_id = auth.uid()), sp.title, sp.sticker_id, sp.lat, sp.lng,
          (date '2026-01-05' + (public.board_period() + 1) * 14 - 1)
   from w
   join public.profiles pr on pr.user_id = w.user_id
-  left join public.dong_kings k on k.dong = w.dong and k.period = public.board_period() and k.user_id = w.user_id;
+  left join public.dong_kings k on k.dong = w.dong and k.period = public.board_period() and k.user_id = w.user_id
+  left join public.spots sp on sp.id = k.spot_id and sp.user_id = w.user_id and sp.from_name is null;
 $$;
+revoke all on function public.dong_kings_of(text[]) from public, anon;
 grant execute on function public.dong_kings_of(text[]) to authenticated;
 
 -- 1등 골목대장이 내 스티커 하나를 랜드마크로 세우기 (바꾸기도 됨). 성공하면 null, 아니면 이유
@@ -167,3 +173,15 @@ end;
 $$;
 revoke all on function public.claim_king(text, text) from public, anon;
 grant execute on function public.claim_king(text, text) to authenticated;
+
+-- 1등 골목대장이 세운 랜드마크 내리기
+create or replace function public.unclaim_king(dong_code text)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  delete from public.dong_kings where dong = dong_code and period = public.board_period() and user_id = auth.uid();
+$$;
+revoke all on function public.unclaim_king(text) from public, anon;
+grant execute on function public.unclaim_king(text) to authenticated;

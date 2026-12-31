@@ -243,6 +243,14 @@ class _DongPanelState extends State<DongPanel> {
             const SizedBox(width: 8),
             Expanded(child: Text('랜드마크: ${k.title ?? ''}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF5A3A06)))),
             if (k.isMe) TextButton(onPressed: () => _placeKing(s), child: const Text('바꾸기')),
+            if (k.isMe)
+              TextButton(
+                onPressed: () async {
+                  final ok = await s.unclaimKing(d.code);
+                  if (mounted) toast(context, ok ? '랜드마크를 내렸어요' : '내리지 못했어요. 인터넷을 확인해 주세요');
+                },
+                child: const Text('내리기'),
+              ),
           ])
         else if (k.isMe)
           FilledButton.icon(

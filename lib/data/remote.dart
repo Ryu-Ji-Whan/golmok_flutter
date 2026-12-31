@@ -675,6 +675,17 @@ class Remote {
     }
   }
 
+  /// 1등 골목대장 랜드마크 내리기
+  static Future<bool> unclaimKing(String dong) async {
+    if (!signedIn) return false;
+    try {
+      await _c.rpc('unclaim_king', params: {'dong_code': dong});
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// 1등 골목대장이 내 스티커 하나를 랜드마크로. 성공하면 null, 아니면 이유
   static Future<String?> claimKing(String dong, String spotId) async {
     if (!signedIn) return '로그인이 필요해요';

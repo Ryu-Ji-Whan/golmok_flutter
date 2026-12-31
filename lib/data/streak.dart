@@ -36,29 +36,42 @@ class Streak {
   }
 
   /// [attend] = 출석한 날들('20261231'), [now] = 오늘
+  /// 시간 순서로 따라간다: 하루 빠지고 다음 날 다시 오면 그 주 방패를 쓴다. 이미 쓴 주면 끊김 (끊겨도 그 주는 쓴 것으로 남음)
   static Streak of(Set<String> attend, DateTime now) {
     final today = _d(now);
     final todayIn = attend.contains(dayKey(today));
-    var cur = todayIn ? today : today.subtract(const Duration(days: 1));
-    var days = 0;
-    final used = <DateTime>[];
+    final days = [for (final k in attend) if (k.length == 8) DateTime(int.parse(k.substring(0, 4)), int.parse(k.substring(4, 6)), int.parse(k.substring(6)))]
+      ..removeWhere((d) => d.isAfter(today))
+      ..sort();
+    if (days.isEmpty) return Streak(days: 0, shieldsUsed: const [], shieldReady: true, attendedToday: false);
+    var cur = days.first.isBefore(today.subtract(const Duration(days: 800))) ? today.subtract(const Duration(days: 800)) : days.first;
+    var count = 0;
+    var used = <DateTime>[];
     final weeks = <String>{};
-    // 날짜를 거꾸로 짚어 가며 센다. 빠진 날은 그 주 방패가 남았고 바로 전날 출석했으면 건너뛴다
-    for (var guard = 0; guard < 4000; guard++) {
+    for (; !cur.isAfter(today); cur = DateTime(cur.year, cur.month, cur.day + 1)) {
       if (attend.contains(dayKey(cur))) {
-        days++;
-      } else {
-        final prev = cur.subtract(const Duration(days: 1));
-        final w = weekKey(cur);
-        if (days > 0 && !weeks.contains(w) && attend.contains(dayKey(prev))) {
-          weeks.add(w);
-          used.add(cur);
-        } else {
-          break;
-        }
+        count++;
+        continue;
       }
-      cur = cur.subtract(const Duration(days: 1));
+      if (count == 0) continue;
+      final next = DateTime(cur.year, cur.month, cur.day + 1);
+      if (!next.isAfter(today) && !attend.contains(dayKey(next))) {
+        // 이틀 연속 빠짐 (오늘이 아직이면 끊긴 게 아님)
+        if (next == today) break;
+        count = 0;
+        used = [];
+        continue;
+      }
+      final w = weekKey(cur);
+      if (next.isAfter(today)) break; // 오늘 빠진 것: 아직 모름
+      if (weeks.contains(w)) {
+        count = 0;
+        used = [];
+        continue;
+      }
+      weeks.add(w);
+      used.add(cur);
     }
-    return Streak(days: days, shieldsUsed: used, shieldReady: !weeks.contains(weekKey(today)), attendedToday: todayIn);
+    return Streak(days: count, shieldsUsed: used, shieldReady: !weeks.contains(weekKey(today)), attendedToday: todayIn);
   }
 }
