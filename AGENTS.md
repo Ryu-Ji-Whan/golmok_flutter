@@ -42,7 +42,7 @@
   - 002 아이디 로그인(accounts·username_taken·가입 트리거), 003 걸은 동네 리더보드, 004 거리 기준(area_steps·add_area_meters) — **2026-11-16에 모두 실행 확인됨**
   - 005 친구·스티커 보내기(friend_links·gifts·my_friends·my_gifts·저장소 버킷 gifts·spots.from_name) — 2026-11-19 실행 확인됨
   - 006 친구 방(rooms·room_members·room_spots, create_room·join_room·invite_to_room·room_today 등) — 2026-11-26 만듦, **사용자 실행 확인 전**
-  - 007 동네 2주 리더보드(dong_scores·save_dong_score·dong_board)·1등 골목대장 랜드마크(dong_kings·dong_kings_of·claim_king) — 2026-12-31 만듦, **사용자 실행 확인 전**
+  - 007 동네 2주 리더보드(dong_scores·save_dong_score·dong_board)·1등 골목대장 랜드마크(dong_kings·dong_kings_of·claim_king) — 2026-12-31 만듦, **2026-12-31 실행 확인됨**
 - Edge Function `login-with-username`(아이디→이메일을 서버에서만 찾아 로그인, JWT 확인 끔) — 배포 확인됨
   - 앱은 `functions.invoke` 대신 apikey 헤더만 붙여 직접 호출 (새 키 `sb_publishable_`가 Authorization에서 거절됨)
 - 공개 키(`sb_publishable_`)만 앱에. secret·service_role 키, DB 비밀번호는 절대 코드·대화에 넣지 않음
@@ -154,6 +154,6 @@
 - [ ] 실제 앱 스크린샷으로 README 갤러리 교체
 - [ ] 2판 실기기 확인: 자동 해금·축하, 동 경계 위치, 칭호·새 스티커, 사진 여러 장, 추억 앨범, 랜드마크, 알림(안드로이드 13+ 권한)
 - [ ] 2판에 맞춰 디자인 시안 `docs/design/`·발표 자료 고치기 (지금은 1판 화면)
-- [ ] 007 SQL 실행 → 3판 실기기 확인: 내 땅 보기·점유율 칭호·동 장식, 밤 자동 전환, 날씨 효과, 연속 출석·방패, 리더보드·피라미드, 1등 랜드마크 세우기 (2026-12-31 만듦)
+- [ ] 3판 실기기 확인 (007 SQL은 실행 확인됨): 내 땅 보기·점유율 칭호·동 장식, 밤 자동 전환, 날씨 효과, 연속 출석·방패, 리더보드·피라미드, 1등 랜드마크 세우기 (2026-12-31 만듦)
 - [ ] 3판에 맞춰 디자인 시안 `docs/design/`·발표 자료 고치기 (지도 사본만 바꿈)
 - [ ] 나침반 방향 확인 실기기 테스트 (아이폰·안드로이드 각각, 실내 철골 근처는 틀릴 수 있음)
