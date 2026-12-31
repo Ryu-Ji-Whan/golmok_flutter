@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="v2.css">
+<title>1등 골목대장 랜드마크</title>
+<style>
+  .dim { position: absolute; inset: 0; background: rgba(36,50,44,.45); z-index: 6; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; background: #fff; border-radius: 26px 26px 0 0; padding: 18px 16px 28px; }
+  .it { display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-radius: 14px; cursor: pointer; }
+  .it img { width: 40px; height: 40px; object-fit: contain; } .it.on { background: var(--peach); box-shadow: inset 0 0 0 2px var(--orange); }
+</style>
+</head>
+<body>
+<div class="v2map" id="map"></div>
+<div class="status" style="position:relative;z-index:6"><span>9:41</span><i></i></div>
+<div class="callout" style="left:16px;top:70px;max-width:250px;z-index:5">지난 2주 1등이 고른 스티커 하나가 금빛 받침대 위에 크게 서요. 그 동네를 보는 <b>모든 사람</b>에게 2주 동안 보여요. 원본 스티커를 지우거나 "내리기"를 누르면 사라져요</div>
+<div class="dim" id="dim" style="display:none" onclick="toggle()"></div>
+<div class="sheet" id="sheet" style="display:none">
+  <div class="jua" style="font-size:20px;text-align:center">어떤 곳을 랜드마크로 세울까요?</div>
+  <div class="sub" style="text-align:center">행궁동을 보는 모든 사람의 지도에 이곳이 2주 동안 크게 보여요</div>
+  <div style="margin-top:10px" onclick="pick(event)">
+    <div class="it on"><img src="../img/a17.webp" alt=""><div class="grow"><b>단골 빵집</b><div class="sub">2026. 12. 20.</div></div></div>
+    <div class="it"><img src="../img/b00.webp" alt=""><div class="grow"><b>화성 성곽길 벤치</b><div class="sub">2026. 12. 14.</div></div></div>
+    <div class="it"><img src="../img/a18.webp" alt=""><div class="grow"><b>골목 끝 카페</b><div class="sub">2026. 12. 3.</div></div></div>
+  </div>
+  <button class="btn" style="margin-top:10px;background:#E0A92E" onclick="toggle()">👑 이곳을 랜드마크로 세우기</button>
+</div>
+<div class="bottom" style="bottom:104px;z-index:5"><button class="btn" style="background:#E0A92E" onclick="toggle()">👑 내 스티커로 랜드마크 세우기</button></div>
+<nav class="tabbar" data-on="local"></nav>
+<script src="tabbar2.js"></script>
+<script src="v2map.js"></script>
+<script>
+  V2.mount(document.getElementById('map'), { view: 'near', king: true });
+  function toggle() { const on = document.getElementById('sheet').style.display === 'none'; document.getElementById('sheet').style.display = on ? '' : 'none'; document.getElementById('dim').style.display = on ? '' : 'none'; }
+  function pick(e) { const it = e.target.closest('.it'); if (!it) return; document.querySelectorAll('.it').forEach((x) => x.classList.toggle('on', x === it)); }
+</script>
+</body>
+</html>

@@ -28,6 +28,7 @@
   - 권한 문구, 로그인 복귀 주소 `golmok://login-callback`, 앱 아이콘(flutter_launcher_icons), 고정 서명 키는 이 워크플로에서 넣는다
 - `README.md`·`docs/`·`supabase/`만 바뀌면 앱 빌드 안 함
 - `docs/` = GitHub Pages: 디자인 시안 `docs/design/`, 이메일 인증 완료 페이지 `docs/auth/`
+  - **2026-12-31부터 보드 = 3판** (맨 위 "★ 3판 땅따먹기" 줄: V2Territory·V2Tiers·V2Board·V2King·V2Streak·V2Weather·V2Themes, 공통 가짜 지도 `screens/v2map.js`에 내 땅·칭호 장식·1등 표시·날씨. V2Clarity는 지움)
   - **2026-11-29부터 보드 = 2판 전용** `docs/design/index.html` (아이콘 시안 `img/icons/`, 화면 `screens/V2*.dc.html` + `v2.css`·`v2map.js`·`tabbar2.js`·`stickerbox.js`). 1판 보드는 `docs/design/v1.html`로 보관. 발표 자료는 보드와 따로 Artifact(메모리 pitch-deck-link)
   - 시안 화면 `docs/design/screens/*.dc.html`: 대부분 손으로 쓴 HTML + `screens/app.css` (2026-11-26에 앱과 맞춰 다시 씀, 아래 탭 줄은 `screens/tabbar.js` 5칸). PhotoEdit·PhotoEditEmpty·PhotoLimit·PhotoSaved·SignupCharacter 5개만 아직 디자인 도구가 묶은 큰 파일
   - 앱에 없는 화면은 보드에 두지 않는다 (기관 캠페인·제휴 가게·지도 꾸미기·회원가입 한눈에는 2026-11-26에 뺌). 앱 화면을 바꾸면 시안도 같이
@@ -155,5 +156,5 @@
 - [ ] 2판 실기기 확인: 자동 해금·축하, 동 경계 위치, 칭호·새 스티커, 사진 여러 장, 추억 앨범, 랜드마크, 알림(안드로이드 13+ 권한)
 - [ ] 2판에 맞춰 디자인 시안 `docs/design/`·발표 자료 고치기 (지금은 1판 화면)
 - [ ] 3판 실기기 확인 (007 SQL은 실행 확인됨): 내 땅 보기·점유율 칭호·동 장식, 밤 자동 전환, 날씨 효과, 연속 출석·방패, 리더보드·피라미드, 1등 랜드마크 세우기 (2026-12-31 만듦)
-- [ ] 3판에 맞춰 디자인 시안 `docs/design/`·발표 자료 고치기 (지도 사본만 바꿈)
+- [ ] 3판에 맞춰 발표 자료 고치기 (디자인 보드는 2026-12-31에 3판으로 고침)
 - [ ] 나침반 방향 확인 실기기 테스트 (아이폰·안드로이드 각각, 실내 철골 근처는 틀릴 수 있음)

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="v2.css">
+<title>칭호별 동네 장식</title>
+<style>
+  .scroll { position: absolute; top: 103px; bottom: 0; left: 0; right: 0; overflow-y: auto; padding: 0 16px 30px; }
+  .box { position: relative; height: 330px; margin-top: 4px; border-radius: 22px; overflow: hidden; border: 2.5px solid var(--ink); }
+  .box .v2map .mk:not(.dongtag) { display: none; }
+  .tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+  .tiers button { border: 1.5px solid var(--line); background: #fff; border-radius: 14px; padding: 8px 0; font-weight: 800; font-size: 13px; color: var(--muted); }
+  .tiers button small { display: block; font-weight: 500; font-size: 11px; }
+  .tiers button.on { border: 2px solid var(--orange); background: var(--peach); color: var(--orangeText); }
+  .themes { display: flex; gap: 6px; margin: 10px 0; }
+  .themes button { flex: 1; height: 34px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: 12px; color: var(--muted); }
+  .themes button.on { background: var(--forest); border-color: var(--forest); color: #fff; }
+  input[type=range] { width: 100%; accent-color: var(--orange); margin-top: 14px; }
+  .rule { font-size: 13px; line-height: 1.65; color: var(--muted); } .rule b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="status"><span>9:41</span><i></i></div>
+<div class="appbar"><button class="back" onclick="location.href='V2Board.dc.html'">‹</button><h1>칭호별 동네 장식</h1></div>
+<div class="scroll">
+  <div class="themes" id="themes"></div>
+  <div class="box"><div class="v2map" id="map"></div></div>
+  <div class="row" style="margin-top:12px;justify-content:space-between">
+    <span class="jua" style="font-size:24px" id="title">행궁동 신입</span>
+    <span class="pill" id="pct">내 땅 0%</span>
+  </div>
+  <input type="range" min="0" max="80" value="0" id="slider" oninput="setOcc(this.value / 10)" aria-label="행궁동 내 땅 점유율">
+  <div class="tiers" id="tiers"></div>
+  <div class="card" style="margin-top:14px"><div class="rule">
+    <b>3판 (2026-12-31)</b> · 칭호는 동 안 <b>내 땅 점유율</b>로 정해요. 스티커 하나마다 반경 30m가 내 땅, 겹친 곳은 한 번만 세요. 2km²보다 넓은 동은 2km²로 쳐요.<br>
+    색을 흐리게 하지 않고, 칭호가 오를수록 <b>동네에 장식</b>이 늘어나요 — 순찰대: 깃발 3개 / 부대장: 깃발 5개 + 구름 / 골목대장: 깃발 6개 + 구름 + 큰 깃발·왕관·반짝이.<br>
+    테마마다 모양이 달라요: 밤 = 등불·반딧불, 레트로 = 픽셀 깃발·구름, 보물 지도 = 붉은 깃발과 X·금화 <span style="color:var(--muted)">(시안은 색만 바꿔 기본 모양으로 그렸어요)</span>
+  </div></div>
+</div>
+<script src="v2map.js"></script>
+<script>
+  const hg = V2.DONGS.find((d) => d.id === 'haeng');
+  V2.DONGS.find((d) => d.id === 'maegyo').open = false; // 비교하기 쉽게 행궁동만
+  let occ = 7.4, theme = 'pastel'; // 처음엔 골목대장 장식을 보여 줌
+  const TH = [['pastel', '기본'], ['night', '밤 산책'], ['retro', '레트로'], ['treasure', '보물 지도']];
+  function draw() {
+    hg.occ = occ;
+    V2.mount(document.getElementById('map'), { view: { s: 0.66, cx: 410, cy: 420, sx: 176, sy: 165 }, theme });
+    const t = V2.tierOf(occ);
+    document.getElementById('title').textContent = '행궁동 ' + V2.TIERS[t][0];
+    document.getElementById('pct').textContent = '내 땅 ' + V2.pctText(occ);
+    document.getElementById('tiers').innerHTML = V2.TIERS.map(([n, need], k) => `<button class="${k === t ? 'on' : ''}" onclick="setOcc(${need})">${n}<small>${k ? '내 땅 ' + need + '%~' : '해금'}</small></button>`).join('');
+    document.getElementById('themes').innerHTML = TH.map(([id, n]) => `<button class="${id === theme ? 'on' : ''}" onclick="setTheme('${id}')">${n}</button>`).join('');
+    document.getElementById('slider').value = Math.round(occ * 10);
+  }
+  function setOcc(v) { occ = +v; draw(); }
+  function setTheme(v) { theme = v; draw(); }
+  draw();
+</script>
+</body>
+</html>

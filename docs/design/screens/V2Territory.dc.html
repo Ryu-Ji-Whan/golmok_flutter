@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="v2.css">
+<title>내 땅 보기</title>
+</head>
+<body>
+<div class="v2map" id="map"></div>
+<div class="status" style="position:relative;z-index:6"><span>9:41</span><i></i></div>
+<div class="topui">
+  <div class="row" style="justify-content:space-between">
+    <span class="pillbtn" style="padding:4px 14px 4px 4px;color:var(--ink)"><span class="av" style="width:34px;height:34px"><img src="../img/c13.webp" alt=""></span>대장님</span>
+    <span class="row" style="gap:8px"><a class="pillbtn" href="V2Streak.dc.html" style="text-decoration:none">🔥 12일 🛡️</a><span class="pillbtn">📖 도감 2</span></span>
+  </div>
+  <a class="card" href="V2Board.dc.html" style="margin-top:10px;padding:10px 14px 12px;display:block;color:inherit;text-decoration:none">
+    <div class="row" style="gap:6px"><span class="jua" style="font-size:22px">행궁동 순찰대</span><span class="pill" style="background:var(--peach);color:var(--orangeText)">내 땅 2.1%</span><span style="margin-left:auto;color:var(--muted)">›</span></div>
+    <div class="bar" style="margin:6px 0 4px"><i style="width:55%"></i></div>
+    <div class="sub">스티커 하나마다 반경 30m가 내 땅 · 겹친 곳은 한 번만 세요</div>
+  </a>
+</div>
+<div class="callout" style="left:16px;top:300px">해금한 동은 살짝 어둡게, 내 땅은 주황으로 한 덩어리처럼 칠하고 바깥 테두리만 그어요. 동 이름표에는 점유율</div>
+<div class="mapbtns"><a class="pillbtn on" href="V2Map.dc.html" style="text-decoration:none">🚩 내 땅 끄기</a></div>
+<div class="bottom" style="bottom:104px;z-index:5"><button class="btn">＋ 여기 스티커 붙이기</button></div>
+<nav class="tabbar" data-on="local"></nav>
+<script src="tabbar2.js"></script>
+<script src="v2map.js"></script>
+<script>V2.mount(document.getElementById('map'), { view: 'near', terr: true });</script>
+</body>
+</html>

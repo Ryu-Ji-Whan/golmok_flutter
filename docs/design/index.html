@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>골목대장 디자인 보드 (2판)</title>
-<meta name="description" content="골목대장 2판(동네 해금) 화면 시안, 스티커, 랜드마크, 앱 아이콘 시안">
-<meta property="og:title" content="골목대장 디자인 보드 (2판)">
-<meta property="og:description" content="동네를 해금하고 스티커로 꾸미는 나만의 지도 · 화면 시안과 디자인 시스템">
+<title>골목대장 디자인 보드 (3판)</title>
+<meta name="description" content="골목대장 3판(동네 해금 + 땅따먹기) 화면 시안, 스티커, 랜드마크, 앱 아이콘 시안">
+<meta property="og:title" content="골목대장 디자인 보드 (3판)">
+<meta property="og:description" content="동네를 해금하고 스티커로 땅을 넓히는 나만의 지도 · 화면 시안과 디자인 시스템">
 <link rel="icon" href="img/a00.webp">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=Gaegu&display=swap" rel="stylesheet">
 <style>
@@ -98,9 +98,9 @@
 <div class="wrap">
   <header class="top">
     <div>
-      <p class="eyebrow">동네 해금 · 나만의 지도 백과사전 · 2판</p>
+      <p class="eyebrow">동네 해금 · 땅따먹기 · 나만의 지도 백과사전 · 3판</p>
       <h1>골목대장 디자인 보드</h1>
-      <p class="lead">동네에 가면 자물쇠가 열리고, 스티커로 나만의 장소를 기억하는 앱의 화면 시안이에요. 화면 안 버튼은 눌러 볼 수 있어요. 발표 자료는 따로 있어요.</p>
+      <p class="lead">동네에 가면 자물쇠가 열리고, 스티커를 붙인 둘레 30m가 내 땅이 되는 앱의 화면 시안이에요. 내 땅이 넓어지면 칭호가 오르고, 2주마다 동네 1등을 겨뤄요. 화면 안 버튼은 눌러 볼 수 있어요. 발표 자료는 따로 있어요.</p>
       <p style="margin-top:10px;font-size:14px"><a href="v1.html">1판(산책) 보드 보기 →</a></p>
     </div>
     <div class="hero-stickers" aria-hidden="true"><img src="img/st2/say_good.svg" alt=""><img src="img/c13.webp" alt=""><img src="img/lm/hwaseong.svg" alt=""></div>
@@ -108,7 +108,7 @@
 </div>
 <nav class="chips" aria-label="바로 가기">
   <div class="wrap">
-    <a href="#icon">앱 아이콘 시안</a><a href="#system">디자인 시스템</a><a href="#local">① 동네 지도·해금</a><a href="#sticker">② 스티커·보관함</a><a href="#friend">③ 친구·추천</a><a href="#album">④ 추억 앨범</a><a href="#profile">⑤ 프로필·알림</a><a href="https://github.com/Ryu-Ji-Whan/golmok_flutter">GitHub</a>
+    <a href="#icon">앱 아이콘 시안</a><a href="#system">디자인 시스템</a><a href="#v3">★ 3판 땅따먹기</a><a href="#local">① 동네 지도·해금</a><a href="#sticker">② 스티커·보관함</a><a href="#friend">③ 친구·추천</a><a href="#album">④ 추억 앨범</a><a href="#profile">⑤ 프로필·알림</a><a href="https://github.com/Ryu-Ji-Whan/golmok_flutter">GitHub</a>
   </div>
 </nav>
 <main class="wrap">
@@ -122,8 +122,13 @@
   <section id="system" aria-labelledby="h-system">
     <h2 id="h-system">디자인 시스템</h2>
     <p class="sub">색·글꼴은 1판과 같아요(지도 테마를 바꾸면 앱 색도 함께). 2판에서 더해진 것만 모았어요</p>
-    <h3>동네 칭호 (점수 = 내 스티커 1개 + 들른 날 하루)</h3>
-    <div class="tiers"><span><b>0점</b>신입 · 뿌옇게</span><span><b>5점</b>순찰대 · 반쯤 맑음</span><span><b>15점</b>부대장 · 거의 맑음</span><span><b>30점</b>골목대장 · 완전히 선명</span></div>
+    <h3>동네 칭호 (3판: 동 안 내 땅 점유율, 스티커 하나 = 반경 30m)</h3>
+    <div class="tiers"><span><b>해금</b>신입</span><span><b>1%</b>순찰대 · 깃발 3</span><span><b>3%</b>부대장 · 깃발 5 + 구름</span><span><b>7%</b>골목대장 · 큰 깃발·왕관·반짝이</span></div>
+    <p class="sub" style="margin-top:8px">2km²보다 넓은 동은 2km²로 쳐요. 2주 1등은 따로 "👑 1등 골목대장"</p>
+    <h3 style="margin-top:22px">동네 순위 점수 (2주마다, 한국 시간 월요일 0시)</h3>
+    <div class="tiers"><span><b>×3</b>그 동에 들른 날</span><span><b>×3</b>연속 출석 일수</span><span><b>×2</b>내 땅 1%</span><span><b>×1</b>걸은 거리 1km (앱 켠 동안)</span></div>
+    <h3 style="margin-top:22px">지도 테마 4가지 (밤 7시~아침 6시는 저절로 밤 산책)</h3>
+    <div class="tiers"><span>골목 파스텔 (기본)</span><span>밤 산책</span><span>레트로 게임</span><span>보물 지도</span></div>
     <h3 style="margin-top:22px">새 스티커 24종 (상점에서 무료로 받기)</h3>
     <div class="grid" style="margin-bottom:22px"><div class="card"><h3>골목 간식 · 6종</h3><div class="stickers" style="grid-template-columns:repeat(6,1fr)"><img src="img/st2/snack_bungeo.svg" alt="붕어빵" title="붕어빵"><img src="img/st2/snack_tteok.svg" alt="떡볶이" title="떡볶이"><img src="img/st2/snack_hotteok.svg" alt="호떡" title="호떡"><img src="img/st2/snack_icecream.svg" alt="아이스크림" title="아이스크림"><img src="img/st2/snack_coffee.svg" alt="커피" title="커피"><img src="img/st2/snack_goguma.svg" alt="군고구마" title="군고구마"></div></div><div class="card"><h3>오늘 날씨 · 6종</h3><div class="stickers" style="grid-template-columns:repeat(6,1fr)"><img src="img/st2/wx_sun.svg" alt="해님" title="해님"><img src="img/st2/wx_cloud.svg" alt="구름" title="구름"><img src="img/st2/wx_rain.svg" alt="비 오는 날" title="비 오는 날"><img src="img/st2/wx_snowman.svg" alt="눈사람" title="눈사람"><img src="img/st2/wx_rainbow.svg" alt="무지개" title="무지개"><img src="img/st2/wx_moon.svg" alt="달님" title="달님"></div></div><div class="card"><h3>동네 친구들 · 6종</h3><div class="stickers" style="grid-template-columns:repeat(6,1fr)"><img src="img/st2/ani_shiba.svg" alt="시바 강아지" title="시바 강아지"><img src="img/st2/ani_loaf.svg" alt="식빵 고양이" title="식빵 고양이"><img src="img/st2/ani_duck.svg" alt="오리" title="오리"><img src="img/st2/ani_squirrel.svg" alt="다람쥐" title="다람쥐"><img src="img/st2/ani_hedgehog.svg" alt="고슴도치" title="고슴도치"><img src="img/st2/ani_pigeon.svg" alt="비둘기" title="비둘기"></div></div><div class="card"><h3>한마디 · 6종</h3><div class="stickers" style="grid-template-columns:repeat(6,1fr)"><img src="img/st2/say_good.svg" alt="여기 좋아!" title="여기 좋아!"><img src="img/st2/say_again.svg" alt="또 올래" title="또 올래"><img src="img/st2/say_matjip.svg" alt="맛집 인정" title="맛집 인정"><img src="img/st2/say_photo.svg" alt="인생샷" title="인생샷"><img src="img/st2/say_secret.svg" alt="쉿 비밀장소" title="쉿 비밀장소"><img src="img/st2/say_sparkle.svg" alt="반짝반짝" title="반짝반짝"></div></div></div>
     <h3 style="margin-top:22px">Codex(GPT-6.2-Astra) 새 스티커 16종 (2026-11-29, 상점 무료)</h3>
@@ -131,9 +136,16 @@
     <h3>랜드마크 입체 그림 (획득한 것만 지도에 섬)</h3>
     <div class="lms"><figure><img src="img/lm/hwaseong.svg" alt="수원화성">수원화성</figure><figure><img src="img/lm/lotte.svg" alt="롯데월드타워">롯데월드타워</figure><figure><img src="img/lm/namsan.svg" alt="N서울타워">N서울타워</figure><figure><img src="img/lm/gwangan.svg" alt="광안대교">광안대교</figure><figure><img src="img/lm/cheomseong.svg" alt="첨성대">첨성대</figure><figure><img src="img/lm/seongsan.svg" alt="성산일출봉">성산일출봉</figure><figure><img src="img/lm/unknown.svg" alt="아직 못 얻음">아직 못 얻음</figure></div>
   </section>
+  <section id="v3" aria-labelledby="h-v3">
+    <h2 id="h-v3">★ 3판 땅따먹기 (2026-12-31)</h2>
+    <p class="sub">스티커 둘레 30m가 내 땅(혼자 채우기). 내 땅 점유율로 칭호가 오르고 동네에 깃발·구름·왕관이 늘어나요. 연속 출석(출석 방패), 2주 동네 순위와 피라미드, 지난 2주 1등이 세우는 랜드마크, 날씨 효과</p>
+    <p class="hint">옆으로 밀어서 더 보기 →</p>
+    <div class="row" data-screens="V2Territory:3-1 내 땅 보기 (켜기/끄기)|V2Tiers:3-2 칭호별 동네 장식|V2Board:3-3 동네 순위 · 피라미드|V2King:3-4 1등 골목대장 랜드마크|V2Streak:3-5 연속 출석 · 출석 방패|V2Weather:3-6 날씨 효과|V2Themes:3-7 지도 테마 4가지 · 밤 자동"></div>
+  </section>
+
   <section id="local" aria-labelledby="h-local">
     <h2 id="h-local">① 동네 지도 · 해금</h2>
-    <p class="sub">그 동네에서 앱을 켜면 자물쇠가 열리고 흐린 지도가 나타나요. 친구 스티커는 점선 + From 말풍선, 멀리 보면 랜드마크·말풍선은 숨어요</p>
+    <p class="sub">그 동네에서 앱을 켜면 자물쇠가 열려요. 위에는 🔥 연속 출석과 칭호 카드(누르면 동네 순위), 오른쪽에 "내 땅 보기". 친구 스티커는 점선 + From 말풍선, 멀리 보면 랜드마크·말풍선은 숨어요</p>
     <p class="hint">옆으로 밀어서 더 보기 →</p>
     <div class="row" data-screens="V2Map:1-1 동네 지도 (가까이)|V2MapFar:1-2 동네 지도 (멀리)|V2Unlock:1-3 동네 해금!|V2Notify:1-4 알림 (앱이 꺼져 있어도)"></div>
   </section>
@@ -163,13 +175,13 @@
     <h2 id="h-profile">⑤ 프로필 · 알림</h2>
     <p class="sub">친구·도감·지도 테마·나중에 가볼 곳·그 동네에 가면 알림</p>
     <p class="hint">옆으로 밀어서 더 보기 →</p>
-    <div class="row" data-screens="V2Profile:5-1 프로필|V2Clarity:5-2 칭호별 지도 선명도 (단계마다 확)"></div>
+    <div class="row" data-screens="V2Profile:5-1 프로필|V2Themes:5-2 지도 테마"></div>
   </section>
 
 </main>
-<footer class="wrap">골목대장 디자인 보드 (2판) · <a href="v1.html">1판 보드</a> · <a href="https://github.com/Ryu-Ji-Whan/golmok_flutter">GitHub</a><br>동 경계: 통계청 SGIS 행정동 경계(공공누리 제1유형), vuski/admdongkor 가공(CC BY 4.0)</footer>
+<footer class="wrap">골목대장 디자인 보드 (3판) · <a href="v1.html">1판 보드</a> · <a href="https://github.com/Ryu-Ji-Whan/golmok_flutter">GitHub</a><br>동 경계: 통계청 SGIS 행정동 경계(공공누리 제1유형), vuski/admdongkor 가공(CC BY 4.0)</footer>
 <script>
-  const SCREENS_VERSION = 'v2-board-4';
+  const SCREENS_VERSION = 'v3-board-1';
   for (const row of document.querySelectorAll('.row')) {
     for (const item of row.dataset.screens.split('|')) {
       const [file, title] = item.split(':');

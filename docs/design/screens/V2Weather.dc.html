@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="v2.css">
+<title>날씨 효과</title>
+<style>
+  .wxbar { position: absolute; left: 16px; right: 16px; top: 57px; z-index: 6; display: flex; gap: 6px; }
+  .wxbar button { flex: 1; height: 40px; border: 0; border-radius: 999px; background: #fff; box-shadow: var(--shadow); font-weight: 800; color: var(--forest); }
+  .wxbar button.on { background: var(--forest); color: #fff; }
+</style>
+</head>
+<body>
+<div class="v2map" id="map"></div>
+<div class="status" style="position:relative;z-index:6"><span>9:41</span><i></i></div>
+<div class="wxbar"><button onclick="go('rain',this)">🌧 비</button><button onclick="go('snow',this)">❄️ 눈</button><button onclick="go('clouds',this)">☁️ 구름</button><button onclick="go(null,this)">☀️ 맑음</button></div>
+<div class="callout" style="left:16px;top:112px;max-width:260px">지금 있는 곳의 일기예보(Open-Meteo)를 보고 지도에 비·눈·구름·안개·천둥 효과를 띄워요. 지도 테마 화면에서 끌 수 있어요</div>
+<nav class="tabbar" data-on="local"></nav>
+<script src="tabbar2.js"></script>
+<script src="v2map.js"></script>
+<script>
+  function go(k, b) { document.querySelectorAll('.wxbar button').forEach((x) => x.classList.toggle('on', x === b)); V2.mount(document.getElementById('map'), { view: 'near', weather: k }); }
+  go('rain', document.querySelector('.wxbar button'));
+</script>
+</body>
+</html>
