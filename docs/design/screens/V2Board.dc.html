@@ -15,6 +15,14 @@
   .seg { display: flex; background: var(--sand); border-radius: 999px; padding: 4px; margin-top: 14px; }
   .seg span { flex: 1; text-align: center; height: 34px; line-height: 34px; border-radius: 999px; font-weight: 700; color: var(--muted); font-size: 14px; }
   .seg span.on { background: var(--forest); color: #fff; }
+  .pod { display: flex; align-items: flex-end; justify-content: center; gap: 6px; margin-top: 12px; padding: 0 14px; }
+  .pc { flex: 1; display: flex; flex-direction: column; align-items: center; }
+  .pc .av { width: 42px; height: 42px; border: 2px solid var(--ink); } .pc.f .av { width: 52px; height: 52px; border-color: #B07A00; box-shadow: 0 0 0 4px rgba(247,197,72,.55); }
+  .pc .nm { font-size: 12px; font-weight: 800; margin-top: 4px; white-space: nowrap; } .pc .scx { font-size: 11px; color: var(--muted); }
+  .blk { width: 100%; border: 2.5px solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0; text-align: center; padding-top: 4px; font-family: 'Jua'; font-size: 22px; margin-top: 4px; box-sizing: border-box; }
+  .mycard { display: flex; align-items: center; gap: 10px; background: #0E5A3C; color: #fff; border-radius: 20px; padding: 12px; text-decoration: none; }
+  .mycard small { display: block; font-size: 11px; opacity: .85; } .mycard .big { font-family: 'Jua'; font-size: 30px; line-height: 1; }
+  .goal { display: flex; gap: 6px; margin-top: 8px; } .goal span { flex: 1; background: var(--peach); color: var(--orangeText); border-radius: 14px; padding: 8px; font-size: 12px; font-weight: 800; text-align: center; }
   .pyr { position: relative; height: 190px; margin-top: 8px; }
   .pyr div { position: absolute; height: 38px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; }
   .pyr svg { position: absolute; left: 0; top: 0; }
@@ -43,43 +51,27 @@
     <span style="font-size:28px">👑</span><span class="av" style="width:34px;height:34px"><img src="../img/c02.webp" alt=""></span>
     <div class="grow"><b>골목참새님이 1등 골목대장</b><div style="font-size:12px">지난 2주 1등 · 1월 11일까지 · 랜드마크: 단골 빵집</div></div><span>›</span></a>
   <div class="seg"><span class="on">동네 순위</span><span>붙인 스티커</span></div>
-  <div class="row" style="margin-top:14px;gap:6px"><span class="jua" style="font-size:20px">이번 2주 순위</span><span class="sub">12/29~1/11</span></div>
-  <div class="sub" style="margin-top:2px">2주 동안 1등을 하면 다음 2주 동안 "1등 골목대장"이 되어, 내 스티커 하나를 동네 랜드마크로 세울 수 있어요.</div>
-  <div class="card" style="margin-top:12px;text-align:center">
-    <div class="jua" style="font-size:19px">나는 상위 15%  (27명 중 4등)</div>
-    <div class="pyr" id="pyr"></div>
-    <div class="sub">이번 2주에 점수를 낸 사람 27명</div>
+  <div class="row" style="margin-top:14px;gap:6px;align-items:flex-end"><span class="jua" style="font-size:21px">이번 2주 순위</span><span class="sub">12/29~1/11 · 11일 남음</span></div>
+  <div class="sub" style="margin-top:2px">2주 동안 1등을 하면 다음 2주 동안 "1등 골목대장"이 되어 내 스티커 하나를 동네 랜드마크로 세울 수 있어요.</div>
+  <div class="pod">
+    <div class="pc"><span class="av"><img src="../img/c03.webp" alt=""></span><div class="nm">행궁산책러</div><div class="scx">120점</div><div class="blk" style="height:52px;background:#E6ECF1">2</div></div>
+    <div class="pc f"><div style="font-size:22px;line-height:1">👑</div><span class="av"><img src="../img/c02.webp" alt=""></span><div class="nm">골목참새</div><div class="scx">148점</div><div class="blk" style="height:78px;background:#F7C548">1</div></div>
+    <div class="pc"><span class="av"><img src="../img/c04.webp" alt=""></span><div class="nm">화성지킴이</div><div class="scx">97점</div><div class="blk" style="height:38px;background:#F3D2B3">3</div></div>
   </div>
-  <div class="card" style="margin-top:12px;background:var(--sand);box-shadow:none">
-    <b>내 점수 91점</b>
-    <div class="sc" style="margin-top:6px"><span>2주 동안 들른 날 (×3)</span>9일<b>+27</b></div>
-    <div class="sc"><span>연속 출석 (×3)</span>12일<b>+36</b></div>
-    <div class="sc"><span>내 땅 (1%당 2점)</span>2.1%<b>+4</b></div>
-    <div class="sc"><span>걸은 거리 (1km당 1점, 앱 켠 동안)</span>24.3km<b>+24</b></div>
-  </div>
-  <div style="margin-top:12px">
-    <div class="rk"><span class="n">👑</span><span class="av"><img src="../img/c02.webp" alt=""></span><b>골목참새</b><span class="s">148점</span></div>
-    <div class="rk"><span class="n">2</span><span class="av"><img src="../img/c03.webp" alt=""></span><b>행궁산책러</b><span class="s">120점</span></div>
-    <div class="rk"><span class="n">3</span><span class="av"><img src="../img/c04.webp" alt=""></span><b>화성지킴이</b><span class="s">97점</span></div>
-    <div class="rk me"><span class="n">4</span><span class="av"><img src="../img/c13.webp" alt=""></span><b>대장님 (나)</b><span class="s">91점</span></div>
-    <div class="rk"><span class="n">5</span><span class="av"><img src="../img/c05.webp" alt=""></span><b>팔달구토박이</b><span class="s">66점</span></div>
+  <a class="mycard" href="V2ScoreDetail.dc.html"><span class="av" style="width:42px;height:42px;border:2px solid #fff"><img src="../img/c13.webp" alt=""></span>
+    <div class="grow"><small>내 순위</small><span class="big">4등</span> <span style="font-size:12px">/ 27명 · 상위 15%</span></div>
+    <div style="text-align:right"><small>내 점수</small><span class="jua" style="font-size:24px">91</span><small style="color:#FFD46B;font-weight:700;opacity:1">자세히 ›</small></div></a>
+  <div class="goal"><span>🥉 3등까지 7점</span><span>👑 1등까지 58점</span></div>
+  <div style="margin-top:10px">
+    <div class="rk me"><span class="n">4</span><span class="av"><img src="../img/c13.webp" alt=""></span><b>대장님 (나)</b><span class="s">91</span></div>
+    <div class="rk"><span class="n">5</span><span class="av"><img src="../img/c05.webp" alt=""></span>팔달구토박이<span class="s">66</span></div>
+    <div class="rk"><span class="n">6</span><span class="av"><img src="../img/c01.webp" alt=""></span>성곽러버<span class="s">52</span></div>
   </div>
   <div class="row" style="margin-top:12px"><div class="grow"><b style="font-size:14px">다른 사람 순위에서 내 이름 숨기기</b><div class="sub">숨기면 나만 내 순위를 보고, 1등 골목대장도 될 수 없어요</div></div><span style="width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none"><i style="position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff"></i></span></div>
 </div>
 <script src="v2map.js"></script>
 <script>
   V2.mount(document.getElementById('map'), { view: 'near' });
-  // 피라미드: 위부터 1등 / 상위 10% / 30% / 60% / 그 밖. 내 층(상위 30%)을 주황으로 (앱 lib/screens/dong_book.dart Pyramid 와 같게)
-  const el = document.getElementById('pyr'), PW = 200, H = 38, cx = PW / 2 + 4, my = 2;
-  const L = ['👑', '상위 10%', '상위 30%', '상위 60%', '그 밖'], COL = ['#F7C548', '#FDE7D3', '#F9E9D6', '#F5EBDD', '#F2EEE4'];
-  let svg = `<svg width="${PW + 120}" height="${H * 5}" viewBox="0 0 ${PW + 120} ${H * 5}">`, txt = '';
-  L.forEach((t, i) => {
-    const wt = PW * i / 5, wb = PW * (i + 1) / 5;
-    svg += `<polygon points="${cx - wt / 2},${i * H} ${cx + wt / 2},${i * H} ${cx + wb / 2},${(i + 1) * H} ${cx - wb / 2},${(i + 1) * H}" fill="${i === my ? '#F39A45' : COL[i]}" stroke="#24322C" stroke-width="2" stroke-linejoin="round"/>`;
-    txt += `<div style="top:${i * H + (i === 0 ? 6 : 0)}px;left:${cx - 50}px;width:100px;color:${i === my ? '#fff' : '#24322C'}">${t}</div>`;
-  });
-  el.innerHTML = svg + '</svg>' + txt + `<span class="me-arrow" style="top:${my * H + 8}px;left:${cx + PW * (my + 0.5) / 10 + 10}px">◀ 나</span>`;
-  el.style.width = (PW + 120) + 'px'; el.style.margin = '8px auto 0';
 </script>
 </body>
 </html>

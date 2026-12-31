@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="v2.css">
+<title>내 점수 자세히</title>
+<style>
+  .dim { position: absolute; inset: 0; background: rgba(36,50,44,.45); z-index: 6; }
+  .sheet { position: absolute; left: 0; right: 0; top: 150px; bottom: 0; z-index: 7; background: #fff; border-radius: 26px 26px 0 0; padding: 18px 18px 30px; overflow-y: auto; }
+  .hero { background: linear-gradient(135deg, #0E5A3C, #2F8A61); color: #fff; border-radius: 22px; padding: 14px; display: flex; gap: 14px; align-items: center; margin-top: 10px; }
+  .hero .t { font-size: 12px; opacity: .87; } .hero .b { font-family: 'Jua'; font-size: 26px; line-height: 1.15; }
+  .chip { display: inline-block; background: rgba(255,255,255,.18); border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 800; margin-top: 6px; }
+  .seg { display: flex; height: 16px; border-radius: 8px; overflow: hidden; margin-top: 8px; } .seg i { display: block; }
+  .it { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 3px 0; } .it i { width: 10px; height: 10px; border-radius: 3px; }
+  .it b { flex: 1; } .it span { color: var(--muted); font-size: 12px; } .it em { width: 44px; text-align: right; font-style: normal; font-weight: 800; color: var(--orangeText); }
+  .lr { display: flex; align-items: center; gap: 8px; margin-top: 7px; font-size: 12px; } .lr .av { width: 28px; height: 28px; }
+  .lr .tr { flex: 1; position: relative; height: 24px; background: var(--sand); border-radius: 12px; overflow: hidden; }
+  .lr .tr i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 12px; } .lr .tr span { position: relative; line-height: 24px; padding-left: 9px; font-weight: 800; }
+  .lr .s { width: 36px; text-align: right; font-weight: 800; color: var(--forest); }
+</style>
+</head>
+<body>
+<div class="v2map" id="map"></div>
+<div class="status" style="position:relative;z-index:6"><span>9:41</span><i></i></div>
+<div class="dim" onclick="location.href='V2Board.dc.html'"></div>
+<div class="sheet">
+  <div class="jua" style="font-size:22px">내 점수 자세히</div>
+  <div class="hero">
+    <svg width="88" height="88" viewBox="0 0 88 88"><circle cx="44" cy="44" r="38" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="10"/><circle cx="44" cy="44" r="38" fill="none" stroke="#FFD46B" stroke-width="10" stroke-linecap="round" stroke-dasharray="${0}" id="arc" transform="rotate(-90 44 44)"/><text x="44" y="41" text-anchor="middle" fill="#fff" font-family="Jua" font-size="17">상위</text><text x="44" y="60" text-anchor="middle" fill="#fff" font-family="Jua" font-size="17">15%</text></svg>
+    <div><div class="t">행궁동 이번 2주</div><div class="b">4등 / 27명</div><div class="t">91점 · 11일 남음</div><span class="chip">👑 1등까지 58점</span></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <b>내 점수 91</b>
+    <div class="seg"><i style="flex:27;background:#F39A45"></i><i style="flex:36;background:#EE7C8B"></i><i style="flex:4;background:#2F8A61"></i><i style="flex:24;background:#4FA8D8"></i></div>
+    <div style="margin-top:10px">
+      <div class="it"><i style="background:#F39A45"></i><b>들른 날</b><span>9일 × 3</span><em>+27</em></div>
+      <div class="it"><i style="background:#EE7C8B"></i><b>연속 출석</b><span>12일 × 3</span><em>+36</em></div>
+      <div class="it"><i style="background:#2F8A61"></i><b>내 땅</b><span>2.1% × 2</span><em>+4</em></div>
+      <div class="it"><i style="background:#4FA8D8"></i><b>걸은 거리</b><span>24.3km × 1</span><em>+24</em></div>
+    </div>
+    <div class="sub" style="margin-top:6px;font-size:11px">걸은 거리는 앱을 켜 두고 동네 지도를 보는 동안만 세요. 연속 출석은 어느 동네에서든 같이 들어가요.</div>
+  </div>
+  <div class="jua" style="font-size:18px;margin-top:14px">위 사람들과 비교</div>
+  <div class="lr"><span class="av"><img src="../img/c02.webp" alt=""></span><div class="tr"><i style="width:100%;background:#F7C548"></i><span>👑 골목참새</span></div><span class="s">148</span></div>
+  <div class="lr"><span class="av"><img src="../img/c03.webp" alt=""></span><div class="tr"><i style="width:81%;background:var(--peach)"></i><span>행궁산책러</span></div><span class="s">120</span></div>
+  <div class="lr"><span class="av"><img src="../img/c04.webp" alt=""></span><div class="tr"><i style="width:66%;background:var(--peach)"></i><span>화성지킴이</span></div><span class="s">97</span></div>
+  <div class="lr"><span class="av"><img src="../img/c13.webp" alt=""></span><div class="tr"><i style="width:61%;background:var(--orange)"></i><span style="color:#fff">대장님 (나)</span></div><span class="s">91</span></div>
+</div>
+<script src="v2map.js"></script>
+<script>
+  V2.mount(document.getElementById('map'), { view: 'near' });
+  const C = 2 * Math.PI * 38; document.getElementById('arc').setAttribute('stroke-dasharray', (C * 0.86) + ' ' + C);
+</script>
+</body>
+</html>
