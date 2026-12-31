@@ -46,6 +46,42 @@ class MyArea {
   final int meters, rank, people;
 }
 
+/// 동네 리더보드 한 줄 (3판, 2주 점수)
+class BoardRow {
+  BoardRow(this.rank, this.nickname, this.character, this.score, {this.isMe = false});
+  final int rank, score;
+  final String nickname, character;
+  final bool isMe;
+}
+
+/// 동네 리더보드 (supabase/migrations/007_dong_board.sql)
+class Board {
+  Board(this.rows, this.people);
+  final List<BoardRow> rows;
+
+  /// 이번 2주에 점수가 있는 사람 수
+  final int people;
+  BoardRow? get me => rows.where((r) => r.isMe).firstOrNull;
+
+  /// 내가 상위 몇 %인지 (1~100). 순위에 없으면 null
+  int? get topPct {
+    final m = me;
+    if (m == null || people == 0) return null;
+    return (m.rank / people * 100).ceil().clamp(1, 100);
+  }
+}
+
+/// 한 동네의 1등 골목대장 (지난 2주 1등). 랜드마크를 세웠으면 자리도
+class DongKing {
+  DongKing({required this.dong, required this.nickname, required this.character, required this.isMe, this.title, this.sticker, this.pos, this.until});
+  final String dong, nickname, character;
+  final bool isMe;
+  final String? title, sticker;
+  final LatLng? pos;
+  final DateTime? until;
+  bool get placed => pos != null && sticker != null;
+}
+
 /// 친구 한 명. state: friend(친구) / sent(내가 요청함) / received(나에게 요청함)
 class Friend {
   Friend(this.id, this.nickname, this.character, this.state);
@@ -589,6 +625,65 @@ class Remote {
       ];
     } catch (_) {
       return null;
+    }
+  }
+
+  // ── 동네 리더보드 (supabase/migrations/007_dong_board.sql) ──
+  /// 내 2주 점수 올리기 (점수 계산은 서버도 같은 식으로 다시 함)
+  static Future<void> saveDongScore(String dong, {required int visits, required int streak, required double occupancy, required int meters}) =>
+      _try(() => _c.rpc('save_dong_score', params: {'dong_code': dong, 'v': visits, 'st': streak, 'occ': occupancy, 'm': meters}));
+
+  /// 한 동네 이번 2주 순위. 로그인 안 했거나 실패하면 null
+  static Future<Board?> dongBoard(String dong) async {
+    if (!signedIn) return null;
+    try {
+      final rows = await _c.rpc('dong_board', params: {'dong_code': dong}) as List;
+      final list = [
+        for (final r in rows)
+          BoardRow((r['rank'] as num).toInt(), r['nickname'] as String, r['character_id'] as String, (r['score'] as num).toInt(), isMe: r['is_me'] == true),
+      ];
+      return Board(list, rows.isEmpty ? 0 : (rows.first['people'] as num).toInt());
+    } catch (e) {
+      debugPrint('dongBoard: $e');
+      return null;
+    }
+  }
+
+  /// 동네들의 1등 골목대장. 실패하면 null
+  static Future<List<DongKing>?> dongKings(Iterable<String> dongs) async {
+    if (!signedIn) return null;
+    final list = dongs.toSet().take(200).toList();
+    if (list.isEmpty) return const [];
+    try {
+      final rows = await _c.rpc('dong_kings_of', params: {'dong_codes': list}) as List;
+      return [
+        for (final r in rows)
+          DongKing(
+            dong: r['dong'] as String,
+            nickname: r['nickname'] as String,
+            character: r['character_id'] as String,
+            isMe: r['is_me'] == true,
+            title: r['title'] as String?,
+            sticker: r['sticker_id'] as String?,
+            pos: r['lat'] == null || r['lng'] == null ? null : LatLng((r['lat'] as num).toDouble(), (r['lng'] as num).toDouble()),
+            until: r['until_day'] == null ? null : DateTime.tryParse(r['until_day'] as String),
+          ),
+      ];
+    } catch (e) {
+      debugPrint('dongKings: $e');
+      return null;
+    }
+  }
+
+  /// 1등 골목대장이 내 스티커 하나를 랜드마크로. 성공하면 null, 아니면 이유
+  static Future<String?> claimKing(String dong, String spotId) async {
+    if (!signedIn) return '로그인이 필요해요';
+    try {
+      final r = await _c.rpc('claim_king', params: {'dong_code': dong, 'spot': spotId});
+      return r as String?;
+    } catch (e) {
+      debugPrint('claimKing: $e');
+      return '서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요';
     }
   }
 

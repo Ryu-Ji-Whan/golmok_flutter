@@ -44,6 +44,16 @@ class Dong {
 
   String get fullName => [cityShort(city), gu, name].where((x) => x.isNotEmpty).join(' ');
 
+  /// 넓이 (km²). 경계 링들의 넓이 합 (가운데 위도에서 평면으로 계산)
+  late final double areaKm2 = () {
+    final kx = 111.32 * math.cos((south + north) / 2 * math.pi / 180), ky = 110.574;
+    var sum = 0.0;
+    for (final r in rings) {
+      sum += _area(r).abs() * kx * ky;
+    }
+    return sum;
+  }();
+
   /// 가장 큰 링의 무게중심 (자물쇠·이름표 자리)
   late final LatLng center = () {
     var best = rings.first;

@@ -61,30 +61,6 @@ const palettes = <String, Palette>{
     mint: Color(0xFFEADCB4), peach: Color(0xFFF0D2A8), sand: Color(0xFFEBDDBB),
     font: 'Song Myung',
   ),
-  // 연필 스케치: 흰 종이, 연필 회색
-  'sketch': Palette(
-    forest: Color(0xFF2A2A2A), leaf: Color(0xFF5B7FB0), leafText: Color(0xFF4A6A95), cream: Color(0xFFFCFCFA),
-    orange: Color(0xFFF39A45), orangeText: Color(0xFF9A5A1A), pink: Color(0xFFE07C8B), ink: Color(0xFF1F1F1F),
-    muted: Color(0xFF6B6B6B), line: Color(0xFFDDDDD6), lineSoft: Color(0xFFEAEAE4), white: Color(0xFFFFFFFF),
-    mint: Color(0xFFEEF1F5), peach: Color(0xFFF4EDE4), sand: Color(0xFFF2F2EE),
-    font: 'Gaegu', fontWeight: FontWeight.w700,
-  ),
-  // 수채화: 따뜻한 종이, 물감 파랑
-  'watercolor': Palette(
-    forest: Color(0xFF4C6B8A), leaf: Color(0xFF6FA06A), leafText: Color(0xFF4E7E4A), cream: Color(0xFFFBF6EC),
-    orange: Color(0xFFEE9F6B), orangeText: Color(0xFFA55A2E), pink: Color(0xFFE9A3A8), ink: Color(0xFF3D3530),
-    muted: Color(0xFF7A6E66), line: Color(0xFFE6DCCB), lineSoft: Color(0xFFEFE8DA), white: Color(0xFFFFFDF8),
-    mint: Color(0xFFE5F0E0), peach: Color(0xFFF8E3D4), sand: Color(0xFFF2ECE0),
-    font: 'Nanum Pen Script',
-  ),
-  // 벚꽃 골목: 연분홍
-  'sakura': Palette(
-    forest: Color(0xFFC0386E), leaf: Color(0xFFE06C98), leafText: Color(0xFFB0386A), cream: Color(0xFFFFF5F7),
-    orange: Color(0xFFF39A45), orangeText: Color(0xFFA4500B), pink: Color(0xFFEE7C8B), ink: Color(0xFF5A3446),
-    muted: Color(0xFF8A6A78), line: Color(0xFFF2D3DD), lineSoft: Color(0xFFF7E3EA), white: Color(0xFFFFFFFF),
-    mint: Color(0xFFFDE6EE), peach: Color(0xFFFFE9DC), sand: Color(0xFFFBEEF2),
-    font: 'Gamja Flower',
-  ),
   // 레트로 게임: 옛날 게임기 연두
   'retro': Palette(
     forest: Color(0xFF2F5D1B), leaf: Color(0xFF3D6B22), leafText: Color(0xFF2F5D1B), cream: Color(0xFFE9F2CF),

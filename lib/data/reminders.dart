@@ -113,6 +113,9 @@ class Reminders {
   /// 지금 상태로 보낼 말 (중요한 순서)
   static List<(String, String)> messages(AppStore s) {
     final out = <(String, String)>[];
+    // 0) 연속 출석이 이어지는 중이면 끊기지 않게 (3판)
+    final streak = s.streak.days;
+    if (streak >= 2) out.add(('🔥 $streak일 연속 출석 중!', '오늘도 골목대장을 켜서 연속 출석을 이어 가요'));
     // 1) 칭호가 곧 오르는 동네 (남은 점수가 가장 적은 곳)
     final near = [
       for (final d in s.unlockedDongs)
@@ -121,7 +124,7 @@ class Reminders {
     if (near.isNotEmpty && near.first.$2.remaining <= 5) {
       final (d, st) = near.first;
       final t = titleOf(d.name, st.tierIndex + 1);
-      out.add(('칭호가 곧 올라요!', '${d.name}에서 스티커 ${st.remaining}개만 더 남기면 "$t"${iGa(t).substring(t.length)} 돼요!'));
+      out.add(('칭호가 곧 올라요!', '${d.name}에서 스티커를 ${st.remaining}개쯤 더 붙이면 "$t"${iGa(t).substring(t.length)} 돼요!'));
     }
     // 2) 아직 잠긴 동네: 지금 서 있는 곳 → 가까운 근처 동네
     final here = s.currentDong;

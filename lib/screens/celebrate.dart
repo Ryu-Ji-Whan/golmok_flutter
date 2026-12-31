@@ -62,13 +62,17 @@ class _CelebrationCardState extends State<_CelebrationCard> with SingleTickerPro
       case 'unlock':
         head = '동네 해금!';
         title = '${c.dong!.name} 문이 열렸어요';
-        body = '흐릿한 지도가 나타났어요. 스티커를 붙이고 자주 들를수록 지도가 진해지고 칭호가 올라가요.\n지금 칭호: ${titleOf(c.dong!.name, 0)}';
+        body = '스티커를 붙이면 반경 ${territoryRadiusM.round()}m가 내 땅이 돼요. 내 땅이 넓어질수록 칭호가 오르고 동네에 깃발이 걸려요.\n지금 칭호: ${titleOf(c.dong!.name, 0)}';
       case 'tier':
         head = '칭호가 올랐어요!';
         title = titleOf(c.dong!.name, c.tierIndex);
         body = c.tierIndex + 1 < tiers.length
-            ? '${eunNeun(c.dong!.name)} 이제 더 선명하게 보여요. 다음 칭호는 "${titleOf(c.dong!.name, c.tierIndex + 1)}"예요.'
-            : '${c.dong!.name}의 지도가 활짝 맑아졌어요. 최고 칭호예요!';
+            ? '${c.dong!.name}에 ${const ['', '깃발이 걸렸어요', '구름이 떠다녀요', ''][c.tierIndex]}! 다음 칭호는 내 땅 ${pctText(tiers[c.tierIndex + 1].need)}, "${titleOf(c.dong!.name, c.tierIndex + 1)}"예요.'
+            : '${c.dong!.name} 한가운데 큰 깃발과 왕관이 섰어요. 최고 칭호예요!';
+      case 'streak':
+        head = '연속 출석 보상!';
+        title = '🔥 ${c.tierIndex}일 연속 출석';
+        body = '매일 와 줘서 고마워요. 내일도 오면 연속 기록이 이어져요.';
       default:
         head = '랜드마크 미션 성공!';
         title = c.landmark!.name;
@@ -149,7 +153,9 @@ class _CelebrationCardState extends State<_CelebrationCard> with SingleTickerPro
       ),
       Transform.scale(
         scale: t,
-        child: c.kind == 'tier'
+        child: c.kind == 'streak'
+            ? const Text('🔥', style: TextStyle(fontSize: 84))
+            : c.kind == 'tier'
             ? Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(color: C.forest, borderRadius: BorderRadius.circular(999), border: Border.all(color: C.ink, width: 2)),

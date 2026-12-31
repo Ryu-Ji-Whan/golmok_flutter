@@ -1,9 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golmok_flutter/data/dongs.dart';
 import 'package:golmok_flutter/data/geo.dart';
 import 'package:golmok_flutter/data/content.dart';
 import 'package:golmok_flutter/data/progress.dart';
 import 'package:golmok_flutter/data/stickers.dart';
+import 'package:golmok_flutter/data/streak.dart';
+import 'package:golmok_flutter/data/territory.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -23,12 +27,41 @@ void main() {
     expect(Dongs.near(const LatLng(37.2836, 127.0152), 1.5).length, greaterThan(5));
   });
 
-  test('칭호 단계와 남은 점수', () {
-    expect(DongStat(code: 'x', stickers: 0, days: 1).tier.name, '신입');
-    final s = DongStat(code: 'x', stickers: 3, days: 2);
-    expect(s.tier.name, '순찰대');
-    expect(s.remaining, 10);
-    expect(DongStat(code: 'x', stickers: 30, days: 5).next, isNull);
+  test('칭호 단계는 점유율로 (신입 0 / 순찰대 1% / 부대장 3% / 골목대장 7%)', () {
+    DongStat st(double occ) => DongStat(code: 'x', stickers: 0, days: 0, occupancy: occ, perSticker: 0.28);
+    expect(st(0.5).tier.name, '신입');
+    expect(st(0.5).remaining, 2); // (1 - 0.5) / 0.28 → 2개
+    expect(st(1.0).tier.name, '순찰대');
+    expect(st(3.2).tier.name, '부대장');
+    expect(st(7.0).next, isNull);
+  });
+
+  test('내 땅: 겹친 원은 한 번만 세고, 넓은 동은 2km²로 친다', () async {
+    await Dongs.load();
+    final h = Dongs.at(const LatLng(37.2836, 127.0152))!; // 행궁동 약 1.6km²
+    expect(h.areaKm2, closeTo(1.62, 0.1));
+    final one = Territory.occupancy(h, [h.center]);
+    expect(one, closeTo(Territory.perSticker(h), 0.03)); // 원 하나 ≈ π·30² / 1.62km²
+    expect(Territory.occupancy(h, [h.center, h.center]), closeTo(one, 1e-9)); // 같은 자리 두 개 = 하나
+    final far = LatLng(h.center.lat + 0.001, h.center.lng); // 약 110m 떨어진 곳
+    expect(Territory.occupancy(h, [h.center, far]), closeTo(one * 2, 0.05));
+    final big = Dongs.all.firstWhere((d) => d.areaKm2 > 30);
+    expect(Territory.perSticker(big), closeTo(math.pi * 900 / 1e6 / 2 * 100, 1e-6));
+  });
+
+  test('연속 출석과 출석 방패 (한 주에 한 번 빠진 하루를 막음)', () {
+    final now = DateTime(2026, 12, 31); // 목요일
+    String k(int back) => dayKey(now.subtract(Duration(days: back)));
+    expect(Streak.of({k(0), k(1), k(2)}, now).days, 3);
+    // 어제 빠짐 → 방패로 이어짐 (오늘·그저께·그 전날 = 3일)
+    final a = Streak.of({k(0), k(2), k(3)}, now);
+    expect(a.days, 3);
+    expect(a.shieldReady, isFalse);
+    // 같은 주에 두 번 빠지면 끊김
+    expect(Streak.of({k(0), k(2), k(4)}, now).days, 2);
+    // 이틀 연속 빠지면 끊김
+    expect(Streak.of({k(0), k(3)}, now).days, 1);
+    expect(Streak.of({k(0)}, now).shieldReady, isTrue);
   });
 
   test('스티커는 모두 한 묶음에만 들어 있다', () {

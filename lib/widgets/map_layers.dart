@@ -38,11 +38,39 @@ MapRegion _region(AppStore s, Dong d, bool here) {
     rings: d.ringsLngLat(),
     center: d.center,
     open: open,
-    clear: st?.clarity ?? 0,
+    clear: open ? 1 : 0,
     tier: st?.tierIndex,
     here: here,
     label: st?.tier.name ?? '',
+    pct: st == null ? null : pctText(st.occupancy),
   );
+}
+
+/// 내 땅: 해금한 동에 붙인 내 스티커 자리 (반경 [territoryRadiusM])
+List<LatLng> buildTerritory(AppStore s) => [
+      for (final sp in s.spots)
+        if (!sp.isGift && sp.dong != null && s.isUnlocked(sp.dong!)) sp.pos,
+    ];
+
+/// 1등 골목대장이 세운 랜드마크 (그 동네를 보는 사람 모두에게 보임)
+List<Map<String, Object>> buildKings(AppStore s) => [
+      for (final k in s.kings.values)
+        if (k.placed)
+          {
+            'id': k.dong,
+            'name': k.nickname,
+            'title': k.title ?? '',
+            'sticker': k.sticker!,
+            'lng': k.pos!.lng,
+            'lat': k.pos!.lat,
+            'me': k.isMe,
+          },
+    ];
+
+/// 지도 효과: 내 땅 보기 + 날씨
+Future<void> syncEffects(MapHandle map, AppStore s, {bool territory = true}) async {
+  await map.setTerritory(territory && s.territoryOn, buildTerritory(s), territoryRadiusM);
+  await map.setWeather(s.weatherOn ? s.weather?.toJson() : null);
 }
 
 /// 지도에 세울 랜드마크: 획득한 것만 (입체 그림). 아직인 것은 랜드마크 도감에서
@@ -56,7 +84,9 @@ Future<void> syncLocalMap(MapHandle map, AppStore s, {LatLng? around}) async {
   await map.setRegions(buildRegions(s, around: around));
   await map.setMarks(buildMarks(s));
   await map.setLandmarks(buildLandmarks(s));
+  await map.setKings(buildKings(s));
   await map.setMe(s.center);
+  await syncEffects(map, s);
 }
 
 /// 받침(이/가) 붙이기: "행궁동이", "부산이" / "서울이" …

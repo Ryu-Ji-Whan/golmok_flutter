@@ -7,6 +7,7 @@ import '../data/reminders.dart';
 import '../data/store.dart';
 
 import 'album.dart';
+import 'celebrate.dart';
 import 'local_map.dart';
 
 /// 로그인 뒤 첫 화면: 아래 탭 2개 (동네 지도 · 추억 앨범)
@@ -19,7 +20,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _tab = 0;
-  Timer? _inbox;
+  Timer? _inbox, _clock;
 
   // 친구가 추천한 장소·친구 요청 확인: 앱을 켤 때, 다시 열 때, 켜 둔 동안 1분마다
   @override
@@ -31,11 +32,16 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       Reminders.askPermission();
     });
     _inbox = Timer.periodic(const Duration(minutes: 1), (_) => _check());
+    // 저녁 7시·아침 6시에 테마가 저절로 밤/낮으로 바뀐다
+    _clock = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) StoreScope.read(context).checkNight();
+    });
   }
 
   @override
   void dispose() {
     _inbox?.cancel();
+    _clock?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -43,11 +49,18 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final s = StoreScope.read(context);
-    if (state == AppLifecycleState.resumed) _check(force: true); // 지금 동네 확인은 동네 지도 탭이 한다
+    if (state == AppLifecycleState.resumed) {
+      _check(force: true); // 지금 동네 확인은 동네 지도 탭이 한다
+      s.checkNight();
+      s.checkIn().then((_) {
+        if (mounted) showCelebrations(context); // 날이 바뀌었으면 출석 (보상 날이면 축하)
+      });
+    }
     // 앱을 내리면: 지금 상태로 알림 다시 예약 (곧 오르는 칭호, 잠긴 근처 동네, 랜드마크)
     if (state == AppLifecycleState.paused) {
       Reminders.reschedule(s);
       GeoAlerts.refresh(s); // 앱이 꺼져 있어도 근처 잠긴 동네·랜드마크에 가면 알림
+      s.uploadScores(force: true); // 동네 순위 점수
     }
   }
 

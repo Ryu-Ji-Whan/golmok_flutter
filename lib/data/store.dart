@@ -4,6 +4,9 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:geolocator/geolocator.dart';
 
+import 'dart:convert';
+
+import 'board.dart';
 import 'content.dart';
 import 'db.dart';
 import 'dongs.dart';
@@ -12,6 +15,9 @@ import 'geo.dart';
 import 'models.dart';
 import 'progress.dart';
 import 'remote.dart';
+import 'streak.dart';
+import 'territory.dart';
+import 'weather.dart';
 import '../theme.dart';
 import '../widgets/photo.dart';
 
@@ -36,6 +42,13 @@ class Celebration {
         dong = null,
         tierIndex = 0,
         newStickers = const [];
+
+  /// 연속 출석 보상 ([tierIndex] 자리에 연속 일수)
+  Celebration.streak(int days, this.newStickers)
+      : kind = 'streak',
+        dong = null,
+        tierIndex = days,
+        landmark = null;
 
   final String kind;
   final Dong? dong;
@@ -94,6 +107,32 @@ class AppStore extends ChangeNotifier {
   /// 지도 테마 (assets/map/cartoon_map.html 의 THEMES). 폰에만 저장
   String mapTheme = 'pastel';
 
+  /// 밤(저녁 7시~아침 6시)에는 저절로 밤 산책 테마 (kv `auto_night`, 기본 켬)
+  bool autoNight = true;
+
+  /// 지도에 날씨(비·눈·구름) 효과 (kv `weather_fx`, 기본 켬)
+  bool weatherOn = true;
+
+  /// 동네 지도에 내 땅(점유율) 보기 (kv `territory_on`)
+  bool territoryOn = false;
+
+  /// 지금 날씨 (모르면 null)
+  Weather? weather;
+
+  /// 출석한 날 ('20261231')
+  Set<String> attend = {};
+
+  /// 받은 연속 출석 보상 ('7')
+  Set<String> streakMarks = {};
+
+  /// 걸은 거리: '동코드@20261231' → m (앱이 켜져 있는 동안만 셈, kv `walk_m`)
+  Map<String, double> walkM = {};
+
+  /// 동네별 1등 골목대장 (지난 2주 1등). 서버에서 받음
+  Map<String, DongKing> kings = {};
+  DateTime? _kingsAt;
+  String _kingsFor = '';
+
   /// 친구에게 받았지만 아직 받기·거절하지 않은 스티커
   List<Gift> gifts = [];
 
@@ -136,11 +175,22 @@ class AppStore extends ChangeNotifier {
     s.lastPos = s.home;
     if (s.home != null) s.currentDong = Dongs.at(s.home!);
     s.mapTheme = await db.kv('map_theme') ?? 'pastel';
+    if (!palettes.containsKey(s.mapTheme)) s.mapTheme = 'pastel'; // 3판에서 뺀 테마(연필·수채화·벚꽃)를 쓰던 폰
+    s.autoNight = await db.kv('auto_night') != '0';
+    s.weatherOn = await db.kv('weather_fx') != '0';
+    s.territoryOn = await db.kv('territory_on') == '1';
+    s.attend = await db.marks('attend');
+    s.streakMarks = await db.marks('streak');
+    try {
+      final w = await db.kv('walk_m');
+      if (w != null) s.walkM = {for (final e in (jsonDecode(w) as Map<String, dynamic>).entries) e.key: (e.value as num).toDouble()};
+    } catch (_) {}
     s.missionHiddenDay = await db.kv('mission_hidden_day');
-    C.use(s.mapTheme);
+    C.use(s.effectiveTheme);
     await s._loadPackPrefs();
     await GeoAlerts.load(db);
     await s._fillDongs();
+    await s.checkIn();
     return s;
   }
 
@@ -167,11 +217,23 @@ class AppStore extends ChangeNotifier {
     return d != null && isUnlocked(d.code);
   }
 
-  DongStat statOf(String code) => DongStat(
-        code: code,
-        stickers: spots.where((x) => x.dong == code && x.fromName == null).length,
-        days: visits.where((v) => v.startsWith('$code@')).length,
-      );
+  /// 동네 하나의 상태. 칭호는 점유율(내 땅)로 정한다 (3판)
+  DongStat statOf(String code) {
+    final d = Dongs.byCode(code);
+    final mine = spots.where((x) => x.dong == code && !x.isGift).length;
+    final days = visits.where((v) => v.startsWith('$code@')).length;
+    if (d == null) return DongStat(code: code, stickers: mine, days: days, occupancy: 0, perSticker: 1);
+    return DongStat(code: code, stickers: mine, days: days, occupancy: Territory.occupancy(d, territoryPoints(d)), perSticker: Territory.perSticker(d));
+  }
+
+  /// 그 동에 땅이 걸치는 내 스티커 자리 (동 경계에서 반경 안쪽이면 옆 동 스티커도)
+  List<LatLng> territoryPoints(Dong d) {
+    const m = territoryRadiusM / 111000 * 1.6;
+    return [
+      for (final sp in spots)
+        if (!sp.isGift && sp.lat >= d.south - m && sp.lat <= d.north + m && sp.lng >= d.west - m * 1.3 && sp.lng <= d.east + m * 1.3) sp.pos,
+    ];
+  }
 
   /// 해금한 동들 (최근 해금한 순)
   List<Dong> get unlockedDongs {
@@ -235,6 +297,97 @@ class AppStore extends ChangeNotifier {
 
   Celebration? takeCelebration() => celebrations.isEmpty ? null : celebrations.removeAt(0);
 
+  // ── 연속 출석 ──
+  Streak get streak => Streak.of(attend, DateTime.now());
+
+  /// 오늘 출석 (앱을 켤 때·다시 열 때). 보상 날이면 스티커와 축하
+  Future<void> checkIn() async {
+    final today = dayKey(DateTime.now());
+    if (attend.contains(today)) return;
+    attend.add(today);
+    await _db.addMarks('attend', [today]);
+    Remote.addMarks('attend', [today]);
+    final st = streak;
+    for (final e in streakRewards.entries) {
+      if (st.days < e.key || streakMarks.contains('${e.key}')) continue;
+      streakMarks.add('${e.key}');
+      await _db.addMarks('streak', ['${e.key}']);
+      Remote.addMarks('streak', ['${e.key}']);
+      if (st.days != e.key) continue; // 예전 기록으로 이미 넘긴 보상은 조용히 표시만
+      final got = unlockQueue.where((id) => !owned.contains(id)).take(e.value).toList();
+      if (got.isNotEmpty) await own(got);
+      celebrations.add(Celebration.streak(e.key, got));
+    }
+    notifyListeners();
+  }
+
+  // ── 2주 리더보드 ──
+  /// 이번 2주 동안 그 동에 들른 날 수
+  int visitsInPeriod(String code) {
+    final p = boardPeriod(DateTime.now());
+    final start = periodStart(p);
+    final from = dayKey(DateTime(start.year, start.month, start.day));
+    return visits.where((v) => v.startsWith('$code@') && v.substring(code.length + 1).compareTo(from) >= 0).length;
+  }
+
+  /// 이번 2주 동안 그 동에서 걸은 거리 (m)
+  int metersInPeriod(String code) {
+    final start = periodStart(boardPeriod(DateTime.now()));
+    final from = dayKey(DateTime(start.year, start.month, start.day));
+    var m = 0.0;
+    walkM.forEach((k, v) {
+      if (k.startsWith('$code@') && k.substring(code.length + 1).compareTo(from) >= 0) m += v;
+    });
+    return m.round();
+  }
+
+  int scoreOf(String code) =>
+      boardScore(visits: visitsInPeriod(code), streak: streak.days, occupancy: statOf(code).occupancy, meters: metersInPeriod(code));
+
+  DateTime? _scoresAt;
+
+  /// 이번 2주에 뭔가 한 동네들의 내 점수를 서버에 올린다 (1분에 한 번까지, [force]면 바로)
+  Future<void> uploadScores({bool force = false}) async {
+    if (!Remote.signedIn) return;
+    final at = _scoresAt;
+    if (!force && at != null && DateTime.now().difference(at) < const Duration(minutes: 1)) return;
+    _scoresAt = DateTime.now();
+    final codes = <String>{
+      for (final c in unlocked.keys)
+        if (visitsInPeriod(c) > 0 || metersInPeriod(c) > 0) c,
+    };
+    final st = streak.days;
+    for (final c in codes) {
+      await Remote.saveDongScore(c, visits: visitsInPeriod(c), streak: st, occupancy: statOf(c).occupancy, meters: metersInPeriod(c));
+    }
+  }
+
+  /// 지도에 보이는 동네들의 1등 골목대장을 받아 온다 (같은 동네들이면 5분에 한 번까지)
+  Future<void> refreshKings(Iterable<String> codes, {bool force = false}) async {
+    if (!Remote.signedIn) return;
+    final list = codes.toSet().toList()..sort();
+    final key = list.join(',');
+    final at = _kingsAt;
+    if (!force && key == _kingsFor && at != null && DateTime.now().difference(at) < const Duration(minutes: 5)) return;
+    _kingsAt = DateTime.now();
+    _kingsFor = key;
+    final got = await Remote.dongKings(list);
+    if (got == null) return;
+    for (final c in list) {
+      kings.remove(c);
+    }
+    for (final k in got) {
+      kings[k.dong] = k;
+    }
+    notifyListeners();
+  }
+
+  Future<String?> claimKing(String dong, Spot sp) async {
+    final err = await Remote.claimKing(dong, sp.id);
+    if (err == null) await refreshKings([dong, ...kings.keys], force: true);
+    return err;
+  }
+
   // ── 계정 ──
   /// 서버에 닉네임이 겹치면 오류 문장을 돌려주고 가입하지 않는다.
   Future<String?> signup(Profile p, List<String> gift) async {
@@ -258,6 +411,8 @@ class AppStore extends ChangeNotifier {
         'visit': visits,
         'tier': tierMarks,
         'landmark': landmarksDone,
+        'attend': attend,
+        'streak': streakMarks,
       };
 
   /// 로그인한 뒤: 서버에 내 데이터가 있으면 이 폰을 그 데이터로 바꾼다.
@@ -289,8 +444,16 @@ class AppStore extends ChangeNotifier {
     await _db.addMarks('tier', tierMarks);
     landmarksDone = m['landmark'] ?? {};
     await _db.addMarks('landmark', landmarksDone);
+    attend = {...attend, ...?m['attend']};
+    await _db.addMarks('attend', attend);
+    streakMarks = {...streakMarks, ...?m['streak']};
+    await _db.addMarks('streak', streakMarks);
     if (home != null) await _db.setKv('home', '${home!.lat},${home!.lng}');
     await _db.setKv('map_theme', keepTheme);
+    await _saveWalk();
+    await _db.setKv('auto_night', autoNight ? '1' : '0');
+    await _db.setKv('weather_fx', weatherOn ? '1' : '0');
+    await _db.setKv('territory_on', territoryOn ? '1' : '0');
     await _fillDongs();
     notifyListeners();
     return true;
@@ -337,6 +500,10 @@ class AppStore extends ChangeNotifier {
     tierMarks = {};
     landmarksDone = {};
     landmarkPhotos = {};
+    attend = {};
+    streakMarks = {};
+    walkM = {};
+    kings = {};
     celebrations.clear();
     gifts = [];
     friendRequests = 0;
@@ -369,6 +536,8 @@ class AppStore extends ChangeNotifier {
     } catch (_) {
       // 실내 등에서 시간 초과면 마지막 위치를 그대로 쓴다.
     }
+    unawaited(refreshWeather());
+    unawaited(uploadScores());
     return LocateResult.ok;
   }
 
@@ -381,6 +550,105 @@ class AppStore extends ChangeNotifier {
     currentDong = Dongs.at(p);
     final d = currentDong;
     if (d != null && isUnlocked(d.code)) await _visit(d.code);
+    notifyListeners();
+  }
+
+  // ── 걸은 거리 (앱이 켜져 있는 동안만) ──
+  StreamSubscription<Position>? _track;
+  Position? _prev;
+  double _unsaved = 0;
+
+  /// 앱이 화면에 있는 동안 위치를 따라가며 동네별 걸은 거리를 센다 (권한이 있을 때만, 새로 묻지 않음)
+  Future<void> startTracking() async {
+    if (_track != null) return;
+    final perm = await Geolocator.checkPermission();
+    if (perm != LocationPermission.always && perm != LocationPermission.whileInUse) return;
+    if (_track != null) return;
+    _prev = null;
+    _track = Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 12),
+    ).listen(_onTrack, onError: (_) {});
+  }
+
+  Future<void> stopTracking() async {
+    await _track?.cancel();
+    _track = null;
+    _prev = null;
+    await _saveWalk();
+  }
+
+  Future<void> _onTrack(Position p) async {
+    final prev = _prev;
+    if (p.accuracy > 35) return; // 흐린 위치는 버림
+    _prev = p;
+    final here = LatLng(p.latitude, p.longitude);
+    if (prev != null) {
+      final m = distanceM(LatLng(prev.latitude, prev.longitude), here);
+      final sec = p.timestamp.difference(prev.timestamp).inMilliseconds / 1000;
+      // 초속 7m(시속 25km)보다 빠르면 차·버스로 보고 안 셈
+      if (sec > 0 && m / sec <= 7 && m < 500) {
+        final d = Dongs.at(here);
+        if (d != null) {
+          final k = '${d.code}@${dayKey(DateTime.now())}';
+          walkM[k] = (walkM[k] ?? 0) + m;
+          _unsaved += m;
+          if (_unsaved > 200) await _saveWalk();
+        }
+      }
+    }
+    final before = currentDong?.code;
+    await onPosition(here);
+    if (currentDong?.code != before) unawaited(uploadScores());
+  }
+
+  Future<void> _saveWalk() async {
+    _unsaved = 0;
+    // 한 달 넘은 기록은 지운다
+    final old = dayKey(DateTime.now().subtract(const Duration(days: 35)));
+    walkM.removeWhere((k, _) => k.substring(k.indexOf('@') + 1).compareTo(old) < 0);
+    await _db.setKv('walk_m', jsonEncode(walkM));
+  }
+
+  // ── 테마: 밤 자동 · 날씨 · 내 땅 보기 ──
+  static bool isNightTime(DateTime t) => t.hour >= 19 || t.hour < 6;
+
+  /// 지금 실제로 쓰는 테마 (밤 자동이 켜져 있고 저녁 7시~아침 6시면 밤 산책)
+  String get effectiveTheme => autoNight && isNightTime(DateTime.now()) ? 'night' : mapTheme;
+
+  /// 밤·낮이 바뀌었으면 앱·지도 색을 바꾼다 (1분마다·다시 열 때)
+  void checkNight() {
+    final want = effectiveTheme;
+    if (want == C.themeId) return;
+    C.use(want);
+    notifyListeners();
+    WidgetsBinding.instance.reassembleApplication();
+  }
+
+  Future<void> setAutoNight(bool on) async {
+    autoNight = on;
+    await _db.setKv('auto_night', on ? '1' : '0');
+    notifyListeners();
+    checkNight();
+  }
+
+  Future<void> setWeatherOn(bool on) async {
+    weatherOn = on;
+    await _db.setKv('weather_fx', on ? '1' : '0');
+    notifyListeners();
+    if (on) unawaited(refreshWeather());
+  }
+
+  Future<void> setTerritoryOn(bool on) async {
+    territoryOn = on;
+    await _db.setKv('territory_on', on ? '1' : '0');
+    notifyListeners();
+  }
+
+  Future<void> refreshWeather() async {
+    if (!weatherOn) return;
+    final w = await Weather.at(center);
+    if (w == null || (w.kind == weather?.kind && w.amount == weather?.amount)) return;
+    weather = w;
     notifyListeners();
   }
 
@@ -405,7 +673,8 @@ class AppStore extends ChangeNotifier {
     await _db.saveSpot(s);
     await _checkTier(dong);
     notifyListeners();
-    Remote.saveSpot(s);
+    await Remote.saveSpot(s);
+    unawaited(uploadScores(force: true));
     return s;
   }
 
@@ -483,7 +752,7 @@ class AppStore extends ChangeNotifier {
   /// 지도 테마 = 앱 테마. 색·제목 글씨체를 바꾸고 화면 전체를 새 색으로 다시 그린다
   Future<void> setMapTheme(String id) async {
     mapTheme = id;
-    C.use(id);
+    C.use(effectiveTheme);
     await _db.setKv('map_theme', id);
     notifyListeners();
     // 화면들이 색을 C에서 직접 읽으므로 모든 화면을 한 번 다시 그린다 (지금 보던 화면·상태는 그대로)

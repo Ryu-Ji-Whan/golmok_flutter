@@ -50,6 +50,24 @@ class _MapThemeScreenState extends State<MapThemeScreen> {
           child: Text('테마를 누르면 위 지도가 바로 바뀌어요. 처음 고를 때는 글씨체를 받느라 몇 초 걸릴 수 있어요.',
               style: TextStyle(fontSize: 12, color: C.muted, height: 1.4)),
         ),
+        SwitchListTile(
+          dense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+          title: const Text('밤에는 저절로 밤 산책', style: TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: Text(s.autoNight && AppStore.isNightTime(DateTime.now()) && s.mapTheme != 'night'
+              ? '저녁 7시부터 아침 6시까지 · 지금은 밤이라 밤 산책으로 보여요'
+              : '저녁 7시부터 아침 6시까지'),
+          value: s.autoNight,
+          onChanged: (v) => s.setAutoNight(v),
+        ),
+        SwitchListTile(
+          dense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+          title: const Text('날씨 효과', style: TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: const Text('지금 있는 곳 일기예보대로 비·눈·구름이 지도에 내려요'),
+          value: s.weatherOn,
+          onChanged: (v) => s.setWeatherOn(v),
+        ),
         Expanded(
           child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),

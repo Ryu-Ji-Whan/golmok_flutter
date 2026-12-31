@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>골목대장 지도</title>
 <!--
-  만화풍 지도 + 지도 테마 7가지 (THEMES: pastel 기본 / night / treasure / sketch / watercolor / sakura / retro)
+  만화풍 지도 + 지도 테마 4가지 (THEMES: pastel 기본 / night / treasure / retro — 3판에서 연필·수채화·벚꽃은 뺌)
   - 지도 데이터: OpenStreetMap / 타일: OpenFreeMap (무료, 키 없음) / 그리는 엔진: MapLibre GL JS
   - 테마마다 색뿐 아니라 선 모양·무늬·글씨체·종이 질감·테두리·움직임이 다르다. 시안은 Flutter 쪽 설정 > 지도 테마에서 고른다.
   Flutter와 주고받는 방법
@@ -84,6 +84,19 @@
 .ab.lm.small img { width: 42px; height: 42px; }
 .ab.lm.small .glow { width: 60px; margin-left: -30px; bottom: 4px; }
 .ab.lm.small .tag { display: none; }
+/* 3판: 1등 골목대장 랜드마크 — 금빛 받침대 위 큰 스티커 + 왕관 + 닉네임 띠 (움직임은 안쪽에만) */
+.king { position: relative; padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.king img { width: 64px; height: 64px; object-fit: contain; display: block; position: relative; z-index: 1; margin-bottom: -10px;
+  filter: drop-shadow(2px 2px 0 #24322C) drop-shadow(0 0 6px rgba(255,214,102,.9)); animation: lmUp .6s cubic-bezier(.3,1.6,.5,1) both; }
+.king .cr { font-size: 22px; line-height: 1; margin-bottom: -6px; position: relative; z-index: 2; animation: crBob 1.6s ease-in-out infinite; }
+@keyframes crBob { 50% { transform: translateY(-4px) rotate(-6deg); } }
+.king .ped { width: 54px; height: 16px; border-radius: 50%; background: linear-gradient(#FFE9A8, #E0A92E); border: 2.5px solid #24322C; box-shadow: 0 3px 0 rgba(36,50,44,.35); }
+.king .tag { margin-top: 3px; font: 800 12px/1.2 sans-serif; color: #5A3A06; white-space: nowrap; padding: 2px 9px; border-radius: 999px;
+  background: linear-gradient(#FFF1C2, #F7C548); border: 2px solid #24322C; box-shadow: 1px 2px 0 rgba(36,50,44,.35); }
+.king .tag::before { content: '1등 '; color: #E4572E; }
+.king.me .tag { background: linear-gradient(#FFE0C8, #F39A45); }
+.mid .king img { width: 46px; height: 46px; }
+.far .king .tag { display: none; }
 /* 친구가 보낸 스티커: 반투명 + 주황 점 테두리 + 위에 From 말풍선 */
 .gift { overflow: visible; }
 .gift .ring { width: 54px; height: 54px; box-sizing: border-box; border-radius: 50%; border: 4px dotted #F39A45; background: rgba(255,255,255,.5); display: flex; align-items: center; justify-content: center; }
@@ -393,99 +406,6 @@ const THEMES = {
     },
   },
 
-  sketch: {
-    name: '연필 스케치', font: 'Gaegu', bg: '#FCFCFA', fog: 'rgba(120, 120, 120, 0.45)',
-    route: { old: '#5B7FB0', casing: '#3B3B3B', line: '#F39A45', me: '#2A2A2A' },
-    images: () => ({ trees: P.trees('#F2F3EE', '#8A8F86'), waves: P.hatch('#EEF2F5', '#9AA7B2', 0.8, 4), hatch: P.cross('#FFFFFF', 'rgba(70,70,70,.55)') }),
-    layers: () => {
-      const G = '#3B3B3B';
-      return [
-        bg('#FCFCFA'),
-        fill('park', 'park', { 'fill-pattern': 'trees' }), line('park-line', 'park', { 'line-color': '#8A8F86', 'line-width': 1, 'line-dasharray': [4, 2] }),
-        fill('water', 'water', { 'fill-pattern': 'waves' }), line('water-line', 'water', { 'line-color': G, 'line-width': 1.2 }),
-        fill('building', 'building', { 'fill-pattern': 'hatch' }, { minzoom: 14 }),
-        line('building-line', 'building', { 'line-color': G, 'line-width': 1.1 }, { minzoom: 14 }),
-        line('building-line2', 'building', { 'line-color': G, 'line-width': 0.7, 'line-opacity': 0.45, 'line-translate': [1.5, -1] }, { minzoom: 15 }),
-        road('road-casing', isRoad, { 'line-color': G, 'line-width': z(1.6, 13), 'line-opacity': 0.85 }, round),
-        road('road', isRoad, { 'line-color': '#FCFCFA', 'line-width': z(0.6, 11) }, round),
-        // 연필로 한 번 더 그은 듯 살짝 어긋난 선
-        road('road-sketch', isRoad, { 'line-color': G, 'line-width': 0.7, 'line-opacity': 0.4, 'line-offset': z(1, 6) }, round),
-        { ...road('path', isPath, { 'line-color': G, 'line-width': 1, 'line-dasharray': [2, 2] }), minzoom: 14 },
-        ...labels({ halo: '#FCFCFA', road: '#2A2A2A', place: '#1F1F1F', size: 15 }),
-      ];
-    },
-    decorate(kit) {
-      kit.div('background-image: linear-gradient(rgba(90,140,200,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(90,140,200,.18) 1px, transparent 1px); background-size: 18px 18px; mix-blend-mode: multiply');
-      kit.div('left:30px; width:2px; background: rgba(220,90,90,.45)');
-      kit.div(`background-image:url(${paperURL('sketch', 0, 0.18)}); mix-blend-mode:multiply; opacity:.35`);
-    },
-  },
-
-  watercolor: {
-    name: '수채화', font: 'Nanum Pen Script', bg: '#FBF6EC', fog: 'rgba(150, 140, 125, 0.42)',
-    route: { old: '#4E93C9', casing: '#8A6A55', line: '#F39A45', me: '#4C6B8A' },
-    images: () => ({}),
-    layers: () => [
-      bg('#FBF6EC'),
-      fill('landcover', 'landcover', { 'fill-color': '#B9D9A8', 'fill-opacity': 0.55 }),
-      line('landcover-bleed', 'landcover', { 'line-color': '#8DBF7A', 'line-width': 6, 'line-blur': 5, 'line-opacity': 0.45 }),
-      fill('park', 'park', { 'fill-color': '#A9D49A', 'fill-opacity': 0.55 }),
-      line('park-bleed', 'park', { 'line-color': '#7DB56B', 'line-width': 8, 'line-blur': 7, 'line-opacity': 0.5 }),
-      fill('water', 'water', { 'fill-color': '#8EC3E6', 'fill-opacity': 0.75 }),
-      line('water-bleed', 'water', { 'line-color': '#4E93C9', 'line-width': 7, 'line-blur': 6, 'line-opacity': 0.55 }),
-      fill('building-pool', 'building', { 'fill-color': '#D98E6A', 'fill-opacity': 0.25, 'fill-translate': [2, 2] }, { minzoom: 14 }),
-      fill('building', 'building', { 'fill-color': ['match', ['%', ['to-number', ['id'], 0], 3], 0, '#F2B48C', 1, '#F5CE7E', '#E9A3A8'], 'fill-opacity': 0.8 }, { minzoom: 14 }),
-      line('building-bleed', 'building', { 'line-color': '#D98E6A', 'line-width': 2.5, 'line-blur': 2, 'line-opacity': 0.5 }, { minzoom: 14 }),
-      road('minor', isMinor, { 'line-color': '#D9CBB2', 'line-width': z(1.5, 13), 'line-blur': 1.5 }, round),
-      road('major', isMajor, { 'line-color': '#F0B98A', 'line-width': z(2.5, 20), 'line-blur': 2.5, 'line-opacity': 0.85 }, round),
-      { ...road('path', isPath, { 'line-color': '#B07A55', 'line-width': 1.4, 'line-dasharray': [2, 2], 'line-opacity': 0.7 }, { 'line-cap': 'round' }), minzoom: 14 },
-      ...labels({ halo: 'rgba(251,246,236,.9)', road: '#6B4E3D', place: '#4C6B8A', size: 17 }),
-    ],
-    decorate(kit) {
-      kit.div(`background-image:url(${paperURL('watercolor', 50, 0.22, 'rgba(160,140,110,.25)')}); mix-blend-mode:multiply; opacity:.45`);
-      kit.div('box-shadow: inset 0 0 18px 4px #FBF6EC');
-    },
-  },
-
-  sakura: {
-    name: '벚꽃 골목', font: 'Gamja Flower', bg: '#FFF5F7', fog: 'rgba(150, 110, 125, 0.42)',
-    route: { old: '#E06C98', casing: '#7A4A5E', line: '#F39A45', me: '#C0386E' },
-    images: () => ({ flowers: P.flowers('#FADCE6', '#F7A8C2', '#FFE08A'), waves: P.waves('#CFE0FF', '#fff'), petals: P.flowers('#FFFFFF', '#FBE3EC', '#FBE3EC') }),
-    layers: () => {
-      const INK = '#7A4A5E', CAS = 2.5;
-      return [
-        bg('#FFF5F7'),
-        fill('residential', 'landuse', { 'fill-color': '#FDEBF0' }, { filter: isRes }),
-        fill('landcover', 'landcover', { 'fill-color': '#F9D9E4' }), fill('park', 'park', { 'fill-pattern': 'flowers' }),
-        line('park-line', 'park', { 'line-color': '#E88DAE', 'line-width': 2, 'line-dasharray': [2, 1.5] }),
-        fill('water', 'water', { 'fill-pattern': 'waves' }), line('water-line', 'water', { 'line-color': INK, 'line-width': 1.8 }),
-        fill('building-shadow', 'building', { 'fill-color': '#F2A7C0', 'fill-translate': [3, 3] }, { minzoom: 14 }),
-        fill('building', 'building', { 'fill-pattern': 'petals' }, { minzoom: 13 }), line('building-line', 'building', { 'line-color': INK, 'line-width': 1.3 }, { minzoom: 14 }),
-        road('road-casing', isRoad, { 'line-color': INK, 'line-width': z(0.5 + CAS * 0.6, 14 + CAS) }, round),
-        road('minor', isMinor, { 'line-color': '#FFFFFF', 'line-width': z(0.5, 10) }, round),
-        road('major', isMajor, { 'line-color': '#FFC6D8', 'line-width': z(1.5, 14) }, round),
-        { ...road('path', isPath, { 'line-color': '#E06C98', 'line-width': z(1, 3), 'line-dasharray': [0.1, 2] }, { 'line-cap': 'round' }), minzoom: 14 },
-        ...labels({ halo: '#FFFFFF', road: INK, place: '#C0386E', size: 15 }),
-      ];
-    },
-    decorate(kit) {
-      kit.div('background: radial-gradient(ellipse at center, rgba(255,255,255,0) 72%, rgba(255,190,210,0.3) 100%)');
-      const rnd = seeded(99), cv = kit.canvas();
-      const ps = Array.from({ length: 22 }, () => ({ x: rnd(), y: rnd(), s: 5 + rnd() * 6, v: 0.25 + rnd() * 0.35, a: rnd() * 6, w: rnd() * 6 }));
-      kit.loop((t, dt) => {
-        const [W, H] = kit.size(), g = cv.g, r = window.devicePixelRatio || 1;
-        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.c.width, cv.c.height);
-        for (const p of ps) {
-          p.y += p.v * dt * 0.25; p.a += dt * 1.5; if (p.y > 1.05) { p.y = -0.05; p.x = rnd(); }
-          const x = (p.x + Math.sin(t / 1400 + p.w) * 0.03) * W, y = p.y * H;
-          g.setTransform(r, 0, 0, r, x * r, y * r); g.rotate(p.a); g.scale(1, Math.abs(Math.sin(p.a * 0.7)) * 0.6 + 0.4);
-          g.fillStyle = 'rgba(247,160,190,.9)'; g.beginPath(); g.moveTo(0, -p.s); g.quadraticCurveTo(p.s * 0.9, 0, 0, p.s); g.quadraticCurveTo(-p.s * 0.9, 0, 0, -p.s); g.fill();
-          g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.moveTo(0, -p.s); g.lineTo(-1.2, -p.s * 0.55); g.lineTo(1.2, -p.s * 0.55); g.fill();
-        }
-      });
-    },
-  },
-
   retro: {
     // 예전에는 지도를 낮은 해상도(pixelRatio 0.5)로 그렸더니 글씨까지 깨졌다.
     // 이제 지도는 선명하게 그리고, 각진 길·도트 무늬·화면 격자·주사선으로 게임 화면 느낌을 낸다.
@@ -631,18 +551,8 @@ function drawFog() {
   }
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
-  const WASH = [0.62, 0.42, 0.2, 0];
-  for (const rg of vis) {
-    if (!rg.open || rg.tier == null) continue;
-    const w = WASH[Math.max(0, Math.min(3, rg.tier))];
-    if (w > 0) {
-      ctx.globalAlpha = w;
-      ctx.fillStyle = (theme && theme.bg) || '#FFF9ED';
-      regionPath(ctx, rg);
-      ctx.fill('evenodd');
-    }
-  }
-  ctx.globalAlpha = 1;
+  // 3판: 칭호 단계로 색을 흐리게 하지 않는다 (해금하면 다 맑음). 대신 단계마다 깃발·구름·왕관 장식이 늘어난다 (drawFx)
+  if (terrOn) drawTerritory(ctx, vis);
   // 경계선: 해금한 동은 진하게, 잠긴 동은 흰 점선
   ctx.lineJoin = 'round';
   for (const rg of vis) {
@@ -673,6 +583,266 @@ function hatchPattern(ctx) {
 }
 function THEME_INK() { return (theme && theme.route && theme.route.casing) || '#24322C'; }
 
+// ── 3판: 내 땅 보기 — 스티커마다 반경 terrR(m) 원. 겹친 곳은 한 덩어리로 칠하고 바깥 테두리만 긋는다 ──
+let terrOn = false, terrPts = [], terrR = 30, terrCanvas = null;
+function drawTerritory(ctx, vis) {
+  const open = vis.filter((rg) => rg.open);
+  if (!open.length) return;
+  const dpr = window.devicePixelRatio || 1, W = fogCanvas.width / dpr, H = fogCanvas.height / dpr;
+  ctx.save();
+  ctx.beginPath();
+  for (const rg of open) for (const ring of rg.rings) ring.forEach((c, k) => { const p = map.project(c); if (k) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
+  ctx.clip();
+  // 해금한 동을 살짝 어둡게 해서 내 땅이 눈에 띄게
+  ctx.fillStyle = 'rgba(20,28,24,.22)';
+  ctx.fillRect(0, 0, W, H);
+  const circles = [];
+  for (const c of terrPts) {
+    const p = map.project(c), q = map.project([c[0], c[1] + terrR / 111320]);
+    const rr = Math.max(1.5, Math.abs(p.y - q.y));
+    if (p.x < -rr || p.y < -rr || p.x > W + rr || p.y > H + rr) continue;
+    circles.push([p.x, p.y, rr]);
+  }
+  const path = (g, add) => { g.beginPath(); for (const [x, y, rr] of circles) { g.moveTo(x + rr + add, y); g.arc(x, y, rr + add, 0, Math.PI * 2); } };
+  const accent = (theme && theme.terr) || (theme && theme.route && theme.route.line) || '#F39A45';
+  ctx.globalAlpha = 0.5; ctx.fillStyle = accent; path(ctx, 0); ctx.fill();
+  ctx.globalAlpha = 1;
+  // 바깥 테두리만: 다른 캔버스에 큰 원을 칠하고 원래 원을 도려낸다
+  if (!terrCanvas) terrCanvas = document.createElement('canvas');
+  if (terrCanvas.width !== fogCanvas.width || terrCanvas.height !== fogCanvas.height) { terrCanvas.width = fogCanvas.width; terrCanvas.height = fogCanvas.height; }
+  const g = terrCanvas.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, terrCanvas.width, terrCanvas.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = THEME_INK(); path(g, 2.5); g.fill();
+  g.globalCompositeOperation = 'destination-out'; path(g, 0); g.fill();
+  g.globalCompositeOperation = 'source-over';
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(terrCanvas, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.restore();
+}
+window.setTerritory = (on, pts, r) => { terrOn = !!on; terrPts = pts || []; terrR = r || 30; whenReady(() => { renderFog(); drawRegionMarkers(); }); };
+
+// ── 3판: 칭호 단계 장식 (순찰대 깃발 → 부대장 + 구름 → 골목대장 + 큰 깃발·왕관·반짝이). 테마마다 모양이 다르다 ──
+function hashStr(str) { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return (h >>> 0) % 100000 + 1; }
+function inRings(rings, x, y) {
+  let inside = false;
+  for (const ring of rings) for (let a = 0, b = ring.length - 1; a < ring.length; b = a++) {
+    const [xa, ya] = ring[a], [xb, yb] = ring[b];
+    if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) inside = !inside;
+  }
+  return inside;
+}
+// 동 안에 고르게 퍼진 장식 자리 14곳 (동마다 늘 같은 자리)
+function sitesFor(rg) {
+  const rnd = seeded(hashStr(rg.id)), [w, s, e, n] = rg.bb, kx = Math.cos(((s + n) / 2) * Math.PI / 180), out = [];
+  for (let k = 0; k < 14; k++) {
+    let best = null, bestD = -1;
+    for (let tries = 0; tries < 24; tries++) {
+      const x = w + rnd() * (e - w), y = s + rnd() * (n - s);
+      if (!inRings(rg.rings, x, y)) continue;
+      let d = Infinity;
+      for (const [ox, oy] of out) d = Math.min(d, ((x - ox) * kx) ** 2 + (y - oy) ** 2);
+      if (d > bestD) { bestD = d; best = [x, y]; }
+    }
+    if (best) out.push(best);
+  }
+  return out;
+}
+const FX = {
+  pastel: { flags: ['#F39A45', '#EE7C8B', '#5FAE78', '#4FA8D8', '#FFC94D'], ink: '#24322C', banner: '#E4572E', spark: '#FFD45E', cloud: 'puff' },
+  night: { flags: ['#FFD46B', '#FFB877', '#8CE0FF'], ink: '#070B18', banner: '#FFD46B', spark: '#FFF2C2', cloud: 'fireflies', lantern: true },
+  retro: { flags: ['#EE964B', '#F4D35E', '#4FA8D8', '#E4572E'], ink: '#16210F', banner: '#E4572E', spark: '#FFE45E', cloud: 'pixel', pixel: true },
+  treasure: { flags: ['#A8321E', '#4A2E17', '#C8692A'], ink: '#4A2E17', banner: '#A8321E', spark: '#F7C548', cloud: 'coins' },
+};
+function fxFlag(g, f, x, y, s, t, i) {
+  const h = 30 * s, fw = 18 * s, c = f.flags[i % f.flags.length];
+  g.strokeStyle = f.ink; g.fillStyle = f.ink; g.lineWidth = 2.2 * s;
+  g.beginPath(); g.ellipse(x, y, 4.5 * s, 2 * s, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - h); g.stroke();
+  if (f.lantern) {
+    // 밤: 깃대 끝에 등불이 흔들리며 빛난다
+    const sw = Math.sin(t / 700 + i) * 2 * s, lx = x + 6 * s + sw, ly = y - h + 6 * s;
+    const gl = g.createRadialGradient(lx, ly, 0, lx, ly, 16 * s);
+    gl.addColorStop(0, 'rgba(255,214,107,.75)'); gl.addColorStop(1, 'rgba(255,214,107,0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(lx, ly, 16 * s, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(x, y - h); g.lineTo(lx, ly - 5 * s); g.lineWidth = 1 * s; g.stroke();
+    g.fillStyle = c; g.beginPath(); g.ellipse(lx, ly, 4.5 * s, 5.5 * s, 0, 0, Math.PI * 2); g.fill(); g.lineWidth = 1.4 * s; g.stroke();
+    return;
+  }
+  if (f.pixel) {
+    // 레트로: 네모 칸으로 된 깃발이 두 장면으로 펄럭
+    const p = Math.max(2, Math.round(3 * s)), fr = Math.floor(t / 300 + i) % 2;
+    g.fillStyle = c;
+    for (let cx = 0; cx < 6; cx++) for (let cy = 0; cy < 4 - Math.floor(cx / 2); cy++) g.fillRect(x + cx * p, y - h + (cy + (cx % 2 === fr ? 1 : 0) * 0.5) * p, p, p);
+    return;
+  }
+  const w = Math.sin(t / 260 + i) * 3 * s;
+  g.beginPath(); g.moveTo(x, y - h); g.quadraticCurveTo(x + fw * 0.5, y - h - 3 * s + w * 0.5, x + fw, y - h + 5 * s + w); g.lineTo(x, y - h + 11 * s); g.closePath();
+  g.fillStyle = c; g.fill(); g.lineWidth = 1.6 * s; g.stroke();
+  if (theme === THEMES.treasure) { // 보물 지도: 깃발 옆 바닥에 붉은 X 표시
+    g.strokeStyle = '#A8321E'; g.lineWidth = 2.4 * s;
+    g.beginPath(); g.moveTo(x + 6 * s, y - 4 * s); g.lineTo(x + 14 * s, y + 4 * s); g.moveTo(x + 14 * s, y - 4 * s); g.lineTo(x + 6 * s, y + 4 * s); g.stroke();
+  }
+}
+function fxCloud(g, f, x, y, s, t, i) {
+  if (f.cloud === 'puff' || f.cloud === 'pixel') {
+    const dx = Math.sin(t / 5000 + i * 1.7) * 26 * s, cx = x + dx, cy = y - 46 * s;
+    g.fillStyle = 'rgba(36,50,44,.10)'; g.beginPath(); g.ellipse(cx, y + 2 * s, 20 * s, 5 * s, 0, 0, Math.PI * 2); g.fill(); // 땅에 비친 그림자
+    if (f.pixel) {
+      const p = Math.max(2, Math.round(4 * s)); g.fillStyle = '#F7EFC6'; g.strokeStyle = f.ink; g.lineWidth = 1.5;
+      [[-3, 0, 7, 2], [-2, -1, 3, 1], [1, -2, 2, 2]].forEach(([a, b, w2, h2]) => { g.fillRect(cx + a * p, cy + b * p, w2 * p, h2 * p); g.strokeRect(cx + a * p, cy + b * p, w2 * p, h2 * p); });
+      return;
+    }
+    g.fillStyle = '#FFFFFF'; g.strokeStyle = f.ink; g.lineWidth = 1.8 * s;
+    g.beginPath(); g.arc(cx - 10 * s, cy + 2 * s, 8 * s, 0, Math.PI * 2); g.arc(cx, cy - 4 * s, 11 * s, 0, Math.PI * 2); g.arc(cx + 11 * s, cy + 2 * s, 8 * s, 0, Math.PI * 2);
+    g.stroke(); g.fill();
+    return;
+  }
+  if (f.cloud === 'fireflies') {
+    for (let k = 0; k < 5; k++) {
+      const a = t / 1800 + k * 1.3 + i, px = x + Math.cos(a * 1.3) * 22 * s, py = y - 20 * s + Math.sin(a * 1.7) * 14 * s;
+      const al = 0.4 + 0.6 * Math.abs(Math.sin(t / 400 + k + i));
+      const gl = g.createRadialGradient(px, py, 0, px, py, 6 * s);
+      gl.addColorStop(0, `rgba(220,255,150,${al})`); gl.addColorStop(1, 'rgba(220,255,150,0)');
+      g.fillStyle = gl; g.beginPath(); g.arc(px, py, 6 * s, 0, Math.PI * 2); g.fill();
+    }
+    return;
+  }
+  // 보물 지도: 빙글 도는 금화
+  for (let k = 0; k < 3; k++) {
+    const px = x + (k - 1) * 11 * s, py = y - 8 * s - Math.abs(Math.sin(t / 600 + k + i)) * 6 * s, wv = Math.abs(Math.cos(t / 450 + k * 0.9 + i));
+    g.fillStyle = '#F7C548'; g.strokeStyle = f.ink; g.lineWidth = 1.4 * s;
+    g.beginPath(); g.ellipse(px, py, Math.max(0.8, 5 * s * wv), 5 * s, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  }
+}
+function fxSpark(g, f, x, y, s, t, i) {
+  const k = Math.max(0, Math.sin(t / 380 + i * 2.1)), r = (3 + 6 * k) * s;
+  if (k < 0.05) return;
+  g.fillStyle = f.spark; g.globalAlpha = 0.35 + 0.65 * k;
+  g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill();
+  g.globalAlpha = 1;
+}
+// 골목대장: 동 가운데 큰 깃발 + 위에서 통통 튀는 왕관
+function fxBanner(g, f, x, y, s, t) {
+  const h = 58 * s, fw = 34 * s, w = Math.sin(t / 320) * 4 * s;
+  g.strokeStyle = f.ink; g.fillStyle = f.ink; g.lineWidth = 3 * s;
+  g.beginPath(); g.ellipse(x, y, 8 * s, 3 * s, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - h); g.stroke();
+  g.beginPath(); g.moveTo(x, y - h); g.quadraticCurveTo(x + fw * 0.5, y - h - 5 * s + w * 0.5, x + fw, y - h + 8 * s + w);
+  g.quadraticCurveTo(x + fw * 0.55, y - h + 14 * s + w * 0.6, x, y - h + 20 * s); g.closePath();
+  g.fillStyle = f.banner; g.fill(); g.lineWidth = 2 * s; g.stroke();
+  g.fillStyle = '#FFE19A'; g.font = `${Math.round(14 * s)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('★', x + fw * 0.42, y - h + 9 * s + w * 0.5);
+  g.font = `${Math.round(22 * s)}px sans-serif`;
+  g.fillText('👑', x, y - h - 12 * s - Math.abs(Math.sin(t / 500)) * 5 * s);
+}
+function drawDecor(g, W, H, t) {
+  if (!map) return;
+  const z = map.getZoom(), f = FX[themeKey] || FX.pastel;
+  const sc = Math.max(0.45, Math.min(1.15, (z - 12.3) / 3.2));
+  const b = map.getBounds();
+  for (const rg of regions) {
+    if (!rg.open || !rg.tier || !rg.sites) continue;
+    if (rg.bb[0] > b.getEast() || rg.bb[2] < b.getWest() || rg.bb[1] > b.getNorth() || rg.bb[3] < b.getSouth()) continue;
+    const at = (c) => { const p = map.project(c); return p.x > -60 && p.y > -80 && p.x < W + 60 && p.y < H + 40 ? p : null; };
+    // 자리 0 = 골목대장 큰 깃발 (동 이름표가 있는 가운데는 피함), 1~ = 깃발, 그다음 구름, 끝 = 반짝이
+    if (z >= 12.3) {
+      const nFlags = [0, 3, 5, 6][rg.tier], clouds = rg.tier >= 2 ? [1 + nFlags, 4 + nFlags] : null;
+      rg.sites.forEach((c, k) => {
+        if (k === 0) return;
+        const p = at(c); if (!p) return;
+        if (k <= nFlags) fxFlag(g, f, p.x, p.y, sc, t, k);
+        else if (clouds && k < clouds[1]) fxCloud(g, f, p.x, p.y, sc, t, k);
+        else if (rg.tier >= 3 && k >= 10) fxSpark(g, f, p.x, p.y - 20 * sc, sc * 1.2, t, k);
+      });
+    }
+    if (rg.tier >= 3 && rg.sites.length) { const p = at(rg.sites[0]); if (p) fxBanner(g, f, p.x, p.y, Math.max(0.55, sc), t); }
+  }
+}
+
+// ── 3판: 날씨 효과 (Open-Meteo 지금 날씨) — 비·눈·구름·안개·천둥. 화면에 고정 ──
+let wx = null, wxParts = [], wxFlash = 0;
+window.setWeather = (w) => { wx = w && w.kind && w.kind !== 'clear' ? w : null; wxParts = []; };
+function drawWeather(g, W, H, t, dt) {
+  if (!wx) return;
+  const a = Math.max(0.2, Math.min(1, wx.amount || 0.5)), dark = themeKey === 'night';
+  const kind = wx.kind, wet = kind === 'rain' || kind === 'storm';
+  if (!wxParts.length) {
+    const n = wet ? Math.round(50 + a * 130) : kind === 'snow' ? Math.round(35 + a * 90) : kind === 'clouds' ? Math.round(2 + a * 4) : 3;
+    for (let k = 0; k < n; k++) wxParts.push({ x: Math.random() * W, y: Math.random() * H, v: 0.6 + Math.random() * 0.8, r: Math.random() });
+  }
+  if (wet) {
+    g.fillStyle = dark ? 'rgba(0,0,10,.18)' : 'rgba(40,55,80,.12)'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = dark ? 'rgba(170,200,255,.55)' : 'rgba(90,130,190,.55)'; g.lineWidth = 1.3; g.beginPath();
+    for (const p of wxParts) {
+      p.y += 620 * p.v * dt; p.x -= 120 * p.v * dt;
+      if (p.y > H + 20) { p.y = -20; p.x = Math.random() * (W + 80); }
+      if (p.x < -20) p.x += W + 40;
+      const len = 10 + 8 * p.v; g.moveTo(p.x, p.y); g.lineTo(p.x + len * 0.2, p.y - len);
+    }
+    g.stroke();
+    if (kind === 'storm') {
+      if (wxFlash <= 0 && Math.random() < dt * 0.12) wxFlash = 1;
+      if (wxFlash > 0) { g.fillStyle = `rgba(255,255,255,${wxFlash * 0.45})`; g.fillRect(0, 0, W, H); wxFlash -= dt * 2.5; }
+    }
+  } else if (kind === 'snow') {
+    g.fillStyle = dark ? 'rgba(10,15,40,.08)' : 'rgba(255,255,255,.12)'; g.fillRect(0, 0, W, H);
+    for (const p of wxParts) {
+      p.y += 38 * p.v * dt; p.x += Math.sin(t / 900 + p.r * 9) * 14 * dt;
+      if (p.y > H + 6) { p.y = -6; p.x = Math.random() * W; }
+      const r = 1.6 + p.r * 2.4;
+      g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(110,125,150,.35)'; g.lineWidth = 0.8; g.stroke();
+    }
+  } else if (kind === 'clouds') {
+    g.fillStyle = dark ? 'rgba(0,0,10,.10)' : 'rgba(90,100,110,.07)'; g.fillRect(0, 0, W, H);
+    wxParts.forEach((p, k) => {
+      p.x += 9 * p.v * dt; if (p.x > W + 160) { p.x = -160; p.y = Math.random() * H * 0.8; }
+      const cs = 0.9 + p.r * 0.9, cx = p.x, cy = p.y;
+      g.fillStyle = 'rgba(0,0,0,.05)'; g.beginPath(); g.ellipse(cx + 30, cy + 70, 70 * cs, 18 * cs, 0, 0, Math.PI * 2); g.fill(); // 구름 그림자
+      g.fillStyle = dark ? 'rgba(120,130,170,.35)' : 'rgba(255,255,255,.72)';
+      g.beginPath(); g.arc(cx - 34 * cs, cy + 6 * cs, 24 * cs, 0, Math.PI * 2); g.arc(cx, cy - 8 * cs, 34 * cs, 0, Math.PI * 2); g.arc(cx + 36 * cs, cy + 6 * cs, 24 * cs, 0, Math.PI * 2);
+      g.rect(cx - 34 * cs, cy + 6 * cs, 70 * cs, 24 * cs); g.fill();
+    });
+  } else if (kind === 'fog') {
+    g.fillStyle = dark ? 'rgba(90,100,130,.22)' : 'rgba(235,235,230,.32)'; g.fillRect(0, 0, W, H);
+    wxParts.forEach((p, k) => {
+      const y = ((p.y + t / 60 * p.v) % (H + 200)) - 100;
+      const gr = g.createLinearGradient(0, y - 60, 0, y + 60);
+      const c = dark ? '150,160,190' : '250,250,248';
+      gr.addColorStop(0, `rgba(${c},0)`); gr.addColorStop(0.5, `rgba(${c},.45)`); gr.addColorStop(1, `rgba(${c},0)`);
+      g.fillStyle = gr; g.fillRect(0, y - 60, W, 120);
+    });
+  }
+}
+let fxLayer = null;
+function setupFx(k) {
+  fxLayer = k.canvas();
+  k.loop((t, dt) => {
+    const [W, H] = k.size(), g = fxLayer.g;
+    g.clearRect(0, 0, W, H);
+    drawDecor(g, W, H, t);
+    drawWeather(g, W, H, t, dt);
+  });
+}
+
+// ── 3판: 1등 골목대장 랜드마크 — 지난 2주 1등이 고른 스티커 하나가 받침대 위에 크게 선다 ──
+let kingMarkers = [];
+function drawKings() {
+  kingMarkers.forEach((m) => m.remove());
+  kingMarkers = last.kings.map((it) => {
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'king' + (it.me ? ' me' : '');
+    el.setAttribute('aria-label', '1등 골목대장 ' + it.name);
+    const cr = document.createElement('div'); cr.className = 'cr'; cr.textContent = '👑';
+    const im = document.createElement('img'); im.src = 'stickers/' + it.sticker + '.webp'; im.alt = '';
+    const ped = document.createElement('div'); ped.className = 'ped';
+    const tx = document.createElement('div'); tx.className = 'tag'; tx.textContent = it.name;
+    el.appendChild(cr); el.appendChild(im); el.appendChild(ped); el.appendChild(tx);
+    el.addEventListener('click', (e) => { e.stopPropagation(); post({ type: 'tap', kind: 'king', id: it.id }); });
+    return new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([it.lng, it.lat]).addTo(map);
+  });
+}
+window.setKings = (items) => { last.kings = items || []; whenReady(drawKings); };
+
 // 동마다 자물쇠(잠김) 또는 이름표(해금: 동 이름 + 칭호)
 let regionMarkers = [];
 function drawRegionMarkers() {
@@ -692,7 +862,8 @@ function drawRegionMarkers() {
     const nm = document.createElement('div');
     nm.className = 'nm';
     nm.textContent = rg.name;
-    if (rg.open && rg.label) { const t = document.createElement('b'); t.textContent = ' ' + rg.label; nm.appendChild(t); }
+    if (rg.open && terrOn && rg.pct) { const t = document.createElement('b'); t.textContent = ' 내 땅 ' + rg.pct; nm.appendChild(t); }
+    else if (rg.open && rg.label) { const t = document.createElement('b'); t.textContent = ' ' + rg.label; nm.appendChild(t); }
     el.appendChild(nm);
     el.addEventListener('click', (e) => { e.stopPropagation(); post({ type: 'tap', kind: 'dong', id: rg.id }); });
     return new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(rg.center).addTo(map);
@@ -830,7 +1001,7 @@ let decoMarkers = [];
 let decoTouchedAt = 0; // 꾸미기를 누른 시각 (같은 누름이 지도 빈 곳 누름으로도 잡히지 않게)
 
 // 마지막으로 받은 내용 (테마를 바꿔 지도를 새로 만들 때 다시 올린다)
-const last = { path: [], old: [], me: null, spots: [], decos: [[], false, null], tracks: [], landmarks: [], cities: [] };
+const last = { path: [], old: [], me: null, spots: [], decos: [[], false, null], tracks: [], landmarks: [], cities: [], kings: [] };
 let trackMarkers = [];
 
 function applyPath() { map.getSource('path').setData(lineF(last.path.length > 1 ? last.path : [])); }
@@ -1038,7 +1209,9 @@ window.setRegions = (items) => {
   regions = (items || []).map((rg) => {
     let w = 999, s = 999, e = -999, n = -999;
     rg.rings.forEach((ring) => ring.forEach(([x, y]) => { if (x < w) w = x; if (x > e) e = x; if (y < s) s = y; if (y > n) n = y; }));
-    return Object.assign({}, rg, { bb: [w, s, e, n], center: rg.center || [(w + e) / 2, (s + n) / 2] });
+    const out = Object.assign({}, rg, { bb: [w, s, e, n], center: rg.center || [(w + e) / 2, (s + n) / 2] });
+    if (rg.open && rg.tier) { const old = regions.find((o) => o.id === rg.id && o.sites); out.sites = old ? old.sites : sitesFor(out); }
+    return out;
   });
   whenReady(() => { renderFog(); drawRegionMarkers(); });
 };
@@ -1139,7 +1312,7 @@ function kongBurst(el) {
 }
 
 // ───────── 지도 만들기 / 테마 바꾸기 ─────────
-let theme = null, kit = null, booted = false, starting = false, makeToken = 0;
+let theme = null, themeKey = 'pastel', kit = null, booted = false, starting = false, makeToken = 0;
 
 async function makeMap(id) {
   const t = THEMES[id] || THEMES.pastel;
@@ -1151,10 +1324,11 @@ async function makeMap(id) {
   if (map) {
     const c = map.getCenter(); center = [c.lng, c.lat]; zoom = map.getZoom();
     if (kit) kit.dispose();
-    kit = null; spotMarkers = []; decoMarkers = []; pickMarker = null; meMarker = null; regionMarkers = []; landmarkMarkers = []; cityMarkers = []; albumMarks = [];
+    kit = null; spotMarkers = []; decoMarkers = []; pickMarker = null; meMarker = null; regionMarkers = []; landmarkMarkers = []; cityMarkers = []; albumMarks = []; kingMarkers = []; fxLayer = null;
     map.remove(); map = null; fogCanvas = null; fogCtx = null;
   }
   theme = t;
+  themeKey = THEMES[id] ? id : 'pastel';
   FOG_COLOR = t.fog || FOG_DEFAULT;
   const box = document.getElementById('map');
     document.body.style.background = box.style.background = t.bg || '#FFF9ED';
@@ -1191,7 +1365,8 @@ async function makeMap(id) {
     m.addLayer({ id: 'route', type: 'line', source: 'path', layout: round, paint: { 'line-color': R.line, 'line-width': 5 } });
     kit = overlayKit();
     if (t.decorate) { try { t.decorate(kit); } catch (e) {} }
-    applyPath(); applyOld(); applyTracks(); applyMe(); drawSpots(); drawDecos(); drawRegionMarkers(); drawLandmarks(); applyCities(); applyAlbum();
+    setupFx(kit);
+    applyPath(); applyOld(); applyTracks(); applyMe(); drawSpots(); drawDecos(); drawRegionMarkers(); drawLandmarks(); drawKings(); applyCities(); applyAlbum();
     ready = true;
     renderFog();
     queue.splice(0).forEach((fn) => fn());

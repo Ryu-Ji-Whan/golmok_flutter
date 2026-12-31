@@ -14,6 +14,7 @@ import 'gift_receive.dart';
 import 'landmark.dart';
 import 'profile.dart';
 import 'record.dart';
+import 'streak_sheet.dart';
 import 'spot_detail.dart';
 
 /// 지도에서 무언가를 눌렀을 때 (스티커·동네·랜드마크)
@@ -27,6 +28,9 @@ void openMark(BuildContext context, String kind, String id) {
     case 'landmark':
       final l = landmarkById(id);
       if (l != null) Navigator.of(context).push(MaterialPageRoute(builder: (_) => LandmarkScreen(landmark: l)));
+    case 'king':
+      final d = Dongs.byCode(id);
+      if (d != null) showDongSheet(context, d);
   }
 }
 
@@ -97,13 +101,24 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _locate(first: true));
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _locate(first: true);
+      if (mounted && widget.active) StoreScope.read(context).startTracking();
+    });
   }
 
   // 앱을 내렸다가 다시 열면: 지금 동네를 다시 확인 (새 동네면 자물쇠가 열리고, 아니면 들른 날 +1)
+  // 걸은 거리는 앱이 화면에 있고 동네 지도 탭일 때만 센다 (배터리)
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _locate(first: true);
+    final s = StoreScope.read(context);
+    if (state == AppLifecycleState.resumed) {
+      _locate(first: true).then((_) {
+        if (mounted && widget.active) s.startTracking();
+      });
+    } else if (state == AppLifecycleState.paused) {
+      s.stopTracking();
+    }
   }
 
   @override
@@ -120,20 +135,27 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _store?.removeListener(_onStore);
+    _store?.stopTracking();
     super.dispose();
   }
 
   @override
   void didUpdateWidget(LocalMapTab old) {
     super.didUpdateWidget(old);
-    if (widget.active && !old.active) _sync(force: true);
+    if (widget.active && !old.active) {
+      _sync(force: true);
+      StoreScope.read(context).startTracking();
+    } else if (!widget.active && old.active) {
+      StoreScope.read(context).stopTracking();
+    }
   }
 
   /// 기록·해금 상태가 바뀌면 지도에 다시 올린다
   void _onStore() => _sync();
 
   String _signature(AppStore s) =>
-      '${s.spots.length}|${s.spots.isEmpty ? '' : s.spots.first.id}|${s.unlocked.length}|${s.visits.length}|${s.landmarksDone.length}|${s.currentDong?.code}|${_view?.lat.toStringAsFixed(3)},${_view?.lng.toStringAsFixed(3)}';
+      '${s.spots.length}|${s.spots.isEmpty ? '' : s.spots.first.id}|${s.spots.isEmpty ? '' : s.spots.last.id}|${s.unlocked.length}|${s.visits.length}|${s.landmarksDone.length}|${s.currentDong?.code}|${_view?.lat.toStringAsFixed(3)},${_view?.lng.toStringAsFixed(3)}'
+      '|${s.territoryOn}|${s.weatherOn}|${s.weather?.kind}|${s.weather?.amount}|${s.kings.length}|${s.kings.values.map((k) => '${k.dong}${k.pos?.lat}').join()}';
 
   Future<void> _sync({bool force = false}) async {
     if (!_map.ready || !mounted) return;
@@ -141,10 +163,14 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
     final sig = _signature(s);
     if (!force && sig == _drawnFor) return;
     _drawnFor = sig;
-    await _map.setRegions(buildRegions(s, around: _view));
+    final regions = buildRegions(s, around: _view);
+    await _map.setRegions(regions);
     await _map.setMarks(buildMarks(s));
     await _map.setLandmarks(buildLandmarks(s));
+    await _map.setKings(buildKings(s));
     await _map.setMe(s.center);
+    await syncEffects(_map, s);
+    s.refreshKings(regions.map((r) => r.id)); // 지도에 보이는 동네의 1등 골목대장 (바뀌면 다시 그림)
   }
 
   Future<void> _ready() async {
@@ -346,12 +372,14 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
               ),
             ),
             const Spacer(),
+            _StreakChip(days: s.streak.days, shield: s.streak.shieldReady, onTap: () => showStreakSheet(context)),
+            const SizedBox(width: 8),
             _RoundBtn(icon: Icons.menu_book_rounded, label: '도감 ${s.unlocked.length}', onTap: _openBook),
           ]),
           const SizedBox(height: 10),
           if (st != null)
             GestureDetector(
-              onTap: () => showDongSheet(context, here!),
+              onTap: () => showDongSheet(context, here),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(16, 10, 12, 12),
                 decoration: BoxDecoration(color: C.white, borderRadius: BorderRadius.circular(R.big), boxShadow: cardShadow),
@@ -361,13 +389,16 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
                       Row(children: [
                         Flexible(child: Text(titleOf(hereName, st.tierIndex), style: jua(22), overflow: TextOverflow.ellipsis)),
                         const SizedBox(width: 6),
-                        Pill('지금 여기', bg: C.peach, fg: C.orangeText),
+                        Pill('내 땅 ${pctText(st.occupancy)}', bg: C.peach, fg: C.orangeText),
+                        if (s.kings[here!.code]?.isMe == true) ...[const SizedBox(width: 4), const Text('👑', style: TextStyle(fontSize: 18))],
                       ]),
                       const SizedBox(height: 6),
                       TierBar(st.progress, color: C.orange, bg: C.lineSoft),
                       const SizedBox(height: 4),
                       Text(
-                        st.next == null ? '최고 칭호! 지도가 활짝 맑아졌어요' : '스티커 ${st.remaining}개 더 남기면 "${titleOf(hereName, st.tierIndex + 1)}"',
+                        st.next == null
+                            ? '최고 칭호! 눌러서 동네 순위를 볼 수 있어요'
+                            : '내 땅 ${pctText(st.next!.need)}이면 "${titleOf(hereName, st.tierIndex + 1)}" (스티커 약 ${st.remaining}개)',
                         style: TextStyle(fontSize: 12, color: C.muted),
                       ),
                     ]),
@@ -412,6 +443,13 @@ class _LocalMapTabState extends State<LocalMapTab> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 10),
           ],
+          _RoundBtn(
+            icon: s.territoryOn ? Icons.flag : Icons.flag_outlined,
+            label: s.territoryOn ? '내 땅 끄기' : '내 땅 보기',
+            color: s.territoryOn ? const Color(0xFFFFE19A) : null,
+            onTap: () => s.setTerritoryOn(!s.territoryOn),
+          ),
+          const SizedBox(height: 10),
           FloatingActionButton.small(
             heroTag: 'locate',
             backgroundColor: C.white,
@@ -521,6 +559,34 @@ class _RoundBtn extends StatelessWidget {
                   ),
                 ),
               ],
+            ]),
+          ),
+        ),
+      );
+}
+
+/// 위 줄 연속 출석 표시 (🔥 n일, 방패가 남았으면 🛡)
+class _StreakChip extends StatelessWidget {
+  const _StreakChip({required this.days, required this.shield, required this.onTap});
+  final int days;
+  final bool shield;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: C.white,
+        borderRadius: BorderRadius.circular(999),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), boxShadow: cardShadow),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Text('🔥', style: TextStyle(fontSize: 15)),
+              const SizedBox(width: 3),
+              Text('$days일', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: C.forest)),
+              if (shield) ...[const SizedBox(width: 3), const Text('🛡️', style: TextStyle(fontSize: 13))],
             ]),
           ),
         ),

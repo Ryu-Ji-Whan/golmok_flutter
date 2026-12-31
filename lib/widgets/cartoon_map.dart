@@ -19,14 +19,12 @@ class MapTheme {
   final List<Color> colors;
 }
 
+/// 3판(2026-12-31 사용자 결정): 기본·밤 산책·레트로·보물 지도 4가지만 (연필·수채화·벚꽃은 뺌)
 const mapThemes = [
   MapTheme('pastel', '골목 파스텔', '기본 만화풍. 굵은 외곽선과 건물 그림자', [Color(0xFFFFF9ED), Color(0xFFFDE3CC), Color(0xFFFFE19A), Color(0xFF24322C)]),
   MapTheme('night', '밤 산책', '창문마다 불이 켜진 밤 골목, 가로등 길, 반짝이는 별', [Color(0xFF1B2140), Color(0xFF2C3358), Color(0xFFFFE6A3), Color(0xFFFFD46B)]),
-  MapTheme('treasure', '보물 지도', '누런 종이에 그을린 테두리, 점선 길, 나침반', [Color(0xFFEFDCAE), Color(0xFFE6CF9C), Color(0xFF4A2E17), Color(0xFFA8321E)]),
-  MapTheme('sketch', '연필 스케치', '모눈 공책에 연필로 그린 흑백 지도', [Color(0xFFFCFCFA), Color(0xFFE6E8E0), Color(0xFF3B3B3B), Color(0xFF5B7FB0)]),
-  MapTheme('watercolor', '수채화', '외곽선 없이 물감이 번진 지도', [Color(0xFFFBF6EC), Color(0xFFF2B48C), Color(0xFF8EC3E6), Color(0xFFA9D49A)]),
-  MapTheme('sakura', '벚꽃 골목', '꽃 무늬 공원과 살랑살랑 떨어지는 꽃잎', [Color(0xFFFFF5F7), Color(0xFFF9D9E4), Color(0xFFFFC6D8), Color(0xFFC0386E)]),
   MapTheme('retro', '레트로 게임', '각진 길, 화면 격자와 주사선, 게임기 테두리', [Color(0xFFB9D77A), Color(0xFFF4D35E), Color(0xFFEE964B), Color(0xFF16210F)]),
+  MapTheme('treasure', '보물 지도', '누런 종이에 그을린 테두리, 점선 길, 나침반', [Color(0xFFEFDCAE), Color(0xFFE6CF9C), Color(0xFF4A2E17), Color(0xFFA8321E)]),
 ];
 
 /// 지도에 올릴 스티커 하나
@@ -48,15 +46,18 @@ class MapMark {
 
 /// 지도에 그릴 동네 하나
 class MapRegion {
-  const MapRegion({required this.id, required this.name, required this.rings, required this.center, this.open = false, this.clear = 0, this.tier, this.here = false, this.label = ''});
+  const MapRegion({required this.id, required this.name, required this.rings, required this.center, this.open = false, this.clear = 0, this.tier, this.here = false, this.label = '', this.pct});
   final String id, name, label;
   final List<List<List<double>>> rings;
   final LatLng center;
   final bool open, here;
   final double clear;
 
-  /// 칭호 단계 0~3 (해금한 동). 지도가 단계마다 확 선명해진다
+  /// 칭호 단계 0~3 (해금한 동). 단계가 오를수록 동 안에 깃발·구름·왕관 장식이 늘어난다 (3판)
   final int? tier;
+
+  /// 내 땅 점유율 글자 (내 땅 보기를 켜면 이름표에 나옴)
+  final String? pct;
 
   Map<String, Object> toJson() => {
         'id': id,
@@ -67,6 +68,7 @@ class MapRegion {
         'open': open,
         'clear': clear,
         if (tier != null) 'tier': tier!,
+        if (pct != null) 'pct': pct!,
         'here': here,
       };
 }
@@ -106,6 +108,16 @@ class MapHandle {
 
   /// 획득한 랜드마크 (입체 그림)
   Future<void> setLandmarks(List<Map<String, Object>> items) => _js('setLandmarks', [items]);
+
+  /// 1등 골목대장이 세운 랜드마크 [{id: 동코드, name: 닉네임, title, sticker, lng, lat, me}]
+  Future<void> setKings(List<Map<String, Object>> items) => _js('setKings', [items]);
+
+  /// 내 땅 보기: 켜면 스티커마다 반경 [radiusM] 원을 칠하고 이름표에 점유율
+  Future<void> setTerritory(bool on, List<LatLng> points, double radiusM) =>
+      _js('setTerritory', [on, points.map((p) => p.toLngLat()).toList(), radiusM]);
+
+  /// 날씨 효과 {kind: clear/clouds/fog/rain/snow/storm, amount: 0~1}, null이면 끔
+  Future<void> setWeather(Map<String, Object>? w) => _js('setWeather', [w]);
 
   /// 랜드마크가 반짝 나타나는 효과
   Future<void> popLandmark(String id) => _js('popLandmark', [id]);
@@ -198,7 +210,7 @@ class _CartoonMapState extends State<CartoonMap> {
 
   /// 설정한 테마(또는 미리보기 테마)가 바뀌면 지도에도 알린다
   void _follow() {
-    final want = widget.theme ?? StoreScope.of(context).mapTheme;
+    final want = widget.theme ?? StoreScope.of(context).effectiveTheme;
     if (want == _theme) return;
     _theme = want;
     if (_booted) _c.runJavaScript('window.setTheme(${jsonEncode(want)})').catchError((_) {});

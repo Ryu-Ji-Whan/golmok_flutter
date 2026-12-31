@@ -1,36 +1,54 @@
+import 'dart:math' as math;
+
 import 'content.dart';
 import 'geo.dart';
 
-/// 동네 칭호 한 단계. [need] = 이 단계가 되는 데 필요한 점수 (스티커 1개 = 1점, 방문한 날 하루 = 1점)
+/// 동네 칭호 한 단계. [need] = 이 단계가 되는 데 필요한 그 동 점유율(%)
 class Tier {
   const Tier(this.name, this.need, this.reward);
   final String name;
-  final int need;
+  final double need;
 
   /// 이 단계가 되면 새로 열리는 스티커 수
   final int reward;
 }
 
+/// 3판 칭호 (2026-12-31 사용자 결정): 동 안에서 내 땅(스티커 반경 30m)이 차지한 비율로 정한다
+/// 넓은 동은 [occupancyCapKm2]로 쳐서 시골 동네도 스티커 40~50개쯤이면 골목대장에 닿는다
 const tiers = [
-  Tier('신입', 0, 1), // 해금하자마자 (2026-11-30 칭호 이름: 신입 → 순찰대 → 부대장 → 골목대장, 사용자 결정)
-  Tier('순찰대', 5, 2),
-  Tier('부대장', 15, 3),
-  Tier('골목대장', 30, 4),
+  Tier('신입', 0, 1),
+  Tier('순찰대', 1, 2),
+  Tier('부대장', 3, 3),
+  Tier('골목대장', 7, 4),
 ];
+
+/// 스티커 하나가 차지하는 땅의 반지름 (와드처럼, 이 안은 내 땅)
+const territoryRadiusM = 30.0;
+
+/// 이보다 넓은 동은 이 넓이로 치고 점유율을 셈 (km²)
+const occupancyCapKm2 = 2.0;
 
 /// 동네 하나의 내 기록 상태
 class DongStat {
-  DongStat({required this.code, required this.stickers, required this.days});
+  DongStat({required this.code, required this.stickers, required this.days, required this.occupancy, required this.perSticker});
   final String code;
+
+  /// 붙인 내 스티커 수 (친구 스티커 빼고)
   final int stickers;
+
+  /// 들른 날 수 (전체)
   final int days;
 
-  int get points => stickers + days;
+  /// 점유율 % (0~100)
+  final double occupancy;
+
+  /// 겹치지 않게 붙였을 때 스티커 하나가 올리는 점유율 %
+  final double perSticker;
 
   int get tierIndex {
     var t = 0;
     for (var i = 0; i < tiers.length; i++) {
-      if (points >= tiers[i].need) t = i;
+      if (occupancy + 1e-9 >= tiers[i].need) t = i;
     }
     return t;
   }
@@ -38,21 +56,24 @@ class DongStat {
   Tier get tier => tiers[tierIndex];
   Tier? get next => tierIndex + 1 < tiers.length ? tiers[tierIndex + 1] : null;
 
-  /// 다음 칭호까지 남은 점수 (끝까지 갔으면 0)
-  int get remaining => next == null ? 0 : next!.need - points;
-
-  /// 지도가 얼마나 선명한지 0~1. 칭호 단계마다 확 달라진다 (신입 0.38 → 순찰대 0.58 → 부대장 0.8 → 골목대장 1)
-  /// 지도(cartoon_map.html drawFog)의 WASH 값과 짝: 선명도 = 1 - WASH
-  double get clarity => const [0.38, 0.58, 0.8, 1.0][tierIndex];
+  /// 다음 칭호까지 대략 남은 스티커 수 (겹치지 않게 붙인다고 칠 때, 끝까지 갔으면 0)
+  int get remaining {
+    final n = next;
+    if (n == null) return 0;
+    return math.max(1, ((n.need - occupancy) / perSticker).ceil());
+  }
 
   /// 다음 단계까지 진행률 0~1
   double get progress {
     final n = next;
     if (n == null) return 1;
     final base = tier.need;
-    return ((points - base) / (n.need - base)).clamp(0.0, 1.0);
+    return ((occupancy - base) / (n.need - base)).clamp(0.0, 1.0);
   }
 }
+
+/// 점유율 글자 (0.4% / 2.3% / 12%)
+String pctText(double p) => p >= 10 ? '${p.round()}%' : '${p.toStringAsFixed(1)}%';
 
 String titleOf(String dongName, int tierIndex) => '$dongName ${tiers[tierIndex].name}';
 
